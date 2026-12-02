@@ -110,6 +110,34 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn{display:block;width:100%;min-height:50px;font:600 18px/1 var(--ft);color:var(--ink);border-radius:16px;border:4px solid var(--ink);cursor:pointer;background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px),linear-gradient(180deg,#fff6c2 0%,#ffcf3a 45%,#f39a12 100%);box-shadow:inset 3px 3px 0 rgba(255,255,255,.9),inset -3px -4px 0 rgba(150,70,0,.45),0 5px 0 var(--ink)}
 .btn.ghost{background:linear-gradient(180deg,#fff,#c9d2de);font-size:16px}
 .btn:active{transform:translateY(3px);box-shadow:inset 3px 3px 0 rgba(255,255,255,.9),0 2px 0 var(--ink)}
+#sctrl{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:5;pointer-events:none;visibility:hidden}
+#sprompt{font:600 17px/1.2 var(--ft);padding:11px 20px;border-radius:30px;background:rgba(26,16,51,.72);border:3px solid rgba(255,255,255,.25);min-height:46px;animation:nudge 1.4s ease-in-out infinite}
+#sprompt:empty{visibility:hidden}
+#spips{display:flex;gap:6px}#spips i{width:22px;height:25px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(255,255,255,.2)}#spips i.on{background:var(--main)}
+.fort b.tp{display:inline;color:var(--light);font-weight:600;font-size:14px}
+.ht1 span.sp1{width:.3em}
+#mean div{margin:2px 0}
+#hub{position:absolute;inset:0;z-index:4;display:none;overflow:hidden;background:radial-gradient(120% 70% at 50% 105%,#5A2A8E 0%,#24124A 50%,#0B0620 100%)}
+.hsky{position:absolute;inset:0;opacity:.8;background-image:radial-gradient(1.6px 1.6px at 12% 22%,#fff,transparent),radial-gradient(1.4px 1.4px at 32% 8%,#fff,transparent),radial-gradient(1.8px 1.8px at 58% 18%,#fff,transparent),radial-gradient(1.3px 1.3px at 76% 6%,#fff,transparent),radial-gradient(1.6px 1.6px at 90% 26%,#fff,transparent),radial-gradient(1.2px 1.2px at 46% 34%,#fff,transparent),radial-gradient(1.4px 1.4px at 6% 40%,#fff,transparent);animation:breathe 4s ease-in-out infinite}
+#hlights{position:absolute;inset:0;pointer-events:none}
+#hlights i{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--c);box-shadow:0 0 12px 4px color-mix(in srgb,var(--c) 70%,transparent);border:2px solid var(--ink);animation:tw 2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.45}}
+.htitle{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 62px);text-align:center;pointer-events:none}
+.ht1{font:clamp(28px,7.6vw,52px)/1.05 var(--ff);color:#FFFBEA;white-space:nowrap}
+.ht1 span{display:inline-block;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.ht2{margin-top:8px;font:600 clamp(15px,4.2vw,19px)/1.3 var(--ft);color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.booths{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 150px);bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:clamp(2px,3vw,56px);padding:0 4px}
+#hub::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-8%;height:34%;background:radial-gradient(60% 60% at 50% 30%,rgba(255,200,120,.22),transparent 70%);pointer-events:none}
+.booth{width:min(48vw,360px,calc((100vh - 260px)*.64));background:none;border:0;padding:0;cursor:pointer;color:#fff;text-align:center;font-family:var(--ft);animation:bob 3s ease-in-out infinite}
+.booth:nth-child(2){animation-delay:-1.5s}
+.booth:focus-visible{outline:3px solid #fff;outline-offset:6px;border-radius:12px}
+.bc{position:relative}.bc>canvas{display:block;width:100%;height:auto}
+.booth b{display:inline-block;margin-top:4px;font:600 clamp(16px,4.4vw,21px)/1 var(--ft);padding:10px 18px;border-radius:16px;border:3px solid var(--ink);background:linear-gradient(180deg,#fff6c4,#ffc928 60%,#f0a11a);color:var(--ink);box-shadow:inset 2px 2px 0 rgba(255,255,255,.9),0 4px 0 var(--ink)}
+.booth small{display:block;margin-top:7px;font:500 14px/1.2 var(--ft);color:#e8dcff}
+.lant{position:absolute;width:13%!important;height:auto!important;top:38%;transform-origin:50% 0;animation:swing 2.6s ease-in-out infinite}
+.lant.l{left:9.3%}.lant.r{left:77.7%;animation-delay:-1.3s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes swing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 #bubble{position:absolute;left:0;top:0;z-index:4;max-width:min(230px,56vw);padding:9px 13px;border-radius:16px;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:600 14px/1.35 var(--ft);pointer-events:none;opacity:0;transform-origin:20% 100%}
 #bubble::after{content:'';position:absolute;left:18px;bottom:-10px;width:14px;height:14px;background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
 .ava{width:62px;height:62px;flex:none;margin:-26px 0 -6px -8px}
@@ -155,6 +183,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div id="flash"></div>
   </div>
   <header id="hud">
+    <button class="hbtn" id="back" aria-label="กลับหน้าซุ้ม" style="display:none"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#1A1033" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ซุ้ม</span></button>
     <button class="hbtn" id="openDeck"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2" fill="#fff" stroke="#1A1033" stroke-width="2" transform="rotate(-8 8 12)"/><rect x="9" y="4" width="11" height="15" rx="2" fill="#7A3BD1" stroke="#1A1033" stroke-width="2" transform="rotate(8 14 11)"/></svg><span>ไพ่ทั้งหมด <small>78 ใบ</small></span></button>
     <div class="sp"></div>
     <button id="mute" aria-label="ปิดเสียง"></button>
@@ -165,6 +194,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div id="prompt">ตั้งคำถามในใจ แล้วแตะแม่หมอผึ้ง</div>
     <div class="seg" id="topics" aria-label="หัวข้อ"></div>
     <div class="seg" id="spread" aria-label="รูปแบบการเปิดไพ่"><button data-n="1" class="on">ไพ่ 1 ใบ<small>คำตอบ / ดวงวันนี้</small></button><button data-n="3">ไพ่ 3 ใบ<small>อดีต · ปัจจุบัน · อนาคต</small></button></div>
+  </div>
+  <div id="sctrl"><div id="sprompt">ตั้งจิตอธิษฐาน แล้วแตะเพื่อเขย่า</div><div id="spips"></div></div>
+  <div id="hub">
+    <div class="hsky"></div><div id="hlights"></div>
+    <div class="htitle"><div class="ht1">BUZZ FORTUNE FAIR</div><div class="ht2">ลานดูดวงรังผึ้ง · เลือกซุ้มที่อยากเข้า</div></div>
+    <div class="booths">
+      <button class="booth" data-m="tarot"><div class="bc" id="bcT"></div><b>ไพ่ทาโร่</b><small>เลือกไพ่ ถามใจ</small></button>
+      <button class="booth" data-m="siam"><div class="bc" id="bcS"><canvas class="lant l"></canvas><canvas class="lant r"></canvas></div><b>เซียมซี</b><small>เขย่าเสี่ยงทาย</small></button>
+    </div>
   </div>
   <div id="hint"><b id="hintT">แตะไพ่เพื่อเปิด</b></div>
   <section id="panel" aria-live="polite">
@@ -382,6 +420,8 @@ function hat(type,col){
     g.save();g.lineCap='round';g.lineWidth=20;g.strokeStyle=INK;g.beginPath();g.moveTo(-88,-80);g.quadraticCurveTo(0,-146,88,-80);g.stroke();g.lineWidth=11;g.strokeStyle='#FFC93C';g.stroke();g.restore();
     toon(POLY([[0,-134],[14,-114],[0,-94],[-14,-114]]),PINK,{lw:4,ox:-2,oy:-2});toon(C(86,-56,16),P,{lw:5,ox:-2,oy:-3});toon(E(98,-22,10,26,-.3),P,{lw:5,ox:-2,oy:-2});
     for(const s of[-1,1])toon(C(s*80,-24,9),GOLD,{lw:3,ox:-1,oy:-1})}
+  if(type==='cap'){toon(()=>{g.beginPath();g.arc(0,-72,86,Math.PI*1.13,Math.PI*1.87);g.closePath()},['#2B1A40','#160C26','#5A4A70'],{lw:6,ox:-5,oy:-6,hl:[-30,-140,18,8,-.3]});
+    line([[-79,-104],[79,-104]],14);line([[-77,-104],[77,-104]],7,'#FFC93C');toon(C(0,-162,13),['#E8364A','#A8182E','#FF8A96'],{lw:4,ox:-2,oy:-2})}
   if(type==='wreath'){for(let i=0;i<9;i++){const a=Math.PI*(1.1+i*.1);toon(E(Math.cos(a)*70,-80+Math.sin(a)*70,14,8,a+Math.PI/2),['#5FCB5A','#2E8B3A','#B5F0A0'],{lw:3,ox:-2,oy:-2})}}
 }
 function bee(x,y,s,o={}){
@@ -407,6 +447,7 @@ function bee(x,y,s,o={}){
   g.save();g.globalAlpha=.8;g.fillStyle='#FF7FA8';g.beginPath();g.ellipse(-54,-48,13,8,0,0,TAU);g.fill();g.beginPath();g.ellipse(54,-48,13,8,0,0,TAU);g.fill();g.restore();
   if(o.blush){line([[-62,-52],[-56,-44]],3);line([[-52,-53],[-46,-45]],3);line([[48,-53],[54,-45]],3);line([[58,-52],[64,-44]],3)}
   mouth(o.mouth||'smile');
+  if(o.glasses){g.save();g.lineWidth=11;g.strokeStyle=INK;for(const x of[-30,30]){g.beginPath();g.arc(x,-76,25,0,TAU);g.stroke()}line([[-6,-80],[6,-80]],11);g.lineWidth=5;g.strokeStyle='#FFC93C';for(const x of[-30,30]){g.beginPath();g.arc(x,-76,25,0,TAU);g.stroke()}line([[-6,-80],[6,-80]],5,'#FFC93C');g.restore()}
   if(o.stache)toon(()=>{g.beginPath();g.moveTo(0,-52);g.quadraticCurveTo(-30,-66,-44,-44);g.quadraticCurveTo(-24,-46,0,-44);g.quadraticCurveTo(24,-46,44,-44);g.quadraticCurveTo(30,-66,0,-52);g.closePath()},['#7A4A2A','#52301A','#A87050'],{lw:4,ox:-2,oy:-2});
   if(o.hat&&!hood)hat(o.hat,o.hatCol);
   if(o.hat2)hat(o.hat2);
@@ -577,9 +618,121 @@ function drawBack(){
 }
 
 /* fortune-teller bee avatar for the reading panel; face follows the card's luck tier */
-function drawAvatar(cv,t){g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,216,216);g.save();g.beginPath();g.arc(108,108,102,0,TAU);g.fillStyle=['#3A6A78','#1C7346','#1F56B8','#6224B0','#C27200'][t];g.fill();g.clip();
-  const ex=[['sleepy','smile'],['open','smile'],['happy','smile'],['happy','grin'],['star','grin']][t];bee(108,200,.95,{eyes:ex[0],mouth:ex[1],hat:'scarf',robe:'#6B3BD1',blush:t>=3});
+function drawAvatar(cv,t,kind){g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,216,216);g.save();g.beginPath();g.arc(108,108,102,0,TAU);g.fillStyle=['#3A6A78','#1C7346','#1F56B8','#6224B0','#C27200'][t];g.fill();g.clip();
+  const ex=[['sleepy','smile'],['open','smile'],['happy','smile'],['happy','grin'],['star','grin']][t];bee(108,200,.95,kind==='siam'?{eyes:ex[0],mouth:ex[1],hat:'cap',glasses:1,robe:'#D7263D',blush:t>=3}:{eyes:ex[0],mouth:ex[1],hat:'scarf',robe:'#6B3BD1',blush:t>=3});
   g.restore();g.lineWidth=8;g.strokeStyle=INK;g.beginPath();g.arc(108,108,102,0,TAU);g.stroke()}
+
+/* ===== เซียมซี 28 ใบ (original verses). t = luck tier 0..4, fixed per slip; the draw itself is pure random ===== */
+const SIAM=[
+ [2,'น้ำผึ้งหยดแรก',['ดอกไม้เริ่มบานรับแสงเช้า','ผึ้งน้อยบินเข้ามาเยือนถึงรัง'],'งานใหม่เริ่มต้นได้ดี ค่อย ๆ สร้างผลงาน','มีรายรับเข้ามาเรื่อย ๆ อย่าเพิ่งใช้เกินตัว','มีคนเริ่มให้ความสนใจ เปิดใจคุยกันดู','สุขภาพแจ่มใส ออกกำลังเบา ๆ ยามเช้า'],
+ [1,'ลมพัดกลางทุ่ง',['ลมพัดผ่านทุ่งไม่หยุดนิ่ง','ใจที่มั่นคงย่อมไม่ไหวเอน'],'งานมีเปลี่ยนแปลงเล็กน้อย ทำหน้าที่ให้ดีไว้','การเงินทรงตัว ใช้จ่ายตามจำเป็น','ความรักเรื่อย ๆ ให้เวลากันมากขึ้น','ระวังเป็นหวัดจากอากาศเปลี่ยน'],
+ [4,'รวงผึ้งทองคำ',['รวงผึ้งเต็มรังน้ำหวานล้น','บุญเก่าหนุนส่งให้รุ่งเรือง'],'งานรุ่งโรจน์ ได้รับการยอมรับและเลื่อนขั้น','โชคลาภไหลมาเทมา มีลาภลอยเกินคาด','ความรักสมหวัง คนโสดพบคนถูกใจ','สุขภาพแข็งแรง กายใจเบิกบาน'],
+ [0,'เมฆบังจันทร์',['เมฆครึ้มบังจันทร์เพียงชั่วคราว','รอลมพัดผ่านฟ้าย่อมสว่าง'],'งานติดขัดชั่วคราว อย่าเพิ่งตัดสินใจเรื่องใหญ่','ชะลอการลงทุน เก็บเงินสำรองไว้','มีเรื่องเข้าใจผิดกันได้ ใจเย็นแล้วค่อยคุย','พักผ่อนให้พอ อย่าหักโหม'],
+ [3,'ดอกบัวพ้นน้ำ',['บัวพ้นน้ำบานรับตะวัน','ความเพียรที่ทำมาเห็นผลแล้ว'],'งานก้าวหน้าชัดเจน ผู้ใหญ่ให้การสนับสนุน','รายได้เพิ่มขึ้นจากความขยัน','ความรักราบรื่น มีความเข้าใจกันดี','สุขภาพดี จิตใจสงบ'],
+ [2,'สะพานข้ามลำธาร',['ข้ามลำธารมีสะพานรองรับ','มีผู้ช่วยเหลือยามต้องการ'],'มีคนช่วยผลักดันงาน อย่าลืมขอบคุณ','มีโอกาสได้รับความช่วยเหลือเรื่องเงิน','เพื่อนอาจแนะนำคนดี ๆ ให้รู้จัก','สุขภาพปกติ ดื่มน้ำให้มาก'],
+ [1,'เดินทางไกล',['ทางไกลต้องเดินทีละก้าว','ไม่รีบไม่ช้าก็ถึงปลายทาง'],'งานต้องใช้เวลา อดทนแล้วจะสำเร็จ','ค่อย ๆ เก็บออม ผลจะงอกเงย','ความรักต้องใช้เวลาเรียนรู้กัน','ระวังเหนื่อยล้าจากการเดินทาง'],
+ [4,'มังกรเหิรฟ้า',['เมฆหลีกทางให้ฟ้ากว้างไกล','ถึงคราวทะยานสู่ความสำเร็จ'],'จังหวะทองของงาน ลงมือเรื่องใหญ่ได้เลย','ทรัพย์สินพอกพูน การลงทุนให้ผลดี','ความรักสดใส มีข่าวดีเรื่องคู่ครอง','พลังเต็มเปี่ยม ร่างกายแข็งแรง'],
+ [0,'ฝนตกหนักกลางคืน',['ฝนหนักกลางคืนอย่าออกเดิน','หลบพักให้ดีรอเช้าใหม่'],'อย่าเพิ่งเสี่ยงเปลี่ยนงานช่วงนี้','ระวังเงินรั่วไหล ตรวจสอบเอกสารให้ดี','ถอยออกมาให้ใจได้พัก แล้วจะเห็นทาง','ดูแลสุขภาพ นอนหลับให้พอ'],
+ [2,'เมล็ดพันธุ์ใหม่',['หว่านเมล็ดดีในดินชุ่มชื้น','ดูแลสม่ำเสมอย่อมงอกงาม'],'เหมาะเริ่มเรียนรู้ทักษะใหม่','เริ่มออมหรือลงทุนเล็ก ๆ ได้','ความสัมพันธ์ค่อย ๆ เติบโต','สุขภาพดีขึ้นถ้าดูแลตัวเองสม่ำเสมอ'],
+ [3,'ระฆังดังกังวาน',['เสียงระฆังดังไกลทั่วทิศ','ข่าวดีมาถึงไม่ต้องรอนาน'],'มีข่าวดีเรื่องงาน หรือได้รับข้อเสนอ','มีโชคจากการติดต่อสื่อสาร','มีข่าวดีเรื่องหัวใจ','สุขภาพแข็งแรง อารมณ์แจ่มใส'],
+ [1,'ใบไม้เปลี่ยนสี',['ใบไม้เปลี่ยนสีตามฤดู','ชีวิตก็หมุนเปลี่ยนไปเช่นกัน'],'ยอมรับการเปลี่ยนแปลงในที่ทำงาน','รายรับรายจ่ายพอดีกัน','ปรับตัวเข้าหากันบ้าง','ระวังภูมิแพ้และอากาศเปลี่ยน'],
+ [2,'ผีเสื้อแรกแย้ม',['ผีเสื้อออกจากดักแด้ใหม่','ปีกสวยงามพร้อมโบยบิน'],'ได้แสดงความสามารถใหม่ ๆ','มีรายได้จากความคิดสร้างสรรค์','มีเสน่ห์ดึงดูด คนรอบข้างชื่นชม','สดชื่นมีพลัง'],
+ [0,'ทางแยกสามสาย',['ยืนตรงทางแยกยังลังเล','ถามใจตัวเองให้ชัดก่อนเดิน'],'ยังไม่ควรตัดสินใจเรื่องสำคัญ หาข้อมูลเพิ่ม','อย่าให้ใครยืมเงินช่วงนี้','ใจยังไม่แน่นอน ให้เวลาตัวเองคิด','ความเครียดสะสม หาเวลาพักใจ'],
+ [3,'ต้นไม้ใหญ่ร่มเย็น',['ต้นไม้ใหญ่แผ่กิ่งก้านร่มรื่น','ผู้คนมาพักพิงอาศัย'],'เป็นที่พึ่งของทีม มีบารมีในที่ทำงาน','การเงินมั่นคง มีเหลือแบ่งปัน','ความรักอบอุ่นมั่นคง','สุขภาพดี อายุยืน'],
+ [1,'เรือน้อยกลางน้ำ',['เรือน้อยลอยกลางน้ำนิ่ง','พายสม่ำเสมอย่อมถึงฝั่ง'],'งานเดินหน้าช้าแต่มั่นคง','รักษาวินัยการเงินไว้','ความรักราบเรียบ ประคองกันไป','ระวังเรื่องกระเพาะอาหาร'],
+ [4,'ดาวเหนือนำทาง',['ดาวเหนือสว่างกลางฟ้ามืด','ชี้ทางถูกให้ไม่หลงทิศ'],'เป้าหมายชัดเจน สำเร็จตามที่ตั้งใจ','โชคดีเรื่องเงินทอง ตัดสินใจถูกจังหวะ','พบคนที่ใช่ หรือความรักมั่นคงขึ้น','สุขภาพแข็งแรง ใจสว่าง'],
+ [2,'ข้าวออกรวง',['นาข้าวออกรวงสีทองอร่าม','รอวันเก็บเกี่ยวอีกไม่นาน'],'ผลงานใกล้ได้รับผลตอบแทน','มีรายได้ตามที่ลงแรงไว้','ความสัมพันธ์ใกล้ถึงจุดที่ดี','สุขภาพดี ทานอาหารครบหมู่'],
+ [0,'ลูกศรพลาดเป้า',['ลูกศรเบี่ยงเพราะลมแรง','เล็งใหม่ให้ดีแล้วค่อยปล่อย'],'งานอาจพลาดเพราะรีบ ตรวจทานให้ละเอียด','ระวังการซื้อของตามอารมณ์','คำพูดอาจทำร้ายใจกัน พูดอย่างระวัง','ระวังอุบัติเหตุเล็กน้อย'],
+ [3,'นกกระเรียนคู่',['นกกระเรียนบินคู่ข้ามฟ้า','ใจเดียวกันไม่พรากจาก'],'งานที่ทำร่วมกับผู้อื่นสำเร็จดี','มีโชคจากหุ้นส่วนหรือคนใกล้ตัว','ความรักหวานชื่น คู่รักเข้าใจกัน','กายใจสมดุล'],
+ [1,'ภูเขาสูง',['ภูเขาสูงต้องปีนทีละช่วง','พักเหนื่อยแล้วค่อยไปต่อ'],'งานหนักแต่ผ่านได้ แบ่งเป้าเป็นช่วง ๆ','ค่าใช้จ่ายมีมาก วางแผนให้ดี','ต้องพยายามมากขึ้นอีกนิด','ระวังปวดเมื่อย ยืดเส้นยืดสาย'],
+ [2,'โคมไฟส่องทาง',['จุดโคมไฟในคืนเดือนมืด','ทางข้างหน้าค่อยสว่างขึ้น'],'ปัญหาที่ค้างเริ่มมีทางออก','การเงินค่อย ๆ ดีขึ้น','ความเข้าใจกลับมา','อาการที่เป็นอยู่ทุเลาลง'],
+ [4,'ดอกไม้โปรยทาง',['กลีบดอกไม้โปรยทั่วทาง','ความสุขสมหวังมาเยือน'],'สมหวังทุกเรื่องงาน มีผู้อุปถัมภ์','โชคใหญ่ มีลาภจากที่ไม่คาดคิด','สมหวังในรัก มีงานมงคล','สุขภาพแข็งแรง จิตใจเบิกบาน'],
+ [0,'คลื่นลมแรง',['คลื่นลมแรงอย่าเพิ่งออกเรือ','รอทะเลสงบจึงค่อยไป'],'ช่วงนี้รักษาสิ่งที่มีไว้ก่อน','งดการกู้ยืมและค้ำประกัน','อย่าเพิ่งตัดสินใจเรื่องหัวใจตอนอารมณ์ร้อน','ดูแลความดันและความเครียด'],
+ [1,'น้ำซึมบ่อทราย',['น้ำซึมบ่อทรายทีละน้อย','นานวันย่อมเต็มบ่อ'],'ความขยันสม่ำเสมอจะได้ผล','ออมทีละน้อยแล้วจะเห็นผล','ความรักค่อยเป็นค่อยไป','สุขภาพปกติ'],
+ [3,'ประตูทองเปิด',['ประตูทองค่อย ๆ เปิดออก','โอกาสดีรออยู่เบื้องหน้า'],'มีโอกาสใหม่เข้ามา รีบคว้าไว้','มีช่องทางรายได้ใหม่','มีคนใหม่เข้ามาในชีวิต','สุขภาพดีขึ้นอย่างชัดเจน'],
+ [2,'ปลาว่ายทวนน้ำ',['ปลาว่ายทวนน้ำอย่างมุ่งมั่น','ถึงต้นน้ำได้ด้วยความเพียร'],'ความพยายามจะพาไปถึงเป้า','รายได้มาจากความขยัน','ความรักต้องฝ่าฟันแต่มีหวัง','แข็งแรงดี ระวังพักผ่อนน้อย'],
+ [1,'จันทร์เสี้ยว',['จันทร์เสี้ยวค่อย ๆ เต็มดวง','สิ่งที่รอจะค่อย ๆ มา'],'งานยังไม่เต็มที่ แต่กำลังดีขึ้น','การเงินฟื้นตัวช้า ๆ','รอเวลาที่เหมาะสม','สุขภาพค่อย ๆ ดีขึ้น'],
+].map((s,i)=>({n:i+1,tier:s[0],title:s[1],verse:s[2],topics:[['การงาน',s[3]],['การเงิน',s[4]],['ความรัก',s[5]],['สุขภาพ',s[6]]]}));
+const SIAM_ADV=['ใจเย็นและรอบคอบ ทุกอย่างจะผ่านไปด้วยดี','ทำวันนี้ให้ดีที่สุด แล้วพรุ่งนี้จะดีเอง','มีแรงหนุนอยู่รอบตัว ลงมือได้','ดวงกำลังขึ้น รีบคว้าโอกาสไว้','ดวงดีที่สุด ทำบุญแบ่งปันความสุขต่อไป'];
+const THN=n=>String(n).replace(/\d/g,d=>'๐๑๒๓๔๕๖๗๘๙'[d]);
+
+/* ===== Booth illustrations (hub) + เซียมซี slip, same toon rules as the cards ===== */
+const REDL=['#E8364A','#A8182E','#FF8A96'],GOLDD=['#FFC93C','#D98A0E','#FFF0A0'];
+function boothCanvas(res){const c=document.createElement('canvas');c.width=Math.round(600*res);c.height=Math.round(760*res);g=c.getContext('2d');g.scale(res,res);return c}
+function lightsAlong(pts,cols){pts.forEach((p,i)=>{g.save();g.globalAlpha=.35;g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(p[0],p[1],13,0,TAU);g.fill();g.restore();toon(C(p[0],p[1],6.5),[cols[i%cols.length],shade(cols[i%cols.length],-.3),'#fff'],{lw:2.5,ox:-1,oy:-1})})}
+function drawTarotBooth(res){
+  const c=boothCanvas(res);
+  g.fillStyle='rgba(10,4,24,.45)';g.beginPath();g.ellipse(300,712,250,30,0,0,TAU);g.fill();
+  toon(R4(92,262,416,446,14),['#6B3BD1','#4A2596','#9A70F0'],{lw:9,ox:-14,oy:-8});
+  // doorway with glowing crystal ball inside
+  g.save();const door=()=>{g.beginPath();g.moveTo(170,705);g.lineTo(170,420);g.quadraticCurveTo(300,300,430,420);g.lineTo(430,705);g.closePath()};door();g.clip();
+  const dg=g.createLinearGradient(0,330,0,705);dg.addColorStop(0,'#1B0E3A');dg.addColorStop(1,'#2E1660');g.fillStyle=dg;g.fillRect(150,300,300,420);
+  const rg=g.createRadialGradient(300,560,10,300,560,170);rg.addColorStop(0,'rgba(200,180,255,.95)');rg.addColorStop(.35,'rgba(160,120,255,.45)');rg.addColorStop(1,'rgba(120,80,255,0)');g.fillStyle=rg;g.fillRect(120,380,360,330);
+  toon(R4(200,600,200,105,12),['#3F2380','#2A1660','#6A4AB0'],{lw:6,ox:-6,oy:-6});toon(C(300,560,46),['#8E7BFF','#5A3FC8','#E4DCFF'],{lw:6,ox:-6,oy:-8,hl:[284,544,10,7,-.5]});
+  bee(372,600,.34,{eyes:'happy',mouth:'smile',hat:'scarf',robe:'#6B3BD1',hands:[[-60,110],[110,20]]});
+  g.restore();g.lineWidth=8;g.strokeStyle=INK;door();g.stroke();
+  // curtains tied back
+  for(const s of[-1,1]){const x0=s<0?170:430;toon(()=>{g.beginPath();g.moveTo(x0,420);g.quadraticCurveTo(300-s*70,330,300,326);g.quadraticCurveTo(300-s*40,470,x0-s*0+s*-0,540);g.quadraticCurveTo(x0+s*-20,620,x0,705);g.lineTo(x0+s*-0,705);g.closePath()},['#C23A9E','#86206F','#F08AD6'],{lw:6,ox:-5*s,oy:-4});toon(C(x0+s*-14,540,11),GOLDD,{lw:4,ox:-2,oy:-2})}
+  // striped roof with scalloped edge
+  const roof=()=>{g.beginPath();g.moveTo(300,70);g.lineTo(560,280);for(let i=0;i<8;i++){const x1=560-(i+1)*65;g.quadraticCurveTo(x1+32.5,318,x1,280)}g.closePath()};
+  g.save();roof();g.clip();g.fillStyle='#7A3FE0';g.fillRect(0,0,600,400);for(let i=-6;i<=6;i+=2){g.fillStyle='#FFC93C';g.beginPath();g.moveTo(300,70);g.lineTo(300+i*45,340);g.lineTo(300+(i+1)*45,340);g.closePath();g.fill()}
+  g.fillStyle='rgba(30,10,60,.28)';g.beginPath();g.moveTo(300,70);g.lineTo(560,280);g.lineTo(560,330);g.lineTo(300,330);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(300,70);g.lineTo(150,200);g.lineTo(180,205);g.closePath();g.fill();g.restore();
+  g.lineWidth=9;g.lineJoin='round';g.strokeStyle=INK;roof();g.stroke();
+  lightsAlong([...Array(8)].map((_,i)=>[72+i*65,292]),['#FFE45C','#FF7AB8','#5AD7FF','#7CF06E']);
+  line([[300,72],[300,22]],7);toon(POLY([[300,22],[352,36],[300,52]]),PINK,{lw:5,ox:-3,oy:-3});
+  // sign
+  toon(R4(168,196,264,74,18),GOLDD,{lw:7,ox:-6,oy:-6});toon(R4(180,207,240,52,12),['#3B2066','#2A1650','#5A3A90'],{lw:4,ox:-3,oy:-3});
+  g.textAlign='center';g.textBaseline='middle';g.font='600 34px Mitr,sans-serif';g.fillStyle='#FFE680';g.fillText('ไพ่ทาโร่',300,234);
+  toon(star(196,233,13,6),GOLDD,{lw:3,ox:-1,oy:-1});g.save();g.beginPath();g.arc(404,233,13,0,TAU);g.arc(411,227,11,0,TAU,true);g.fillStyle='#FFE680';g.fill('evenodd');g.restore();
+  return c;
+}
+function drawSiamBooth(res){
+  const c=boothCanvas(res);
+  g.fillStyle='rgba(10,4,24,.45)';g.beginPath();g.ellipse(300,712,260,30,0,0,TAU);g.fill();
+  toon(R4(70,650,460,56,8),['#B8AFC8','#7E7494','#E6E0F0'],{lw:8,ox:-8,oy:-6});toon(R4(100,628,400,30,6),['#D0C8DE','#8E84A4','#F0ECF8'],{lw:6,ox:-5,oy:-4});
+  // interior glow, altar and cylinder
+  g.save();rr(150,300,300,330,6);g.clip();const ig=g.createLinearGradient(0,300,0,630);ig.addColorStop(0,'#4A0A14');ig.addColorStop(1,'#7A1420');g.fillStyle=ig;g.fillRect(150,300,300,330);
+  const rg=g.createRadialGradient(300,500,10,300,500,170);rg.addColorStop(0,'rgba(255,214,120,.9)');rg.addColorStop(.4,'rgba(255,150,60,.35)');rg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=rg;g.fillRect(130,330,340,300);
+  toon(R4(195,545,210,84,8),REDL,{lw:6,ox:-6,oy:-6});line([[195,560],[405,560]],6,'#FFC93C');
+  for(let i=0;i<9;i++){const x=268+i*8;rod([x,470],[x+(i-4)*3,405-(i%3)*10],3,'#E8C07A')}
+  toon(R4(258,455,84,92,10),REDL,{lw:6,ox:-6,oy:-5,hl:[272,480,6,20]});for(const y of[466,532])toon(R4(254,y,92,12,5),GOLDD,{lw:4,ox:-2,oy:-2});
+  bee(384,526,.3,{eyes:'happy',mouth:'grin',hat:'cap',glasses:1,robe:'#D7263D',hands:[[-110,20],[100,104]]});
+  g.restore();g.lineWidth=7;g.strokeStyle=INK;rr(150,300,300,330,6);g.stroke();
+  for(const x of[108,452])toon(R4(x-22,290,44,360,8),REDL,{lw:8,ox:-8,oy:-4,hl:[x-10,400,5,60]});
+  // curved Chinese roof with upturned eaves + ridge pearl
+  const roof=()=>{g.beginPath();g.moveTo(18,268);g.quadraticCurveTo(70,300,140,286);g.lineTo(460,286);g.quadraticCurveTo(530,300,582,268);g.quadraticCurveTo(540,250,500,210);g.lineTo(420,140);g.lineTo(180,140);g.lineTo(100,210);g.quadraticCurveTo(60,250,18,268);g.closePath()};
+  g.save();roof();g.clip();g.fillStyle='#D7263D';g.fillRect(0,100,600,220);g.strokeStyle='rgba(120,10,20,.55)';g.lineWidth=5;for(let x=40;x<600;x+=26){g.beginPath();g.moveTo(x,140);g.quadraticCurveTo(x,240,x+(x-300)*.12,300);g.stroke()}
+  g.fillStyle='rgba(255,255,255,.2)';g.fillRect(0,140,600,18);g.restore();g.lineWidth=9;g.lineJoin='round';g.strokeStyle=INK;roof();g.stroke();
+  toon(R4(160,122,280,24,12),GOLDD,{lw:7,ox:-4,oy:-4});for(const s of[-1,1])toon(()=>{g.beginPath();g.moveTo(300+s*140,134);g.quadraticCurveTo(300+s*176,128,300+s*178,96);g.quadraticCurveTo(300+s*160,116,300+s*130,124);g.closePath()},GOLDD,{lw:5,ox:-2,oy:-2});
+  toon(C(300,104,22),GOLDD,{lw:6,ox:-4,oy:-5,hl:[292,96,6,4]});toon(R4(64,282,472,16,8),GOLDD,{lw:6,ox:-3,oy:-3});
+  // sign board
+  toon(R4(196,306,208,64,10),GOLDD,{lw:7,ox:-5,oy:-5});toon(R4(206,315,188,46,8),REDL,{lw:4,ox:-3,oy:-3});
+  g.textAlign='center';g.textBaseline='middle';g.font='600 34px Mitr,sans-serif';g.fillStyle='#FFE680';g.fillText('เซียมซี',300,339);
+  return c;
+}
+function drawLantern(res){const c=document.createElement('canvas');c.width=Math.round(80*res);c.height=Math.round(150*res);g=c.getContext('2d');g.scale(res,res);
+  line([[40,0],[40,30]],4);g.save();g.globalAlpha=.4;g.fillStyle='#FF8A4C';g.beginPath();g.arc(40,74,40,0,TAU);g.fill();g.restore();
+  toon(E(40,74,30,36),REDL,{lw:5,ox:-5,oy:-5,hl:[30,60,6,12,-.3]});for(const x of[30,40,50])line([[x,40],[x,108]],2,'rgba(26,16,51,.5)');
+  toon(R4(24,32,32,10,4),GOLDD,{lw:4,ox:-2,oy:-2});toon(R4(24,106,32,10,4),GOLDD,{lw:4,ox:-2,oy:-2});for(const x of[34,40,46])line([[x,116],[x,142]],4,'#FFC93C');return c}
+/* fortune slip: cream paper, red print, tier ribbon */
+function drawSlip(sl){
+  const c=document.createElement('canvas');c.width=816;c.height=1360;g=c.getContext('2d');g.scale(2,2);const W=408,H=680,T=LUCK[sl.tier];
+  g.fillStyle='#FFF4D6';rr(4,4,W-8,H-8,18);g.fill();g.save();rr(4,4,W-8,H-8,18);g.clip();g.globalAlpha=.08;g.fillStyle='#A8182E';for(let i=0;i<500;i++){g.fillRect(Math.random()*W,Math.random()*H,Math.random()*6+1,1)}g.restore();
+  g.lineWidth=7;g.strokeStyle=INK;rr(4,4,W-8,H-8,18);g.stroke();g.lineWidth=4;g.strokeStyle='#C8102E';rr(20,20,W-40,H-40,10);g.stroke();g.lineWidth=2;rr(28,28,W-56,H-56,6);g.stroke();
+  for(const[x,y]of[[20,20],[W-20,20],[20,H-20],[W-20,H-20]])toon(POLY([[x,y-12],[x+12,y],[x,y+12],[x-12,y]]),GOLDD,{lw:3,ox:-1,oy:-1});
+  toon(R4(46,44,W-92,58,10),REDL,{lw:5,ox:-4,oy:-4});g.textAlign='center';g.textBaseline='middle';g.font='600 30px Mitr,sans-serif';g.fillStyle='#FFF4D6';g.fillText('เซียมซีรังผึ้ง',W/2,74);
+  toon(C(W/2,186,66),REDL,{lw:6,ox:-6,oy:-7,hl:[W/2-22,160,14,8,-.5]});toon(C(W/2,186,52),['#FFF4D6','#F0D8A8','#fff'],{lw:3,ox:-2,oy:-2});
+  g.fillStyle='#C8102E';g.font='600 48px Mitr,sans-serif';g.fillText(THN(sl.n),W/2,176);g.font='600 15px Mitr,sans-serif';g.fillText('ใบที่ '+sl.n,W/2,215);
+  toon(()=>{g.beginPath();g.moveTo(56,276);g.lineTo(W-56,276);g.lineTo(W-40,304);g.lineTo(W-56,332);g.lineTo(56,332);g.lineTo(40,304);g.closePath()},[T.main,shade(T.main,-.3),shade(T.main,.5)],{lw:5,ox:-3,oy:-4});
+  g.font='600 26px Mitr,sans-serif';g.fillStyle=INK;g.fillText(T.th,W/2,305);
+  g.fillStyle='#8A0E20';g.font='600 30px Mitr,sans-serif';g.fillText(sl.title,W/2,382);
+  line([[90,412],[W-90,412]],2,'#C8102E');
+  g.font='500 22px Mitr,sans-serif';g.fillStyle='#5A0A14';g.fillText(sl.verse[0],W/2,462);g.fillText(sl.verse[1],W/2,506);
+  line([[90,546],[W-90,546]],2,'#C8102E');
+  g.save();g.translate(W-92,H-92);g.rotate(-.12);toon(R4(-36,-36,72,72,8),['#D7263D','#A8182E','#FF7A88'],{lw:4,ox:-2,oy:-2});g.strokeStyle='#FFF4D6';g.lineWidth=4;hexP(0,0,20)();g.stroke();g.fillStyle='#FFF4D6';g.beginPath();g.ellipse(0,2,8,11,0,0,TAU);g.fill();g.restore();
+  g.font='500 15px Mitr,sans-serif';g.fillStyle='#8A0E20';g.textAlign='left';g.fillText('BUZZ TAROT · เพื่อความบันเทิง',44,H-58);
+  return c;
+}
 
 
 /* ================= Tunables ================= */
@@ -720,6 +873,66 @@ const cards=[0,1,2].map(i=>{const grp=new THREE.Group();grp.visible=false;scene.
   return{grp,fm,faceMat,glow,cd:null,rev:false,open:false,i}});
 const fanMat=toonMat('#FFD34D');
 const fan=[...Array(9)].map(()=>{const grp=new THREE.Group();grp.visible=false;scene.add(grp);grp.add(new THREE.Mesh(frameGeo,fanMat));const b=new THREE.Mesh(faceGeo,backMat);b.position.z=.047;grp.add(b);const hx=new THREE.Mesh(hexG,M.gem);hx.rotation.x=Math.PI/2;hx.position.z=.07;grp.add(hx);return{grp,picked:false}});
+// ---- เซียมซี shrine: altar table, lacquer cylinder with 28 sticks, swaying lanterns ----
+const SM={lac:toonMat('#D7263D'),dark:toonMat('#7A1420'),gold:toonMat('#FFC93C'),stick:toonMat('#E8C07A'),tip:toonMat('#D7263D'),cloth:toonMat('#8A0E20'),lan:toonMat('#E8364A')};
+const sroot=new THREE.Group();sroot.visible=false;scene.add(sroot);
+{const top=chamferBox(3.0,1.6,.18,.08,.03);top.rotateX(-Math.PI/2);mk(top,SM.lac,[0,0,0],null,null,sroot);
+ mk(chamferBox(2.7,.42,.1,.05,.02),SM.dark,[0,-.3,.74],null,null,sroot);mk(chamferBox(2.72,.06,.06,.02,.01),SM.gold,[0,-.1,.8],null,null,sroot);
+ mk(chamferBox(1.1,.78,.04,.06,.01),SM.cloth,[0,-.46,.82],null,null,sroot);const hx=mk(hexPrism(.14,.03),SM.gold,[0,-.42,.85],null,[Math.PI/2,0,0],sroot);
+ for(const x of[-1.32,1.32])for(const z of[-.62,.62])mk(chamferBox(.16,.95,.16,.04,.015),SM.lac,[x,-.55,z],null,null,sroot);
+ const scr=mk(chamferBox(3.7,2.5,.1,.12,.03),SM.dark,[0,1.15,-.95],null,null,sroot);mk(chamferBox(3.9,.12,.14,.05,.02),SM.gold,[0,2.42,-.93],null,null,sroot);
+ for(let i=0;i<5;i++)mk(hexPrism(.16,.05),SM.gold,[(i-2)*.68,1.7+(i%2)*.18,-.88],null,[Math.PI/2,0,0],sroot)}
+const cylPivot=new THREE.Group();cylPivot.position.set(0,.09,.15);sroot.add(cylPivot);
+mk(new THREE.CylinderGeometry(.42,.38,1.25,28),SM.lac,[0,.625,0],null,null,cylPivot);
+for(const y of[.08,.66,1.22])mk(new THREE.TorusGeometry(y>1?.425:.415,.045,8,32),SM.gold,[0,y,0],null,[Math.PI/2,0,0],cylPivot);
+mk(hexPrism(.12,.04),SM.gold,[0,.38,.42],null,[Math.PI/2,0,0],cylPivot);mk(hexPrism(.12,.04),SM.gold,[0,.94,.42],null,[Math.PI/2,0,0],cylPivot);
+const stickGeo=new THREE.BoxGeometry(.05,1.5,.026),tipGeo=new THREE.BoxGeometry(.056,.14,.032);
+const sticks=[];{let k=0;for(const[r,n]of[[.1,6],[.22,10],[.32,12]])for(let i=0;i<n;i++,k++){const a=i/n*TAU+r*3,g0=new THREE.Group();
+  const tilt=r*.28;g0.position.set(Math.cos(a)*r,.1,Math.sin(a)*r);g0.rotation.set(Math.sin(a)*tilt,0,-Math.cos(a)*tilt);
+  const by=rnd(-.08,.12);const inner=new THREE.Group();inner.position.y=by;g0.add(inner);
+  mk(stickGeo,SM.stick,[0,.75,0],null,[0,a,0],inner);const tip=mk(tipGeo,SM.tip,[0,1.44,0],null,[0,a,0],inner);
+  cylPivot.add(g0);sticks.push({g:g0,inner,by,tip})}}
+const tipGlow=new THREE.Mesh(new THREE.PlaneGeometry(.7,.7),new THREE.MeshBasicMaterial({map:radialTex([[0,'rgba(255,255,255,1)'],[.3,'rgba(255,255,255,.5)'],[1,'rgba(255,255,255,0)']]),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));
+tipGlow.layers.set(1);scene.add(tipGlow);
+const lanterns=[];for(const s of[-1,1]){const lg=new THREE.Group();lg.position.set(s*1.62,2.35,-.3);sroot.add(lg);
+  mk(new THREE.CylinderGeometry(.012,.012,.4,6),SM.dark,[0,-.2,0],null,null,lg);mk(new THREE.CylinderGeometry(.13,.13,.07,16),SM.gold,[0,-.42,0],null,null,lg);
+  mk(sph(.3,24,18),SM.lan,[0,-.72,0],[1,1.15,1],null,lg);mk(new THREE.CylinderGeometry(.13,.13,.07,16),SM.gold,[0,-1.06,0],null,null,lg);
+  mk(new THREE.CylinderGeometry(.03,.05,.3,8),SM.gold,[0,-1.25,0],null,null,lg);lg.userData.p=rnd(0,6);lanterns.push(lg)}
+const sShadow=new THREE.Mesh(new THREE.PlaneGeometry(4.4,3),shadow.material);sShadow.rotation.x=-Math.PI/2;sShadow.position.set(0,-1.02,0);sShadow.layers.set(1);sroot.add(sShadow);
+// the fortune slip (3D plane, same footprint as a card so the card effects reuse it)
+// ---- shrine keeper: "ซินแสผึ้ง" - round skullcap, red jacket, round gold glasses; sits behind the altar ----
+const keeper=new THREE.Group();keeper.position.set(.98,-.32,-.42);keeper.rotation.y=-.3;sroot.add(keeper);
+const kBob=new THREE.Group();keeper.add(kBob);const kSq=new THREE.Group();kBob.add(kSq);const KRED=toonMat('#D7263D');
+mk(sph(.4),M.yel,[0,.5,0],[1,1.1,.92],null,kSq);
+mk(new THREE.CylinderGeometry(.34,.45,.56,20),KRED,[0,.48,0],null,null,kSq);
+mk(new THREE.TorusGeometry(.3,.05,8,20),SM.gold,[0,.77,0],null,[Math.PI/2,0,0],kSq);
+for(let i=0;i<3;i++)mk(sph(.035,10,8),SM.gold,[0,.66-i*.13,.37+i*.015],null,null,kSq);
+const kHead=new THREE.Group();kHead.position.set(0,1.1,0);kSq.add(kHead);
+mk(sph(.42,28,20),M.yel,null,null,null,kHead);
+{const cap=new THREE.Group();cap.rotation.x=-.25;kHead.add(cap);mk(new THREE.SphereGeometry(.43,28,12,0,TAU,0,Math.PI*.42),M.ink,null,null,null,cap);
+ mk(new THREE.TorusGeometry(.415,.035,8,30),SM.gold,[0,.105,0],null,[Math.PI/2,0,0],cap);mk(sph(.07,12,10),KRED,[0,.44,0],null,null,cap);
+ for(const s of[-1,1]){const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(s*.12,.36,-.05),new THREE.Vector3(s*.22,.6,-.05),new THREE.Vector3(s*.34,.7,.05)]);cap.add(new THREE.Mesh(new THREE.TubeGeometry(cv,10,.022,6),M.ink));mk(sph(.06,10,8),M.ink,[s*.34,.7,.05],null,null,cap)}}
+const kEyes=[];for(const s of[-1,1]){const eg=new THREE.Group();eg.position.set(s*.15,0,.37);kHead.add(eg);const open=new THREE.Group();eg.add(open);
+  mk(sph(.07),M.white,null,[1,1.3,.5],null,open);mk(sph(.052),M.ink,[0,-.008,.025],[1,1.25,.55],null,open);mk(sph(.018,8,6),M.white,[-.018,.03,.05],null,null,open);
+  const ag=new THREE.TorusGeometry(.055,.016,6,12,Math.PI);const happy=mk(ag,M.ink,[0,-.02,.03],null,null,eg),closed=mk(ag,M.ink,[0,.015,.03],null,[0,0,Math.PI],eg);eg.userData={open,happy,closed};kEyes.push(eg);
+  mk(new THREE.TorusGeometry(.1,.014,6,22),SM.gold,[s*.15,0,.405],null,null,kHead);mk(sph(.06),M.pink,[s*.25,-.13,.31],[1,.6,.45],null,kHead)}
+mk(new THREE.CylinderGeometry(.012,.012,.1,6),SM.gold,[0,.02,.415],null,[0,0,Math.PI/2],kHead);
+function kEyesSet(t){kEyes.forEach(e=>{const u=e.userData;u.open.visible=t==='open'||t==='wide';u.happy.visible=t==='happy';u.closed.visible=t==='closed';e.scale.set(t==='wide'?1.2:1,t==='wide'?1.2:1,1)})}
+const kSmile=mk(new THREE.TorusGeometry(.06,.017,6,12,Math.PI),M.ink,[0,-.15,.39],null,[0,0,Math.PI],kHead),kO=mk(sph(.04),M.ink,[0,-.18,.385],[1,1.25,.5],null,kHead);
+function kMouth(t){kSmile.visible=t!=='o';kO.visible=t==='o';kSmile.scale.setScalar(t==='grin'?1.45:1)}
+const kArms=[];for(const s of[-1,1]){const sh=new THREE.Group();sh.position.set(s*.33,.72,0);kSq.add(sh);
+  mk(new THREE.CylinderGeometry(.07,.1,.36,12),KRED,[0,-.18,0],null,null,sh);mk(new THREE.TorusGeometry(.09,.025,6,14),SM.gold,[0,-.36,0],null,[Math.PI/2,0,0],sh);mk(sph(.09),M.yel,[0,-.43,0],null,null,sh);sh.userData.s=s;kArms.push(sh)}
+const kWings=[];for(const s of[-1,1]){const wg=new THREE.Group();wg.position.set(s*.25,.82,-.32);kSq.add(wg);mk(sph(1,16,12),M.wing,[s*.03,.26,-.06],[.04,.32,.46],[-.5,0,0],wg);wg.userData.s=s;kWings.push(wg)}
+const KPOSE={rest:[[0,.28],[0,.28]],wave:[[0,.28],[-.15,2.6]],cheer:[[-.2,2.5],[-.2,2.5]],focus:[[-1.15,.55],[-1.15,.55]],point:[[-.35,1.45],[0,.28]]};
+function kPose(n,d=.35){KPOSE[n].forEach((p,i)=>{const a=kArms[i];gsap.to(a.rotation,{x:p[0],z:a.userData.s*p[1],duration:d,ease:'back.out(1.8)',overwrite:true})})}
+function kHop(){gsap.timeline().to(kSq.scale,{x:1.15,y:.85,z:1.15,duration:.07}).to(kBob.position,{y:.22,duration:.16,ease:'power2.out'}).to(kSq.scale,{x:.92,y:1.1,z:.92,duration:.12},'<')
+  .to(kBob.position,{y:0,duration:.14,ease:'power2.in'}).to(kSq.scale,{x:1.12,y:.88,z:1.12,duration:.06}).to(kSq.scale,{x:1,y:1,z:1,duration:.4,ease:'elastic.out(1.2,.4)'})}
+for(const l of lanterns)l.position.x=Math.sign(l.position.x)*1.76;
+const slipMat=new THREE.MeshBasicMaterial({color:0xffffff}),slipBack=new THREE.MeshBasicMaterial({color:'#F2E2BC'});
+const slipGrp=new THREE.Group();slipGrp.visible=false;scene.add(slipGrp);
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(CW,CH),slipMat);f.position.z=.004;slipGrp.add(f);const b=new THREE.Mesh(new THREE.PlaneGeometry(CW,CH),slipBack);b.rotation.y=Math.PI;b.position.z=-.004;slipGrp.add(b)}
+const slipGlow=new THREE.Mesh(new THREE.PlaneGeometry(CW*2.1,CH*1.7),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));slipGlow.layers.set(1);slipGlow.visible=false;scene.add(slipGlow);
+const slipK={grp:slipGrp,glow:slipGlow,tier:0,cd:null,open:false,i:0};
 const key=new THREE.DirectionalLight(0xffffff,1.05);key.position.set(-3,5,6);scene.add(key);
 const hemi=new THREE.HemisphereLight(0xffffff,0x3a2050,.55);scene.add(hemi);
 const fill=new THREE.DirectionalLight(0xffffff,.25);fill.position.set(4,1,3);scene.add(fill);
@@ -762,7 +975,7 @@ function layout(){
   const top=150+(cssW<600?62:0),bot=Math.max(($('#ctrl').offsetHeight||170),fanH())+22,fh=Math.max(.3,(cssH-top-bot)/cssH);
   L.h0=Math.max(3.4/(2*fh*.9),3.4/(1.8*asp),2.2);L.dist=L.h0/L.tf;
   cam.position.set(0,CY,L.dist);cam.lookAt(0,CY,0);cam.updateProjectionMatrix();
-  const fIdle=(top+(cssH-bot))/2/cssH;root.position.y=CY+(.5-fIdle)*2*L.h0-1.03;
+  const fIdle=(top+(cssH-bot))/2/cssH;root.position.y=CY+(.5-fIdle)*2*L.h0-1.03;sroot.position.y=root.position.y+1.03-.72;
 }
 function fanH(){return Math.min(innerHeight*.2,190)+40}
 // fan of face-down cards along the bottom, in css space -> world
@@ -780,8 +993,8 @@ function toScreen(v){_v.copy(v).project(cam);return{x:(_v.x+1)/2*cssW,y:(1-_v.y)
 function ballWorld(){const p=new THREE.Vector3();ball.getWorldPosition(p);return p}
 function ballScreen(){return toScreen(ballWorld())}
 const chestScreen=ballScreen;
-function placeBubble(){const p=new THREE.Vector3();head.getWorldPosition(p);const c=toScreen(p),e=toScreen(p.clone().add(new THREE.Vector3(.62,0,0))),r=Math.abs(e.x-c.x);const b=$('#bubble'),bw=b.offsetWidth,bh=b.offsetHeight;
-  let x,y;if(cssW>=600){x=c.x+r*1.1;y=c.y-r*1.2-bh*.4}else{x=Math.min(c.x+r*.3,cssW-bw-8);y=c.y-r*1.6-bh}b.style.left=Math.max(8,x)+'px';b.style.top=Math.max(8,y)+'px'}
+function placeBubble(){const hd=mode==='siam'?kHead:head,p=new THREE.Vector3();hd.getWorldPosition(p);const c=toScreen(p),e=toScreen(p.clone().add(new THREE.Vector3(mode==='siam'?.42:.62,0,0))),r=Math.abs(e.x-c.x);const b=$('#bubble'),bw=b.offsetWidth,bh=b.offsetHeight;
+  let x,y;if(cssW>=600){x=c.x+r*1.1;y=c.y-r*1.2-bh*.4}else if(mode==='siam'){x=Math.min(c.x-bw*.55,cssW-bw-8);y=c.y-r*3.4-bh}else{x=Math.min(c.x+r*.3,cssW-bw-8);y=c.y-r*1.6-bh}b.style.left=Math.max(8,x)+'px';b.style.top=Math.max(8,y)+'px'}
 function cardRect(k){const grp=k.grp;grp.updateMatrixWorld();const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>toScreen(new THREE.Vector3(a*CW/2,b*CH/2,0).applyMatrix4(grp.matrixWorld)));
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}}
 
@@ -854,10 +1067,10 @@ let dealt=[],sel=0,inhaleOn=false,pillarsOn=false,pillarCard=null,orbitOn=false,
 function loop(t){loops.add(t);return t}
 // cancel every looping tween and put what it moved back to zero
 function stopLoops(){loops.forEach(t=>t.kill());loops.clear();gsap.killTweensOf(shk.rotation);gsap.killTweensOf(shk.position);gsap.set(shk.rotation,{x:0,y:0,z:0});gsap.set(shk.position,{x:0,y:0,z:0});
-  eyes.forEach(e=>{gsap.killTweensOf(e.scale);e.scale.y=e.scale.x});ball.position.set(0,.84,.75);W.shake=0;$('#stage').style.transform=''}
+  eyes.concat(kEyes).forEach(e=>{gsap.killTweensOf(e.scale);e.scale.y=e.scale.x});ball.position.set(0,.84,.75);W.shake=0;$('#stage').style.transform=''}
 const IDLE_LINES=['ตั้งคำถามในใจ แล้วแตะแม่หมอได้เลยจ้า','วันนี้อยากรู้เรื่องอะไรดีจ๊ะ','ไพ่รังผึ้งพร้อมแล้ว มาสิ~','หายใจลึก ๆ ตั้งสมาธิก่อนนะ'];
-function say(t,pop=true){bubbleOn=true;$('#bubT').textContent=t;const b=$('#bubble');gsap.to(b,{opacity:1,duration:.2});if(pop)gsap.fromTo(b,{scale:.6},{scale:1,duration:.45,ease:'back.out(3)'})}
-function hush(){bubbleOn=false;gsap.to('#bubble',{opacity:0,duration:.2})}
+function say(t,pop=true){bubbleOn=true;$('#bubT').textContent=t;const b=$('#bubble');gsap.to(b,{autoAlpha:1,duration:.2});if(pop)gsap.fromTo(b,{scale:.6},{scale:1,duration:.45,ease:'back.out(3)'})}
+function hush(){bubbleOn=false;gsap.to('#bubble',{autoAlpha:0,duration:.2})}
 function startIdle(){setEyes('open');setMouth('smile');pose('rest',.5);
   const blink=()=>{loop(gsap.to(eyes.map(x=>x.scale),{y:.1,duration:.06,yoyo:true,repeat:1,ease:'power1.in'}));loop(gsap.delayedCall(rnd(2.2,4),blink))};
   const beckon=()=>{pose('beckon',.35);loop(gsap.to(arms[1].rotation,{z:'+=.35',duration:.14,yoyo:true,repeat:5,delay:.35,ease:'sine.inOut',onComplete(){pose('rest',.4)}}));
@@ -873,7 +1086,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function hitList(list,e){if(!e||e.clientX===undefined||!list.length)return null;ndc.set(e.clientX/cssW*2-1,-(e.clientY/cssH)*2+1);ray.setFromCamera(ndc,cam);const hits=ray.intersectObjects(list.map(x=>x.grp),true);
   if(!hits.length)return null;return list.find(x=>{let o=hits[0].object;while(o){if(o===x.grp)return true;o=o.parent}return false})||null}
 function onTap(e){
-  SFX.init();
+  SFX.init();if(mode==='siam'){sTap(e);return}if(mode!=='tarot')return;
   if(S==='idle'){begin();return}
   if(S==='choosing'){const free=fan.filter(f=>f.grp.visible&&!f.picked);const f=e&&e.clientX!==undefined?hitList(free,e):free[irnd(0,free.length-1)];if(f)choose(f);return}
   if(S==='picking'||S==='flipping'){let k=hitList(dealt.filter(k=>!k.open),e)||dealt.find(k=>!k.open);if(!k)return;if(S==='flipping'){queued=k.i;return}flip(k.i);return}
@@ -995,6 +1208,7 @@ function reading(){
   if(dealt.length>1)select(0,true);
 }
 function fillPanel(i){
+  $('#toDeck').textContent='ดูไพ่ทั้งหมด';$('#again').textContent='เปิดไพ่ใหม่';
   const k=dealt[i],cd=k.cd,m=k.rev?cd.rev:cd.up,tone=['c','n','g','g','g'][k.tier],su=cd.major?null:SUITS[cd.suit];
   $('#panel').classList.toggle('major',k.tier>=3);const LV=LUCK[k.tier];setCSS(LV);$('#luck').style.setProperty('--lc',LV.light);
   $('#luck').innerHTML=`<canvas class="ava" width="216" height="216"></canvas><div><b>ระดับดวงของไพ่ใบนี้: ${LV.th}</b><span>${LV.msg}</span><div class="lk">${LUCK.map((t,j)=>`<i style="--c:${t.main}" class="${j<=k.tier?'on':''}"></i>`).join('')}</div></div>`;drawAvatar($('#luck .ava'),k.tier);const pl=$('#plate');pl.className='plate '+(cd.major?'gold':'silver');pl.style.setProperty('--c',su?su.main:'#FF7AB8');
@@ -1007,7 +1221,7 @@ function select(i,silent){sel=i;$('#tabs').querySelectorAll('button').forEach((b
   dealt.forEach((k,j)=>{const on=j===i||dealt.length===1;gsap.to(k.grp.position,{y:k.slot.y+(on&&dealt.length>1?.18:0),duration:.35,ease:'back.out(2)'});gsap.to(k.glow.material,{opacity:on?.4+k.tier*.12:.12,duration:.3})});
   gsap.fromTo('#panel .plate',{scale:.85},{scale:1,duration:.4,ease:'back.out(3)'})}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S==='reading')select(+b.dataset.i)});
-$('#again').addEventListener('click',e=>{e.stopPropagation();if(S==='reading')reset()});
+$('#again').addEventListener('click',e=>{e.stopPropagation();if(S==='reading')reset();else if(S==='sReading')sAgain()});
 function reset(){
   S='resetting';stopLoops();orbitOn=false;pillarsOn=false;for(let i=P.length-1;i>=0;i--)if(P[i].t==='orbit'||P[i].t==='dust')P.splice(i,1);
   gsap.to('#panel',{yPercent:130,duration:.4,ease:'back.in(1.6)',onComplete(){gsap.set('#panel',{visibility:'hidden'})}});gsap.to('#pillars',{opacity:0,duration:.4});
@@ -1019,8 +1233,152 @@ function reset(){
     $('#ctrl').style.visibility='visible';gsap.to('#ctrl',{opacity:1,y:0,duration:.4});
     gsap.to(W,{idle:1,duration:.6,onComplete(){S='idle';startIdle()}})});
 }
-$('#app').addEventListener('pointerdown',e=>{if(e.target.closest('#hud,#panel,#deck,#ctrl button'))return;onTap(e)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&deckOpen){closeDeck();return}if(deckOpen)return;if((e.key===' '||e.key==='Enter')&&!e.target.closest('button')){e.preventDefault();onTap()}});
+/* ================= Hub (two booths) + mode switching ================= */
+let mode='hub';
+function buildHub(){
+  const res=1.6;$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcS').querySelectorAll('.lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
+  const hl=$('#hlights');let h='';const cols=['#FFE45C','#FF7AB8','#5AD7FF','#7CF06E','#FF9A4C'];
+  for(const[y0,sag,n]of[[14,7,13],[22,6,11]])for(let i=0;i<n;i++){const t=i/(n-1),x=2+t*96,y=y0+Math.sin(t*Math.PI)*sag;h+=`<i style="left:${x}%;top:${y}%;--c:${cols[i%5]};animation-delay:${-(i*.37)%2}s"></i>`}
+  hl.innerHTML=h;
+  document.querySelectorAll('.booth').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(S==='hub')enterMode(b.dataset.m)}));
+}
+function showHub(){
+  mode='hub';S='hub';root.visible=false;sroot.visible=false;
+  ['#titleWrap','#ctrl','#sctrl','#hint','#bubble'].forEach(q=>gsap.set(q,{autoAlpha:0}));$('#openDeck').style.display='none';$('#back').style.display='none';
+  setCSS({main:'#B15CFF',light:'#FFE680',bg1:'#120830',bg2:'#3B1E6E'});
+  $('#hub').style.display='block';gsap.fromTo('#hub',{opacity:0},{opacity:1,duration:.4});
+  document.querySelectorAll('.booth').forEach(b=>{b.style.animation='none';gsap.set(b,{clearProps:'transform,opacity'})});
+  gsap.fromTo('.booth',{y:60,scale:.8,opacity:0},{y:0,scale:1,opacity:1,duration:.7,ease:'back.out(1.7)',stagger:.12,onComplete(){document.querySelectorAll('.booth').forEach(b=>{gsap.set(b,{clearProps:'transform'});b.style.animation=''})}});
+  smashHub();
+}
+function smashHub(){const t=$('.ht1');t.innerHTML=graphemes('BUZZ FORTUNE FAIR').map(c=>c===' '?'<span class="sp1"> </span>':`<span>${c}</span>`).join('');
+  gsap.fromTo('.ht1 span',{scale:3,y:-50,opacity:0},{scale:1,y:0,opacity:1,duration:.4,ease:'back.out(3)',stagger:.035})}
+function enterMode(m){
+  SFX.init();SFX.pop();S='entering';const b=$(`.booth[data-m="${m}"]`);b.style.animation='none';
+  gsap.timeline().to(b,{scaleX:1.12,scaleY:.9,duration:.12,ease:'power2.out'}).to(b,{scale:2.6,opacity:0,duration:.45,ease:'power2.in'})
+    .to('#hub',{opacity:0,duration:.3,onComplete(){$('#hub').style.display='none';start(m)}},'-=.25');
+}
+function start(m){
+  mode=m;$('#back').style.display='flex';gsap.set('#titleWrap',{autoAlpha:1,y:0});layout();
+  if(m==='tarot'){$('#openDeck').style.display='flex';root.visible=true;root.scale.set(0,0,0);gsap.to(root.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'});applyTopic(topic,false);
+    $('#ctrl').style.visibility='visible';gsap.set('#ctrl',{autoAlpha:1,y:0});smash('BUZZ TAROT','แม่หมอผึ้งรอทายไพ่ให้อยู่จ้า');setPose('rest');W.idle=1;S='idle';startIdle();
+    gsap.delayedCall(.6,()=>{if(mode==='tarot'&&S==='idle')say(IDLE_LINES[0])})}
+  else{sroot.visible=true;sroot.scale.set(0,0,0);gsap.to(sroot.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'});sReset()}
+}
+function leave(){
+  stopLoops();hush();orbitOn=false;pillarsOn=false;inhaleOn=false;P.length=0;queued=null;
+  gsap.to('#panel',{yPercent:130,duration:.3,onComplete(){gsap.set('#panel',{visibility:'hidden'})}});gsap.to('#pillars',{opacity:0,duration:.3});
+  gsap.to('#curtain',{opacity:0,duration:.3,onComplete(){gsap.set('#curtain',{visibility:'hidden'})}});
+  cards.forEach(k=>{k.grp.visible=false;k.glow.visible=false;k.glow.material.opacity=0});fan.forEach(f=>f.grp.visible=false);
+  slipGrp.visible=false;slipGlow.visible=false;tipGlow.material.opacity=0;dealt=[];SFX.pop();showHub();
+}
+$('#back').addEventListener('click',e=>{e.stopPropagation();if(['idle','reading','sIdle','sReading'].includes(S))leave()});
+
+/* ================= เซียมซี ================= */
+const K_LINES=['สวัสดีจ้า ตั้งจิตแล้วเขย่าได้เลย','อธิษฐานในใจก่อนนะ','เขย่าแรง ๆ ไม้จะหล่นเอง','ไม้ที่หล่นออกมาคือคำตอบจ้า'];
+const SHAKES=6,SIAM_TH={main:'#FF5A4E',light:'#FFD7A0',bg1:'#3A0610',bg2:'#A8182E'};
+let sPick=null,sStick=null,sCount=0,sShown=-1,sBusy=false,sQ=0,sForce=null;const tipMat=toonMat('#D7263D'),_tp=new THREE.Vector3();
+SFX.sticks=function(n){for(let i=0;i<n;i++){const d=i*rnd(.025,.06);this.tone(rnd(1500,2600),.035,'square',.045,0,d);this.noise(.03,.06,3200,'bandpass',d)}};
+function tipScreen(){sStick.tip.getWorldPosition(_tp);return toScreen(_tp)}
+function cylScreen(){const p=new THREE.Vector3(0,1.3,0);cylPivot.localToWorld(p);return toScreen(p)}
+function setPips(){$('#spips').innerHTML=[...Array(SHAKES)].map((_,i)=>`<i class="${i<sCount?'on':''}"></i>`).join('')}
+function sReset(){
+  S='sIdle';sCount=0;sShown=-1;sBusy=false;sQ=0;sPick=null;if(sStick){sStick.tip.material=SM.tip;sStick.inner.rotation.set(0,0,0)}sStick=null;
+  setCSS(SIAM_TH);rimU.value.set(SIAM_TH.light);hemi.color.set('#FFE0C0');tipGlow.material.opacity=0;
+  sticks.forEach(s=>{gsap.killTweensOf(s.inner.position);s.inner.position.y=s.by;s.g.visible=true});cylPivot.rotation.set(0,0,0);cylPivot.position.set(0,.09,.15);
+  gsap.set('#titleWrap',{autoAlpha:1,y:0});smash('SIAM SI','ตั้งจิตอธิษฐาน แล้วแตะเพื่อเขย่า');$('#sprompt').textContent='ตั้งจิตอธิษฐาน แล้วแตะเพื่อเขย่า';setPips();
+  $('#sctrl').style.visibility='visible';gsap.set('#sctrl',{autoAlpha:1,y:0});
+  kEyesSet('open');kMouth('smile');kPose('rest',.4);gsap.delayedCall(.7,()=>{if(S==='sIdle')say(K_LINES[0])});
+  const kBlink=()=>{loop(gsap.to(kEyes.map(x=>x.scale),{y:.1,duration:.06,yoyo:true,repeat:1}));loop(gsap.delayedCall(rnd(2.2,4),kBlink))};loop(gsap.delayedCall(1.1,kBlink));
+  const kWave=()=>{kPose('wave',.35);loop(gsap.to(kArms[1].rotation,{z:'+=.35',duration:.14,yoyo:true,repeat:5,delay:.35,ease:'sine.inOut',onComplete(){kPose('rest',.4)}}));if(Math.random()<.65)say(K_LINES[irnd(0,K_LINES.length-1)]);loop(gsap.delayedCall(rnd(4.5,6.5),kWave))};loop(gsap.delayedCall(2.6,kWave));
+  const rattle=()=>{const tl=gsap.timeline();tl.to(cylPivot.rotation,{z:.05,duration:.06,yoyo:true,repeat:5,ease:'sine.inOut'}).set(cylPivot.rotation,{z:0});loop(tl);SFX.sticks(3);loop(gsap.delayedCall(rnd(2.6,3.6),rattle))};
+  loop(gsap.delayedCall(1.6,rattle));
+}
+function sTap(){
+  if(S==='sIdle'||S==='sShake'){if(sBusy){sQ=Math.min(sQ+1,SHAKES-sCount);return}shakeOnce()}
+}
+/* stage 2: each tap = one shake; the chosen stick creeps up and its tip climbs the colour ladder */
+function shakeOnce(){
+  if(S==='sIdle'){stopLoops();S='sShake';sPick=sForce?SIAM[sForce-1]:SIAM[irnd(0,SIAM.length-1)];sStick=sticks[irnd(6,sticks.length-1)];sStick.tip.material=tipMat;tipMat.color.set('#D7263D');
+    $('#sprompt').textContent='เขย่าต่ออีก!';kPose('point',.3)}
+  kHop();kEyesSet('happy');kMouth('grin');if(sCount+1<SHAKES)say(`เขย่าอีก ${SHAKES-sCount-1} ครั้ง!`,false);gsap.delayedCall(.35,()=>{if(S==='sShake')kEyesSet('open')});
+  sBusy=true;sCount++;setPips();SFX.sticks(8);
+  const tl=gsap.timeline();/* taps are queued, never dropped: the next shake may start once the main jolt is done */
+  tl.add(()=>{sBusy=false;if(sCount>=SHAKES){sQ=0;sCharge();return}if(sQ>0){sQ--;shakeOnce()}},.3);
+  tl.to(cylPivot.rotation,{x:-.42,z:rnd(-.12,.12),duration:.1,ease:'power2.out'}).to(cylPivot.rotation,{x:-.12,z:0,duration:.12,ease:'power2.in'})
+    .to(cylPivot.rotation,{x:-.28,duration:.08}).to(cylPivot.rotation,{x:0,duration:.4,ease:'elastic.out(1.2,.4)'});
+  sticks.forEach(s=>{if(s!==sStick)tl.to(s.inner.position,{y:s.by+rnd(.02,.09),duration:.07,yoyo:true,repeat:1,ease:'power1.out'},0)});
+  tl.to(sStick.inner.position,{y:sStick.by+.12+sCount/SHAKES*.3,duration:.3,ease:'back.out(2.2)'},.06);
+  const seq=sPick.tier===0?[0]:[...Array(sPick.tier)].map((_,i)=>i+1),lv=seq[Math.min(seq.length-1,Math.floor((sCount-1)*seq.length/SHAKES))];
+  if(lv!==sShown){sShown=lv;tl.add(()=>applySLevel(lv),.12)}
+  const s=cylScreen();for(let j=0;j<6*PK;j++)add({t:'star',x:s.x+rnd(-50,50),y:s.y+rnd(-30,10),vx:rnd(-80,80),vy:rnd(-160,-60),drag:.93,max:rnd(.4,.7),size:rnd(4,8),col:'#FFE6A0'});
+  gsap.fromTo('#sctrl',{scale:1.06},{scale:1,duration:.3,ease:'back.out(3)'});
+}
+function applySLevel(l){const t=LUCK[l];kPose('cheer',.3);gsap.delayedCall(.5,()=>{if(S==='sShake')kPose('point',.3)});setCSS(t);rimU.value.set(t.light);tipMat.color.set(t.main);tipGlow.material.color.set(t.light);gsap.fromTo(tipGlow.material,{opacity:.95},{opacity:.5,duration:.6});
+  smash(t.en,'ระดับดวง: '+t.th);SFX.chord(t.note);const s=tipScreen();wave(s.x,s.y,t.light,0,l?420:280,.45,18);
+  for(let j=0;j<(l?16:8)*PK;j++){const a=j/(l?16:8)*TAU;add({t:'spark',x:s.x+Math.cos(a)*22,y:s.y+Math.sin(a)*22,vx:Math.cos(a)*(l?220:130),vy:Math.sin(a)*(l?220:130),drag:.9,max:rnd(.4,.7),size:rnd(2.5,4),col:t.light})}}
+/* stage 3: violent shaking, the stick slides out */
+function sCharge(){
+  S='sCharge';stopLoops();say('ตั้งจิตไว้นะ... มาแล้ว!',false);kEyesSet('closed');kMouth('smile');kPose('focus',.5);SFX.rise(CFG.chargeTime);inhaleOn=true;const ct=CFG.chargeTime;$('#sprompt').textContent='กำลังเสี่ยงทาย...';
+  const tl=gsap.timeline({onComplete:sBurst});
+  gsap.killTweensOf(cylPivot.rotation);tl.to(W,{shake:sPick.tier?1:.5,duration:ct,ease:'power2.in'},0).to(cylPivot.rotation,{x:-.3,duration:ct,ease:'sine.in'},0)
+    .to(sStick.inner.position,{y:sStick.by+.9,duration:ct,ease:'power2.in'},0).to(tipGlow.material,{opacity:.7,duration:ct},0);
+}
+function burstFx(s,l){const T0=LUCK[l],bs=T0.burst,q=.4+l*.3;SFX.boom();flash(s.x,s.y,T0.flash,.9);
+  if(!RM&&T0.shake){const amp={v:T0.shake};gsap.to(amp,{v:0,duration:.7,ease:'power2.out',onUpdate(){$('#stage').style.transform=`translate(${rnd(-1,1)*amp.v}px,${rnd(-1,1)*amp.v}px)`},onComplete(){$('#stage').style.transform=''}})}
+  gsap.fromTo(W,{push:0},{push:1,duration:.22,ease:'power2.out',yoyo:true,repeat:1,repeatDelay:.25});
+  for(let i=0;i<1+Math.min(l,3);i++)wave(s.x,s.y,i%2?'#fff':T0.light,i*.09,900+i*200,.75);
+  for(let i=0;i<50*q*PK;i++){const a=rnd(0,TAU),v=rnd(500,1100)*Math.sqrt(bs);add({t:'streak',x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.9,g:120,max:rnd(.45,.85),size:rnd(2,3.5),col:T0.light})}
+  burstRing(s.x,s.y,60*q,T0.light,520*Math.sqrt(bs));
+  for(let i=0;i<26*q*PK;i++)add({t:'star',x:s.x+rnd(-40,40),y:s.y+rnd(-40,40),vx:rnd(-380,380),vy:rnd(-460,160),drag:.93,max:rnd(.7,1.3),size:rnd(7,14),col:i%3?'#fff':T0.light});
+  for(let i=0;i<16*q*PK;i++)add({t:'hex',x:s.x,y:s.y,vx:rnd(-420,420),vy:rnd(-820,-380),g:1500,drag:.985,max:rnd(1.1,1.6),size:rnd(9,13),rot:rnd(0,6),vr:rnd(8,16)});
+  const rc=['#FF5F6D','#FFC371','#6BFF95','#5BC8FF','#B78CFF','#FFF36B'];for(let i=0;i<T0.rib*PK;i++)add({t:'ribbon',x:s.x,y:s.y,vx:rnd(-520,520),vy:rnd(-900,-300),g:700,drag:.955,max:rnd(1.6,2.4),size:rnd(6,9),rot:rnd(0,6),vr:rnd(-8,8),fl:rnd(8,16),col:rc[i%6]})}
+/* stage 4: the stick pops out, the number is called; stage 5: the slip unrolls (WebGL) */
+function sBurst(){
+  S='sBurst';hush();kEyesSet('wide');kMouth('o');kPose('cheer',.3);inhaleOn=false;W.shake=0;cylPivot.position.set(0,.09,.15);$('#sprompt').textContent='';const sl=sPick,l=sl.tier,T0=LUCK[l];
+  burstFx(tipScreen(),l);gsap.to('#sctrl',{autoAlpha:0,duration:.25});
+  const tl=gsap.timeline();
+  tl.to(sStick.inner.position,{y:sStick.by+3.4,duration:.55,ease:'power2.out'},0).to(sStick.inner.rotation,{y:TAU*2,z:1.2,duration:.55,ease:'power1.out'},0).to(tipGlow.material,{opacity:0,duration:.3},.3)
+    .to(cylPivot.rotation,{x:0,duration:.6,ease:'elastic.out(1.3,.35)'},0)
+    .add(()=>{smash('NO. '+sl.n,'เซียมซีใบที่ '+THN(sl.n)+' · '+T0.th);SFX.pop()},.25)
+    .add(()=>{gsap.set('#curtain',{visibility:'visible'});gsap.to('#curtain',{opacity:1,duration:.45});gsap.to(sroot.scale,{x:0,y:0,z:0,duration:.35,ease:'back.in(2)',onComplete(){sroot.visible=false}})},.55)
+    .add(sSlip,.95);
+}
+function sSlip(){
+  const sl=sPick,l=sl.tier,KT=LUCK[l],top=$('#titleWrap').getBoundingClientRect().bottom+8,en=slots(1,top,cssH-50,.62)[0];slipK.slot=en;slipK.tier=l;
+  slipMat.map?.dispose();slipMat.map=texOf(drawSlip(sl));slipMat.needsUpdate=true;setCSS(KT);
+  slipGrp.visible=true;slipGrp.position.set(en.x,en.y,en.z);slipGrp.scale.set(en.s,en.s*.04,en.s);slipGrp.rotation.set(-.5,Math.PI,0);
+  slipGlow.visible=true;slipGlow.material.color.set(KT.light);slipGlow.material.opacity=0;
+  const tl=gsap.timeline({onComplete(){gsap.delayedCall(.9,sReading)}});
+  tl.add(()=>SFX.whoosh(),0).to(slipGrp.scale,{y:en.s,duration:.55,ease:'elastic.out(1.1,.45)'},0).to(slipGrp.rotation,{x:0,duration:.45,ease:'back.out(2)'},0)
+    .to(slipGrp.rotation,{y:TAU,duration:.55,ease:'back.out(1.6)'},.45).to(slipGrp.scale,{x:en.s*.85,duration:.15,yoyo:true,repeat:1},.45)
+    .to(slipGlow.material,{opacity:.4+l*.12,duration:.5},.6)
+    .add(()=>{SFX.pop();if(l===4)SFX.horn();else SFX.chord(KT.note);smash(KT.en,`เซียมซีใบที่ ${THN(sl.n)} · ${sl.title}`);
+      const r=cardRect(slipK),cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2,col=KT.light;for(let w=0;w<1+(l>>1);w++)wave(cx,cy,w%2?'#fff':col,w*.1,480,.6,(r.y1-r.y0)*.62);
+      for(let j=0;j<(8+l*8)*PK;j++){const a=rnd(0,TAU);add({t:'star',x:cx+Math.cos(a)*(r.x1-r.x0)*.62,y:cy+Math.sin(a)*(r.y1-r.y0)*.6,vx:Math.cos(a)*rnd(60,180),vy:Math.sin(a)*rnd(60,180),drag:.93,max:rnd(.6,1.1),size:rnd(6,12),col:j%2?'#fff':col})}
+      if(KT.beams){lightPillars(slipK,KT.beams);startOrbit(col)}},.75);
+}
+function sReading(){
+  S='sReading';stopLoops();gsap.to('#pillars',{opacity:.6,duration:.4});gsap.to('#titleWrap',{opacity:0,y:-16,duration:.3});
+  const sl=sPick,LV=LUCK[sl.tier];$('#panel').classList.toggle('major',sl.tier>=3);setCSS(LV);$('#luck').style.setProperty('--lc',LV.light);
+  $('#luck').innerHTML=`<canvas class="ava" width="216" height="216"></canvas><div><b>ระดับดวงของใบนี้: ${LV.th}</b><span>${LV.msg}</span><div class="lk">${LUCK.map((t,j)=>`<i style="--c:${t.main}" class="${j<=sl.tier?'on':''}"></i>`).join('')}</div></div>`;drawAvatar($('#luck .ava'),sl.tier,'siam');
+  $('#tabs').style.display='none';const pl=$('#plate');pl.className='plate '+(sl.tier>=3?'gold':'silver');pl.style.setProperty('--c',LV.main);$('#pEn').textContent='NO. '+sl.n;$('#pTh').textContent=sl.title;
+  $('#chips').innerHTML=`<span class="chip">เซียมซีใบที่ ${THN(sl.n)}</span><span class="chip" style="background:${LV.main};color:#1A1033">${LV.th}</span>`;
+  $('#kw').textContent=sl.verse.join(' / ');const m=$('#mean');m.textContent='';sl.topics.forEach(([h,t])=>{const d=document.createElement('div');const b=document.createElement('b');b.className='tp';b.textContent=h+' · ';d.append(b,t);m.append(d)});
+  $('#advH').textContent='คำแนะนำ';$('#adv').textContent=SIAM_ADV[sl.tier];$('.read').scrollTop=0;$('#toDeck').textContent='กลับหน้าซุ้ม';$('#again').textContent='เขย่าใหม่';
+  gsap.set('#panel',{visibility:'visible'});const ph=$('#panel').offsetHeight,en=slots(1,58,cssH-ph-26,.5)[0];slipK.slot=en;
+  gsap.to(slipGrp.position,{x:en.x,y:en.y,z:en.z,duration:.6,ease:'back.out(1.5)'});gsap.to(slipGrp.scale,{x:en.s,y:en.s,z:en.s,duration:.6,ease:'back.out(1.5)'});
+  gsap.fromTo('#panel',{yPercent:130},{yPercent:0,duration:.55,ease:'back.out(1.5)',delay:.1});gsap.fromTo('#panel .plate',{scale:.4},{scale:1,duration:.5,ease:'elastic.out(1.2,.4)',delay:.35});
+}
+function sAgain(){
+  S='resetting';stopLoops();orbitOn=false;pillarsOn=false;for(let i=P.length-1;i>=0;i--)if(P[i].t==='orbit'||P[i].t==='dust')P.splice(i,1);
+  gsap.to('#panel',{yPercent:130,duration:.4,ease:'back.in(1.6)',onComplete(){gsap.set('#panel',{visibility:'hidden'})}});gsap.to('#pillars',{opacity:0,duration:.4});
+  gsap.to(slipGlow.material,{opacity:0,duration:.3,onComplete(){slipGlow.visible=false}});gsap.to(slipGrp.scale,{x:0,y:0,z:0,duration:.35,ease:'back.in(2)',onComplete(){slipGrp.visible=false}});
+  gsap.to('#curtain',{opacity:0,duration:.5,delay:.2,onComplete(){gsap.set('#curtain',{visibility:'hidden'})}});
+  gsap.delayedCall(.45,()=>{sroot.visible=true;sroot.scale.set(0,0,0);gsap.to(sroot.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'});sReset()});
+}
+$('#app').addEventListener('pointerdown',e=>{if(e.target.closest('#hud,#panel,#deck,#ctrl button,#hub'))return;onTap(e)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&deckOpen){closeDeck();return}if(deckOpen||mode==='hub')return;if((e.key===' '||e.key==='Enter')&&!e.target.closest('button')){e.preventDefault();onTap()}});
 
 /* ================= Deck browser ================= */
 let deckOpen=false,dTab=0,dIdx=0;const thumbQ=[];
@@ -1034,7 +1392,7 @@ function renderGrid(){const list=listOf(dTab);thumbQ.length=0;
 function pumpThumbs(){if(!deckOpen)return;for(let n=0;n<3&&thumbQ.length;n++){const[cv,cd]=thumbQ.shift();cv.getContext('2d').drawImage(drawFace(cd,.25),0,0)}}
 function openDeck(){if(!(S==='idle'||S==='reading'))return;SFX.init();SFX.pop();deckOpen=true;$('#deck').style.display='block';renderGrid();gsap.fromTo('.dbox',{y:40,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.4,ease:'back.out(1.6)'})}
 function closeDeck(){deckOpen=false;gsap.to('.dbox',{y:30,opacity:0,duration:.2,onComplete(){$('#deck').style.display='none';$('#dview').style.display='none'}})}
-$('#openDeck').addEventListener('click',e=>{e.stopPropagation();openDeck()});$('#toDeck').addEventListener('click',e=>{e.stopPropagation();openDeck()});
+$('#openDeck').addEventListener('click',e=>{e.stopPropagation();openDeck()});$('#toDeck').addEventListener('click',e=>{e.stopPropagation();if(mode==='siam'){if(S==='sReading')leave()}else openDeck()});
 $('#dClose').addEventListener('click',closeDeck);
 $('#dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dTab=+b.dataset.i;$('#dtabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderGrid()});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const list=listOf(dTab);dIdx=list.findIndex(c=>c.id===b.dataset.id);showCard()});
@@ -1060,13 +1418,19 @@ function frame(){
   ballU.glow.value=W.glow+.1*Math.sin(tm*2.2)*W.idle;ballU.time.value=tm;shadow.material.opacity=root.visible?.9:0;
   cam.position.z=L.dist*(1-CFG.camPush*W.push);
   cards.forEach(k=>{if(k.glow.visible){k.glow.position.set(k.grp.position.x,k.grp.position.y,k.grp.position.z-.4);k.glow.scale.copy(k.grp.scale)}});
-  if(inhaleOn){const s=ballScreen();for(let i=0;i<(Math.random()<.9*PK?2:0);i++){const a=rnd(0,TAU),r=rnd(150,260);add({t:'inhale',x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,tx:s.x,ty:s.y,vx:-Math.sin(a)*140,vy:Math.cos(a)*140,max:2,size:rnd(2.5,4),col:LUCK[level].light})}}
+  if(mode==='siam'){lanterns.forEach(l=>{l.rotation.z=Math.sin(tm*1.6+l.userData.p)*.09;l.rotation.x=Math.sin(tm*1.1+l.userData.p)*.04});
+    if(W.shake>0&&S==='sCharge'){cylPivot.rotation.z=rnd(-1,1)*.07*W.shake;cylPivot.position.set(rnd(-1,1)*.03*W.shake,.09,.15)}
+    if(sStick&&tipGlow.material.opacity>0){sStick.tip.getWorldPosition(_tp);tipGlow.position.set(_tp.x,_tp.y,_tp.z+.25)}
+    kBob.rotation.y=Math.sin(tm*.7)*.12*(S==='sIdle'?1:.3);kHead.rotation.z=Math.sin(tm*.9)*.07;kWings.forEach(w=>{w.rotation.z=-w.userData.s*(.3+(Math.sin(tm*(S==='sCharge'?40:9))*.5+.5)*.4)});
+    if(slipGlow.visible){slipGlow.position.set(slipGrp.position.x,slipGrp.position.y,slipGrp.position.z-.4);slipGlow.scale.copy(slipGrp.scale)}}
+  if(inhaleOn){const s=mode==='siam'?tipScreen():ballScreen();for(let i=0;i<(Math.random()<.9*PK?2:0);i++){const a=rnd(0,TAU),r=rnd(150,260);add({t:'inhale',x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,tx:s.x,ty:s.y,vx:-Math.sin(a)*140,vy:Math.cos(a)*140,max:2,size:rnd(2.5,4),col:LUCK[level].light})}}
   if(bubbleOn)placeBubble();
   if(pillarsOn&&pillarCard){const r=cardRect(pillarCard),cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2,hw=(r.x1-r.x0)/2,hh=(r.y1-r.y0)/2;
     $('#pillars .org').style.transform=`translate(${cx-cssW/2}px,${cy-cssH/2}px)`;
     if(orbitOn){const m=18;let rx=Math.min(hw*1.45+m,cssW/2-8);const q=hw/(rx-m);orbitC=q<.97?{cx,cy,rx,ry:hh/Math.sqrt(1-q*q)+m}:{cx,cy,rx:hw*1.6+m,ry:hh*1.5+m}}
     if(S!=='reading'&&Math.random()<.5*PK)add({t:'dust',x:cx+rnd(-hw*1.4,hw*1.4),y:cy+hh*rnd(.2,1),vy:-rnd(18,46),drag:1,max:rnd(2.5,4),size:rnd(1.5,3),col:LUCK[pillarCard.tier].light})}
   updFx(dt);pumpThumbs();
+  if(mode==='hub'){drawFx();requestAnimationFrame(frame);return}
   cam.layers.enableAll();renderer.setRenderTarget(rtColor);renderer.clear();renderer.render(scene,cam);
   cam.layers.set(0);scene.overrideMaterial=normMat;renderer.setRenderTarget(rtNorm);renderer.clear();renderer.render(scene,cam);scene.overrideMaterial=null;cam.layers.enableAll();
   edgeMat.uniforms.tColor.value=rtColor.texture;edgeMat.uniforms.tNorm.value=rtNorm.texture;edgeMat.uniforms.tDepth.value=rtNorm.depthTexture;edgeMat.uniforms.cn.value=cam.near;edgeMat.uniforms.cf.value=cam.far;
@@ -1074,9 +1438,9 @@ function frame(){
   drawFx();requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{layout();if(S==='reading'){const ph=$('#panel').offsetHeight,sl=slots(dealt.length,58,cssH-ph-26,dealt.length>1?.42:.5);dealt.forEach((k,i)=>{k.slot=sl[i];k.grp.position.set(sl[i].x,sl[i].y,sl[i].z);k.grp.scale.setScalar(sl[i].s)})}});
-gsap.set('#panel',{xPercent:-50,yPercent:130});layout();applyTopic(0,false);smash('BUZZ TAROT','แม่หมอผึ้งรอทายไพ่ให้อยู่จ้า');setPose('rest');startIdle();gsap.delayedCall(.6,()=>say(IDLE_LINES[0]));
+gsap.set('#panel',{xPercent:-50,yPercent:130});layout();applyTopic(0,false);setPose('rest');buildHub();showHub();
 backTex=texOf(drawBack());backMat.map=backTex;backMat.needsUpdate=true;
-window.__fan=()=>({w:cssW,h:cssH,n:fanN,fl:fanLayout(fanN).map(f=>[+f.x.toFixed(2),+f.s.toFixed(3)]),u:2*L.tf*(L.dist-ZC)/cssH});window.__bt={CFG,get S(){return S},get level(){return level},tap:onTap,openDeck,set force(v){force=v}};
+window.__fan=()=>({w:cssW,h:cssH,n:fanN,fl:fanLayout(fanN).map(f=>[+f.x.toFixed(2),+f.s.toFixed(3)]),u:2*L.tf*(L.dist-ZC)/cssH});window.__bt={CFG,get mode(){return mode},enter:enterMode,set sforce(v){sForce=v},get S(){return S},get level(){return level},tap:onTap,openDeck,set force(v){force=v}};
 requestAnimationFrame(frame);
 document.fonts&&document.fonts.ready.then(()=>{layout();backMat.map=texOf(drawBack());backMat.needsUpdate=true});
 }
