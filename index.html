@@ -859,6 +859,8 @@ const GP=[['c1',0,'แต้มคืน 10','pts',10],['c2',0,'แต้มค�
  ['e1',2,'คูปอง 200 บาท','coupon',0],['e2',2,'ชุดสินค้าทดลอง','gift',0],
  ['l1',3,'ตุ๊กตาแม่หมอผึ้ง ลิมิเต็ดซีซั่น','crown',0]].map(([id,r,th,icon,pts])=>({id,r,th,icon,pts}));
 const GCFG={cost1:50,cost10:450,pity:30,start:500,refill:500};
+const GM_LINES=['หมุนลุ้นของรางวัลกันจ้า','แคปซูลสีทองหายากสุด ๆ เลยนะ','หมุนครบ 30 ครั้ง การันตี Epic จ้า','สะสมให้ครบชุดเลย!'];
+const GM_HINT=['สีขาว... ของดีใช้ได้จริงนะ','สีฟ้า! หายากด้วยแหละ','สีม่วง!! ตาโตเลย','สีทอง!!! ตำนานมาแล้ว'];
 const GMSG=['ของดีใช้ได้จริง เก็บไว้ก่อนนะ','หายากนะเนี่ย ดวงมาแล้ว','Epic! แม่หมอผึ้งตาโตเลย','LEGENDARY! รางวัลใหญ่ประจำซีซั่นเป็นของคุณ'];
 const gCapCol=r=>r===0?'#C9D2DE':GR[r].cap;
 function gIcon(icon,x,y,s){
@@ -1128,6 +1130,28 @@ const gCap=capsule(0,.26,groot);gCap.visible=false;const gCapTop=gCap.userData.t
 const gLight=new THREE.PointLight(0xffffff,0,3);gLight.position.set(0,0,1.5);gCap.add(gLight);
 const gGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),tipGlow.material.clone());gGlow.layers.set(1);gGlow.material.opacity=0;scene.add(gGlow);
 {const sh=new THREE.Mesh(new THREE.PlaneGeometry(3,2.2),shadow.material);sh.rotation.x=-Math.PI/2;sh.position.set(0,-1.12,0);sh.layers.set(1);groot.add(sh)}
+// ---- gacha mascot "ผึ้งน้อยประจำตู้": striped bee with a pillbox hat and pink bow, standing left of the machine ----
+const gMas=new THREE.Group();gMas.position.set(-1.16,-1.12,.32);gMas.rotation.y=.35;gMas.scale.setScalar(.85);groot.add(gMas);
+const gmBob=new THREE.Group();gMas.add(gmBob);const gmSq=new THREE.Group();gmBob.add(gmSq);
+mk(sph(.42,24,18),M.yel,[0,.5,0],[1,1.1,.95],null,gmSq);
+for(const[y,r]of[[.42,.415],[.67,.385]])mk(new THREE.TorusGeometry(r,.06,8,28),M.ink,[0,y,0],[1,.95,1],[Math.PI/2,0,0],gmSq);
+for(const sd of[-1,1])mk(new THREE.ConeGeometry(.075,.15,10),M.pink,[sd*.075,.88,.33],null,[0,0,sd*Math.PI/2],gmSq);mk(sph(.04,10,8),M.pink,[0,.88,.37],null,null,gmSq);
+const gmHead=new THREE.Group();gmHead.position.set(0,1.18,0);gmSq.add(gmHead);mk(sph(.42,28,20),M.yel,null,null,null,gmHead);
+{const hat=new THREE.Group();hat.position.set(.1,.38,0);hat.rotation.z=-.3;gmHead.add(hat);mk(new THREE.CylinderGeometry(.2,.23,.16,20),GC.red,null,null,null,hat);mk(new THREE.TorusGeometry(.215,.035,8,24),SM.gold,[0,-.03,0],null,[Math.PI/2,0,0],hat);mk(sph(.05,10,8),SM.gold,[0,.1,0],null,null,hat)}
+for(const sd of[-1,1]){const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(sd*.14,.3,.05),new THREE.Vector3(sd*.24,.56,.04),new THREE.Vector3(sd*.38,.66,.1)]);gmHead.add(new THREE.Mesh(new THREE.TubeGeometry(cv,10,.022,6),M.ink));mk(sph(.07,12,10),M.pink,[sd*.38,.66,.1],null,null,gmHead)}
+const gmEyes=[];for(const sd of[-1,1]){const eg=new THREE.Group();eg.position.set(sd*.15,0,.37);gmHead.add(eg);const open=new THREE.Group();eg.add(open);
+  mk(sph(.075),M.white,null,[1,1.3,.5],null,open);mk(sph(.056),M.ink,[0,-.008,.026],[1,1.25,.55],null,open);mk(sph(.02,8,6),M.white,[-.02,.032,.052],null,null,open);
+  const ag=new THREE.TorusGeometry(.055,.016,6,12,Math.PI);const happy=mk(ag,M.ink,[0,-.02,.03],null,null,eg),closed=mk(ag,M.ink,[0,.015,.03],null,[0,0,Math.PI],eg);eg.userData={open,happy,closed};gmEyes.push(eg);
+  mk(sph(.06),M.pink,[sd*.25,-.13,.31],[1,.6,.45],null,gmHead)}
+const gmSmile=mk(new THREE.TorusGeometry(.06,.017,6,12,Math.PI),M.ink,[0,-.15,.39],null,[0,0,Math.PI],gmHead),gmO=mk(sph(.045),M.ink,[0,-.18,.385],[1,1.25,.5],null,gmHead);
+const gmArms=[];for(const sd of[-1,1]){const sh=new THREE.Group();sh.position.set(sd*.36,.72,0);gmSq.add(sh);mk(new THREE.CylinderGeometry(.065,.085,.34,12),M.yel,[0,-.17,0],null,null,sh);mk(sph(.09),M.yel,[0,-.38,0],null,null,sh);sh.userData.s=sd;gmArms.push(sh)}
+const gmWings=[];for(const sd of[-1,1]){const wg=new THREE.Group();wg.position.set(sd*.25,.85,-.3);gmSq.add(wg);mk(sph(1,16,12),M.wing,[sd*.03,.26,-.06],[.04,.32,.46],[-.5,0,0],wg);wg.userData.s=sd;gmWings.push(wg)}
+const GMPOSE=Object.assign({pointR:[[0,.28],[-.35,1.45]]},KPOSE);
+function gmEyesSet(t){gmEyes.forEach(e=>{const u=e.userData;u.open.visible=t==='open'||t==='wide';u.happy.visible=t==='happy';u.closed.visible=t==='closed';e.scale.set(t==='wide'?1.2:1,t==='wide'?1.2:1,1)})}
+function gmMouth(t){gmSmile.visible=t!=='o';gmO.visible=t==='o';gmSmile.scale.setScalar(t==='grin'?1.45:1)}
+function gmPose(n,d=.35){GMPOSE[n].forEach((q,i)=>{const a=gmArms[i];gsap.to(a.rotation,{x:q[0],z:a.userData.s*q[1],duration:d,ease:'back.out(1.8)',overwrite:true})})}
+function gmHop(){gsap.timeline().to(gmSq.scale,{x:1.15,y:.85,z:1.15,duration:.07}).to(gmBob.position,{y:.22,duration:.16,ease:'power2.out'}).to(gmSq.scale,{x:.92,y:1.1,z:.92,duration:.12},'<')
+  .to(gmBob.position,{y:0,duration:.14,ease:'power2.in'}).to(gmSq.scale,{x:1.12,y:.88,z:1.12,duration:.06}).to(gmSq.scale,{x:1,y:1,z:1,duration:.4,ease:'elastic.out(1.2,.4)'})}
 // ---- ไม้ปวย: two lacquer crescent blocks on the shrine altar (flat face with gold hex = หงาย) ----
 const poeShape=(()=>{const s=new THREE.Shape();s.absarc(0,0,.34,Math.PI,TAU,false);s.absarc(0,.12,.3,0,Math.PI,true);return s})();
 const poeGeo=new THREE.ExtrudeGeometry(poeShape,{depth:.1,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:2,curveSegments:16});poeGeo.translate(0,.05,-.05);
@@ -1194,8 +1218,8 @@ function toScreen(v){_v.copy(v).project(cam);return{x:(_v.x+1)/2*cssW,y:(1-_v.y)
 function ballWorld(){const p=new THREE.Vector3();ball.getWorldPosition(p);return p}
 function ballScreen(){return toScreen(ballWorld())}
 const chestScreen=ballScreen;
-function placeBubble(){const hd=mode==='siam'?kHead:head,p=new THREE.Vector3();hd.getWorldPosition(p);const c=toScreen(p),e=toScreen(p.clone().add(new THREE.Vector3(mode==='siam'?.42:.62,0,0))),r=Math.abs(e.x-c.x);const b=$('#bubble'),bw=b.offsetWidth,bh=b.offsetHeight;
-  let x,y;if(cssW>=600){x=c.x+r*1.1;y=c.y-r*1.2-bh*.4}else if(mode==='siam'){x=Math.min(c.x-bw*.55,cssW-bw-8);y=c.y-r*3.4-bh}else{x=Math.min(c.x+r*.3,cssW-bw-8);y=c.y-r*1.6-bh}b.style.left=Math.max(8,x)+'px';b.style.top=Math.max(8,y)+'px'}
+function placeBubble(){const hd=mode==='siam'||mode==='poe'?kHead:mode==='gacha'?gmHead:head,p=new THREE.Vector3();hd.getWorldPosition(p);const c=toScreen(p),e=toScreen(p.clone().add(new THREE.Vector3(mode==='siam'||mode==='poe'?.42:mode==='gacha'?.36:.62,0,0))),r=Math.abs(e.x-c.x);const b=$('#bubble'),bw=b.offsetWidth,bh=b.offsetHeight;
+  let x,y;if(mode==='gacha'){x=cssW>=600?c.x-bw-r*1.2:Math.min(c.x-r,cssW-bw-8);y=cssW>=600?c.y-r*1.4-bh*.5:c.y-r*4.2-bh}else if(cssW>=600){x=c.x+r*1.1;y=c.y-r*1.2-bh*.4}else if(mode==='siam'){x=Math.min(c.x-bw*.55,cssW-bw-8);y=c.y-r*3.4-bh}else{x=Math.min(c.x+r*.3,cssW-bw-8);y=c.y-r*1.6-bh}b.style.left=Math.max(8,x)+'px';b.style.top=Math.max(8,y)+'px'}
 function cardRect(k){const grp=k.grp;grp.updateMatrixWorld();const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>toScreen(new THREE.Vector3(a*CW/2,b*CH/2,0).applyMatrix4(grp.matrixWorld)));
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}}
 
@@ -1338,7 +1362,7 @@ let dealt=[],sel=0,inhaleOn=false,pillarsOn=false,pillarCard=null,orbitOn=false,
 function loop(t){loops.add(t);return t}
 // cancel every looping tween and put what it moved back to zero
 function stopLoops(){loops.forEach(t=>t.kill());loops.clear();gsap.killTweensOf(shk.rotation);gsap.killTweensOf(shk.position);gsap.set(shk.rotation,{x:0,y:0,z:0});gsap.set(shk.position,{x:0,y:0,z:0});
-  eyes.concat(kEyes).forEach(e=>{gsap.killTweensOf(e.scale);e.scale.y=e.scale.x});ball.position.set(0,.84,.75);W.shake=0;gsap.killTweensOf(ckSq.rotation);ckSq.rotation.set(0,0,0);bulbs.forEach(b=>{gsap.killTweensOf(b.scale);b.scale.setScalar(1)});$('#stage').style.transform=''}
+  eyes.concat(kEyes,gmEyes).forEach(e=>{gsap.killTweensOf(e.scale);e.scale.y=e.scale.x});ball.position.set(0,.84,.75);W.shake=0;gsap.killTweensOf(ckSq.rotation);ckSq.rotation.set(0,0,0);bulbs.forEach(b=>{gsap.killTweensOf(b.scale);b.scale.setScalar(1)});$('#stage').style.transform=''}
 const IDLE_LINES=['ตั้งคำถามในใจ แล้วแตะแม่หมอได้เลยจ้า','วันนี้อยากรู้เรื่องอะไรดีจ๊ะ','ไพ่รังผึ้งพร้อมแล้ว มาสิ~','หายใจลึก ๆ ตั้งสมาธิก่อนนะ'];
 function say(t,pop=true){bubbleOn=true;$('#bubT').textContent=t;const b=$('#bubble');gsap.to(b,{autoAlpha:1,duration:.2});if(pop)gsap.fromTo(b,{scale:.6},{scale:1,duration:.45,ease:'back.out(3)'})}
 function hush(){bubbleOn=false;gsap.to('#bubble',{autoAlpha:0,duration:.2})}
@@ -1771,13 +1795,17 @@ function gReset(){S='gIdle';gRes=null;GST.v=0;gCap.visible=false;gCapTop.positio
   setCSS({main:'#FF7AB8',light:'#FFE680',bg1:'#2A0E3A',bg2:'#8A2A7A'});rimU.value.set('#FFE680');hemi.color.set('#FFFFFF');
   gsap.set('#titleWrap',{autoAlpha:1,y:0});smash('BUZZ GACHA','ตู้กาชาปองรังผึ้ง · เดโมแต้มทดลอง');hush();gsap.set('#sctrl',{autoAlpha:0});
   $('#gctrl').style.visibility='visible';gsap.fromTo('#gctrl',{autoAlpha:0,y:20},{autoAlpha:1,y:0,duration:.35,overwrite:true});gStat();
-  const wob=()=>{loop(gsap.to(gBody.rotation,{z:.025,duration:.1,yoyo:true,repeat:3}));loop(gsap.delayedCall(3,wob))};loop(gsap.delayedCall(1.6,wob))}
+  const wob=()=>{loop(gsap.to(gBody.rotation,{z:.025,duration:.1,yoyo:true,repeat:3}));loop(gsap.delayedCall(3,wob))};loop(gsap.delayedCall(1.6,wob));
+  gmBob.position.y=0;gmSq.scale.set(1,1,1);gmEyesSet('open');gmMouth('smile');gmPose('rest',.4);
+  loop(gsap.delayedCall(.7,()=>say(GW.free!==bkkDay()?'วันนี้มีหมุนฟรี 1 ครั้งนะ':GM_LINES[irnd(0,GM_LINES.length-1)])));
+  const blink=()=>{loop(gsap.to(gmEyes.map(e=>e.scale),{y:.1,duration:.06,yoyo:true,repeat:1}));loop(gsap.delayedCall(rnd(2,4),blink))};loop(gsap.delayedCall(1.2,blink));
+  const wave=()=>{gmPose('wave',.3);loop(gsap.delayedCall(1.1,()=>gmPose('rest',.4)));loop(gsap.delayedCall(rnd(5,6.5),()=>{say(GM_LINES[irnd(0,GM_LINES.length-1)]);wave()}))};loop(gsap.delayedCall(3,wave))}
 function gSpin(kind){if(S!=='gIdle')return;const n=kind==='10'?10:1;
   if(kind==='free'){if(GW.free!==bkkDay())GW.free=bkkDay();else if(GW.bonus>0)GW.bonus--;else return}
   else{const cost=n===10?GCFG.cost10:GCFG.cost1;if(GW.pts<cost){toast('แต้มทดลองไม่พอ');return}GW.pts-=cost}
   const got=[...Array(n)].map(gRoll);gSave();// result is fixed and saved before any animation plays
   const best=got.reduce((a,b)=>b.r>a.r?b:a);gRes={got,best,shared:false};
-  stopLoops();gBody.rotation.set(0,0,0);S='gSpin';gsap.to('#gctrl',{autoAlpha:0,y:20,duration:.25,overwrite:true});gCapTop.material=capMats[best.r];gKnob.userData.k=0;
+  stopLoops();gBody.rotation.set(0,0,0);S='gSpin';gmEyesSet('happy');gmMouth('grin');gmPose('cheer',.3);gmHop();say(n>1?'สิบลูกเลย! ลุ้น ๆ':'ลุ้น ๆ ๆ!',false);gsap.to('#gctrl',{autoAlpha:0,y:20,duration:.25,overwrite:true});gCapTop.material=capMats[best.r];gKnob.userData.k=0;
   const tl=gsap.timeline(),CL=4,CT=.34;
   // crank: four ratchet clicks, each a quarter turn that overshoots and settles; the machine takes a small kick per click
   for(let i=0;i<CL;i++)tl.to(gKnob.rotation,{z:-(i+1)*Math.PI/2,duration:.24,ease:'back.out(2.2)'},i*CT)
@@ -1793,13 +1821,13 @@ function gSpin(kind){if(S!=='gIdle')return;const n=kind==='10'?10:1;
     .add(()=>{SFX.jump();const up=v=>Math.round(v/TAU)*TAU;gsap.to(o,{x:up(o.x)+.35,z:up(o.z),duration:.55,ease:'back.out(1.6)'})},t0+1.4)
     .to(c,{y:-.3,duration:.55,ease:'back.out(1.7)'},t0+1.4).to(gCap.scale,{x:.42,y:.42,z:.42,duration:.55,ease:'back.out(1.7)'},t0+1.4)
     .add(()=>gLanded(),t0+2)}
-function gLanded(){S='gLanded';const R=GR[gRes.best.r];gGlow.material.color.set(R.r?R.cap:'#FFFFFF');gsap.to(gGlow.material,{opacity:.35+R.tier*.1,duration:.4});
+function gLanded(){S='gLanded';const R=GR[gRes.best.r];gmEyesSet(R.r>=2?'wide':'open');gmMouth(R.r>=2?'o':'smile');gmPose('pointR',.35);if(R.r>=2)gmHop();say(GM_HINT[gRes.best.r]);gGlow.material.color.set(R.r?R.cap:'#FFFFFF');gsap.to(gGlow.material,{opacity:.35+R.tier*.1,duration:.4});
   ctrlFor(gRes.got.length>1?'แคปซูลที่ดีที่สุดใน 10 ลูก · แตะเพื่อเปิด':'สีแคปซูลบอกใบ้ระดับ · แตะเพื่อเปิด',1,0);smash('TAP!','แตะเพื่อเปิดแคปซูล');
   const wob=()=>{loop(gsap.to(gCap.rotation,{z:.18,duration:.09,yoyo:true,repeat:3}));loop(gsap.delayedCall(R.tier>=3?.9:1.8,wob))};loop(gsap.delayedCall(.6,wob))}
 function gTap(){if(S==='gLanded')gOpen()}
-function gOpen(){S='gCharge';stopLoops();gCap.rotation.set(0,0,0);const R=GR[gRes.best.r];level=R.tier;SFX.rise(CFG.chargeTime);inhaleOn=true;ctrlFor('ข้างในคืออะไรน้า...',1,1);
+function gOpen(){S='gCharge';stopLoops();hush();gmEyesSet('closed');gmMouth('smile');gmPose('focus',.4);gCap.rotation.set(0,0,0);const R=GR[gRes.best.r];level=R.tier;SFX.rise(CFG.chargeTime);inhaleOn=true;ctrlFor('ข้างในคืออะไรน้า...',1,1);
   gsap.timeline({onComplete:gBurst}).to(W,{shake:.4+R.tier*.2,duration:CFG.chargeTime,ease:'power2.in'},0).to(gLight,{intensity:4,duration:CFG.chargeTime},0).to(gGlow.material,{opacity:.85,duration:CFG.chargeTime},0)}
-function gBurst(){S='gBurst';inhaleOn=false;W.shake=0;gCap.position.x=0;const R=GR[gRes.best.r],s=toward(gCap);burstFx(s,R.tier);gsap.to('#sctrl',{autoAlpha:0,duration:.25});
+function gBurst(){S='gBurst';inhaleOn=false;W.shake=0;gmEyesSet('wide');gmMouth('o');gmPose('cheer',.25);gmHop();gCap.position.x=0;const R=GR[gRes.best.r],s=toward(gCap);burstFx(s,R.tier);gsap.to('#sctrl',{autoAlpha:0,duration:.25});
   gsap.to(gCapTop.position,{x:.5,y:1.4,duration:.6,ease:'power2.out'});gsap.to(gCapTop.rotation,{z:-2.2,duration:.6});
   gsap.to(gGlow.material,{opacity:0,duration:.5,delay:.2});gsap.to(gLight,{intensity:0,duration:.6});smash(R.en+'!',R.th);SFX.pop();
   gsap.delayedCall(.6,()=>curtainOver(groot));gsap.delayedCall(1.0,()=>genericSlip(drawGachaSlip(gRes.best),R.tier,R.en+'!',gRes.best.th,gRead))}
@@ -1906,7 +1934,8 @@ function frame(){
   if(mode==='cookie'){if(S==='kCharge'&&W.shake>0)ckSq.position.set(rnd(-1,1)*.04*W.shake,rnd(-1,1)*.03*W.shake,0);cookieG.getWorldPosition(_tp);ckGlow.position.set(_tp.x,_tp.y+.15,_tp.z+.5)}
   if(mode==='poe'){kBob.rotation.y=Math.sin(tm*.7)*.12;kHead.rotation.z=Math.sin(tm*.9)*.07;lanterns.forEach(l=>{l.rotation.z=Math.sin(tm*1.6+l.userData.p)*.09});
     if(S==='pCharge'&&W.shake>0)blocks.forEach(b=>{b.position.x=b.userData.s*.3+rnd(-1,1)*.03*W.shake});if(slipGlow.visible){slipGlow.position.set(slipGrp.position.x,slipGrp.position.y,slipGrp.position.z-.4);slipGlow.scale.copy(slipGrp.scale)}}
-  if(mode==='gacha'){GST.a+=dt*GST.v*2.6;// capsules swirl around the globe's axis and hop, scaled by how hard the crank is stirring
+  if(mode==='gacha'){GST.a+=dt*GST.v*2.6;gmBob.rotation.y=Math.sin(tm*.8)*.15;gmHead.rotation.z=Math.sin(tm*1.1)*.08;
+    gmWings.forEach(w=>{w.rotation.z=-w.userData.s*(.3+(Math.sin(tm*(S==='gSpin'||S==='gCharge'?38:9))*.5+.5)*.4)});// capsules swirl around the globe's axis and hop, scaled by how hard the crank is stirring
     if(GST.v>.001)gBalls.forEach(b=>{const u=b.userData,h=u.home,a=GST.a*u.k,c=Math.cos(a),s=Math.sin(a);b.position.set(h.x*c-h.z*s,h.y+Math.abs(Math.sin(tm*7+u.p))*.07*GST.v,h.x*s+h.z*c);b.rotation.x+=dt*GST.v*u.k*3;b.rotation.z+=dt*GST.v*2});
     if(S==='gCharge'&&W.shake>0)gCap.position.x=rnd(-1,1)*.04*W.shake;gCap.getWorldPosition(_tp);gGlow.position.set(_tp.x,_tp.y,_tp.z+.3)}
   if((mode==='color'||mode==='cookie'||mode==='gacha')&&slipGlow.visible){slipGlow.position.set(slipGrp.position.x,slipGrp.position.y,slipGrp.position.z-.4);slipGlow.scale.copy(slipGrp.scale)}
