@@ -57,6 +57,17 @@ button{font-family:var(--ft)}
 #mute svg,#share svg{width:24px;height:24px}
 #toast{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 58px);transform:translateX(-50%);z-index:12;padding:9px 16px;border-radius:20px;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:600 14px/1.3 var(--ft);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
 #toast.on{opacity:1}
+#shareBox{position:absolute;inset:0;z-index:11;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(12,6,26,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#shareBox.on{display:flex}
+.sbox{position:relative;width:min(100%,420px);max-height:100%;overflow:auto;padding:14px;border-radius:24px;background:linear-gradient(180deg,#3b2758,#1d1030);border:4px solid var(--ink);box-shadow:inset 3px 3px 0 rgba(255,255,255,.16),0 7px 0 var(--ink);text-align:center}
+.sbox h3{margin:2px 48px 10px;font:24px/1.1 var(--ff);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+.sbox .x{position:absolute;top:10px;right:10px}
+.sbox img{display:block;width:auto;max-width:100%;max-height:min(46vh,420px);margin:0 auto 12px;border-radius:14px;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);background:#24163a}
+.sbox .btns{grid-template-columns:1fr 1fr}
+.sbox .btns .btn:only-child{grid-column:1/-1}
+.chs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chs button{min-height:44px;padding:0 14px;border-radius:14px;border:3px solid var(--ink);font:600 14px/1 var(--ft);color:#fff;background:var(--cc);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.sbox p{margin:10px 0 0;font:400 12px/1.4 var(--ft);color:#d9cdf0}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* title */
 #titleWrap{position:absolute;left:8px;right:8px;top:calc(max(10px,env(safe-area-inset-top)) + 58px);text-align:center;z-index:4;pointer-events:none}
@@ -1177,14 +1188,74 @@ $('#spread').addEventListener('click',e=>{const b=e.target.closest('button');if(
 ['#ctrl','#hud','#panel','#deck'].forEach(s=>$(s).addEventListener('pointerdown',e=>{if(e.target.closest('button,.read,.grid,.dv'))e.stopPropagation()}));
 const muteBtn=$('#mute');const icon=m=>`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1A1033"/>${m?'<path d="M16 9l5 6M21 9l-5 6" stroke="#E5174E" stroke-width="2.6" stroke-linecap="round"/>':'<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="#1A1033" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}</svg>`;
 muteBtn.innerHTML=icon(false);muteBtn.addEventListener('click',e=>{e.stopPropagation();SFX.init();SFX.setMute(!SFX.muted);muteBtn.innerHTML=icon(SFX.muted);muteBtn.setAttribute('aria-label',SFX.muted?'เปิดเสียง':'ปิดเสียง')});
-/* share: result text when a reading is open, otherwise the site; native share sheet, else copy to clipboard */
+/* ===== share: render the open result as a PNG card, then let the viewer pick a channel ===== */
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');$('#app').appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+const SHARE_URL=location.origin+location.pathname;
+function wrapText(x,text,maxW,maxLines){
+  const out=[];for(const para of String(text).split('\n')){if(!para.trim())continue;
+    const words=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(para)].map(s=>s.segment):Array.from(para);
+    let cur='';for(const w of words){if(cur&&x.measureText(cur+w).width>maxW){out.push(cur.trimEnd());cur=w.trimStart()}else cur+=w}if(cur.trim())out.push(cur.trimEnd())}
+  if(out.length>maxLines){out.length=maxLines;let l=out[maxLines-1];while(l&&x.measureText(l+'…').width>maxW)l=l.slice(0,-1);out[maxLines-1]=l+'…'}
+  return out}
+function shareImage(){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const open=getComputedStyle($('#panel')).visibility==='visible',tier=open?Math.max(0,document.querySelectorAll('#luck .lk i.on').length-1):4,LV=LUCK[tier];
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,LV.bg2);bg.addColorStop(1,LV.bg1);x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=3;for(let row=0;row<18;row++)for(let col=0;col<12;col++){const cx=col*104+(row%2)*52,cy=row*90;x.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;x.lineTo(cx+Math.cos(a)*56,cy+Math.sin(a)*56)}x.closePath();x.stroke()}
+  const ink=(t,px,py,font,fill,sw)=>{x.font=font;x.lineJoin='round';x.lineWidth=sw;x.strokeStyle=INK;x.strokeText(t,px,py);x.fillStyle=fill;x.fillText(t,px,py)};
+  const fit=(t,font,max,size)=>{let s=size;x.font=font.replace('#',s);while(x.measureText(t).width>max&&s>18){s-=2;x.font=font.replace('#',s)}return font.replace('#',s)};
+  x.textAlign='center';x.textBaseline='middle';ink('BUZZ FORTUNE FAIR',W/2,92,'64px "Lilita One",sans-serif','#FFFBEA',14);
+  const tx=s=>($(s)?.innerText||'').trim();
+  if(!open){
+    const av=document.createElement('canvas');av.width=av.height=216;drawAvatar(av,4);x.drawImage(av,W/2-230,230,460,460);
+    ink('มาดูดวงกับแม่หมอผึ้ง',W/2,800,'600 64px Mitr,sans-serif','#fff',12);
+    x.font='500 38px Mitr,sans-serif';x.fillStyle='#FFF2A8';x.fillText('ไพ่ทาโร่ · เซียมซี · ไม้ปวย',W/2,890);x.fillText('สีมงคล · คุกกี้เสี่ยงทาย',W/2,945);
+  }else{
+    let art=null;if(S==='reading'&&dealt[sel])art=drawFace(dealt[sel].cd,1,dealt[sel].tier);else if(slipMat.map?.image)art=slipMat.map.image;
+    const AH=700,AW=art?Math.round(AH*art.width/art.height):0,ax=64,ay=170,rx=art?ax+AW+44:80,rw=W-rx-64;
+    if(art){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=40;x.shadowOffsetY=18;x.drawImage(art,ax,ay,AW,AH);x.restore()}
+    x.textAlign=art?'left':'center';const cxr=art?rx:W/2;let y=210;
+    x.fillStyle=LV.main;x.strokeStyle=INK;x.lineWidth=6;x.beginPath();x.roundRect(rx,y-38,rw,76,38);x.fill();x.stroke();
+    x.textAlign='center';ink(LV.th,rx+rw/2,y+2,fit(LV.th,'600 #px Mitr,sans-serif',rw-40,40),'#fff',9);
+    y+=78;for(let i=0;i<5;i++){const hx=rx+rw/2+(i-2)*58,hy=y;x.beginPath();for(let k=0;k<6;k++){const a=-Math.PI/2+k*Math.PI/3;x.lineTo(hx+Math.cos(a)*24,hy+Math.sin(a)*24)}x.closePath();x.fillStyle=i<=tier?LUCK[i].main:'rgba(255,255,255,.18)';x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke()}
+    x.textAlign=art?'left':'center';y+=84;const en=tx('#pEn');ink(en,cxr,y,fit(en,'#px "Lilita One",sans-serif',rw,60),'#fff',12);
+    y+=66;x.font=fit(tx('#pTh'),'600 #px Mitr,sans-serif',rw,40);x.fillStyle=LV.light;x.fillText(tx('#pTh'),cxr,y);
+    y+=70;x.font='500 32px Mitr,sans-serif';x.fillStyle='#fff';for(const l of wrapText(x,tx('#kw'),rw,4)){x.fillText(l,cxr,y);y+=46}
+    const chips=[...document.querySelectorAll('#chips .chip')].map(e=>e.textContent.trim()).filter(Boolean);y+=14;x.font='500 26px Mitr,sans-serif';x.fillStyle='rgba(255,255,255,.8)';for(const l of wrapText(x,chips.join(' · '),rw,3)){x.fillText(l,cxr,y);y+=38}
+    const by=ay+AH+40,bh=H-by-96;x.fillStyle='rgba(10,5,22,.5)';x.beginPath();x.roundRect(64,by,W-128,bh,30);x.fill();
+    x.textAlign='left';let ly=by+40;const sec=(h,t,n)=>{if(!t||n<1)return;x.font='600 28px Mitr,sans-serif';x.fillStyle=LV.light;x.fillText(h,100,ly);ly+=48;x.font='400 28px Mitr,sans-serif';x.fillStyle='#fff';for(const l of wrapText(x,t,W-200,n)){x.fillText(l,100,ly);ly+=40}ly+=12};
+    // each section costs a 60px heading+gap plus 40px per line; advice gets 1 line (2 when there is room)
+    const adv=tx('#adv'),avail=by+bh-ly-20,total=Math.floor((avail-(adv?120:60))/40);x.font='400 28px Mitr,sans-serif';
+    const advN=adv?Math.max(0,Math.min(total>4?2:1,wrapText(x,adv,W-200,9).length,total-1)):0;sec('ความหมาย',tx('#mean'),total-advN);sec('คำแนะนำ',adv,advN)
+  }
+  x.textAlign='center';x.font='500 30px Mitr,sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText('ดูดวงฟรีที่ '+location.host,W/2,H-46);
+  return c}
+let shareBlob=null,shareText='';
+function shareBox(){let el=$('#shareBox');if(el)return el;el=document.createElement('div');el.id='shareBox';el.setAttribute('role','dialog');el.setAttribute('aria-label','แชร์ผลดวง');
+  el.innerHTML=`<div class="sbox"><h3>แชร์ผลดวง</h3><button class="x" data-a="close" aria-label="ปิด">×</button><img alt="รูปผลดวงสำหรับแชร์"><div class="btns"></div>
+  <div class="chs"><button data-a="line" style="--cc:#06C755">LINE</button><button data-a="fb" style="--cc:#1877F2">Facebook</button><button data-a="x" style="--cc:#000">X</button><button data-a="link" style="--cc:#5B4A70">คัดลอกลิงก์</button></div>
+  <p>LINE / Facebook / X จะแชร์เป็นลิงก์ ถ้าอยากโพสต์รูป กดบันทึกรูปก่อนแล้วแนบเอง</p></div>`;
+  el.addEventListener('pointerdown',e=>e.stopPropagation());
+  el.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a&&e.target!==el)return;e.stopPropagation();const u=encodeURIComponent(SHARE_URL),t=encodeURIComponent(shareText);
+    if(!a){el.classList.remove('on');return}
+    if(a==='close')el.classList.remove('on');
+    if(a==='native'){try{await navigator.share({files:[new File([shareBlob],'buzz-fortune.png',{type:'image/png'})],title:'Buzz Fortune Fair',text:shareText+' '+SHARE_URL})}catch(err){if(err.name!=='AbortError')toast('แชร์ไม่สำเร็จ ลองบันทึกรูปแทนนะ')}}
+    if(a==='save'){const l=document.createElement('a');l.href=URL.createObjectURL(shareBlob);l.download='buzz-fortune.png';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000);toast('บันทึกรูปแล้ว')}
+    if(a==='copyimg'){try{await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);toast('คัดลอกรูปแล้ว วางในแชทได้เลย')}catch(err){toast('คัดลอกรูปไม่ได้ ลองบันทึกรูปแทนนะ')}}
+    if(a==='line')open(`https://social-plugins.line.me/lineit/share?url=${u}`,'_blank','noopener');
+    if(a==='fb')open(`https://www.facebook.com/sharer/sharer.php?u=${u}`,'_blank','noopener');
+    if(a==='x')open(`https://twitter.com/intent/tweet?text=${t}&url=${u}`,'_blank','noopener');
+    if(a==='link'){try{await navigator.clipboard.writeText(shareText+'\n'+SHARE_URL);toast('คัดลอกลิงก์แล้ว')}catch(err){toast(SHARE_URL)}}});
+  $('#app').appendChild(el);return el}
 $('#share').addEventListener('click',async e=>{e.stopPropagation();SFX.init();SFX.pop&&SFX.pop();
-  const url=location.origin+location.pathname,open=getComputedStyle($('#panel')).visibility==='visible';
-  const tx=s=>($(s)?.textContent||'').trim();
-  const text=open?`ฉันดูดวงได้ "${tx('#pEn')}${tx('#pTh')?' · '+tx('#pTh'):''}"${tx('#luck b')?' — '+tx('#luck b'):''} ที่ Buzz Fortune Fair 🐝 มาลองดูดวงกัน!`:'มาดูดวงกับแม่หมอผึ้งที่ Buzz Fortune Fair 🐝 ไพ่ทาโร่ เซียมซี ไม้ปวย สีมงคล คุกกี้เสี่ยงทาย';
-  if(navigator.share){try{await navigator.share({title:'Buzz Fortune Fair',text,url});return}catch(err){if(err.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text+'\n'+url);toast('คัดลอกลิงก์แล้ว ส่งต่อได้เลย')}catch(err){toast(url)}});
+  const open=getComputedStyle($('#panel')).visibility==='visible',tx=s=>($(s)?.textContent||'').trim();
+  shareText=open?`ฉันดูดวงได้ "${tx('#pEn')}${tx('#pTh')?' · '+tx('#pTh'):''}" ที่ Buzz Fortune Fair 🐝 มาลองดูดวงกัน!`:'มาดูดวงกับแม่หมอผึ้งที่ Buzz Fortune Fair 🐝';
+  if(document.fonts)await document.fonts.ready;
+  const cv=shareImage();shareBlob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!shareBlob){toast('สร้างรูปไม่สำเร็จ');return}
+  const el=shareBox(),img=el.querySelector('img');if(img.src)URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(shareBlob);
+  const canFile=!!(navigator.canShare&&navigator.canShare({files:[new File([shareBlob],'buzz-fortune.png',{type:'image/png'})]}));
+  el.querySelector('.btns').innerHTML=(canFile?'<button class="btn" data-a="native">แชร์รูป</button>':'')+'<button class="btn ghost" data-a="save">บันทึกรูป</button>'+(!canFile&&window.ClipboardItem?'<button class="btn" data-a="copyimg">คัดลอกรูป</button>':'');
+  el.classList.add('on')});
 function setCSS(t){const r=document.documentElement.style;r.setProperty('--bg1',t.bg1);r.setProperty('--bg2',t.bg2);r.setProperty('--main',t.main);r.setProperty('--light',t.light)}
 let seen={};try{seen=JSON.parse(localStorage.getItem('buzzTarotSeen')||'{}')}catch(e){}
 function markSeen(cd){seen[cd.id]=(seen[cd.id]||0)+1;try{localStorage.setItem('buzzTarotSeen',JSON.stringify(seen))}catch(e){}}
