@@ -1,6 +1,7 @@
 // Run before every deploy:  npm run check
-// 1. Split check: js/core.js may only use its own top-level names; a booth file may use core and itself.
-//    (A core reference to a booth name throws as soon as that path runs before the booth is loaded.)
+// 1. Split check. Layers: core (loads with the page) < engine (three.js parts, loaded before any booth) < booths.
+//    core may use engine names only inside functions that run after the engine loads, never in code that runs at
+//    page load; engine may use core; a booth may use core, engine and itself. Anything else throws at runtime.
 //    Also fails on a top-level name declared in two files.
 // 2. Build stamp: writes one id (hash of all js/ files) into core's BUILD and every booth's guard, so a tab
 //    left open across a deploy reloads instead of running a new booth file against an old core.
@@ -37,10 +38,12 @@ for (const f of files) for (const st of asts[f].body) {
     if (node.type !== 'Identifier') return;
     const g = owner[node.name];
     if (!g || g === f || g === 'core' || local.has(node.name)) return;
+    if (g === 'engine' && f !== 'core') return;
+    if (g === 'engine' && anc.some(a => /Function/.test(a.type))) return;
     const par = anc[anc.length - 2];
     if (par && par.type === 'MemberExpression' && par.property === node && !par.computed) return;
     if (par && par.type === 'Property' && par.key === node && !par.computed && !par.shorthand) return;
-    errors.push(`${f}.js uses "${node.name}" from ${g}.js (line ${src[f].slice(0, node.start).split('\n').length})`);
+    errors.push(`${f}.js uses "${node.name}" from ${g}.js${g === 'engine' ? ' at page load' : ''} (line ${src[f].slice(0, node.start).split('\n').length})`);
   });
 }
 if (errors.length) { console.error([...new Set(errors)].join('\n')); process.exit(1) }
