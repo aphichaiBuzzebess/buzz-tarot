@@ -520,7 +520,7 @@ $('#share').addEventListener('click',async e=>{e.stopPropagation();SFX.init();SF
 function setCSS(t){const r=document.documentElement.style;r.setProperty('--bg1',t.bg1);r.setProperty('--bg2',t.bg2);r.setProperty('--main',t.main);r.setProperty('--light',t.light)}
 
 /* ================= State ================= */
-let S='idle',queued=null,force=[],level=1;const loops=new Set();const W={shake:0,flap:.25,flapSp:9,idle:1,push:0,glow:.1};
+let S='idle',queued=null,level=1;const loops=new Set();const W={shake:0,flap:.25,flapSp:9,idle:1,push:0,glow:.1};
 let dealt=[],sel=0,inhaleOn=false,pillarsOn=false,pillarCard=null,orbitOn=false,picks=0,fanN=9,bubbleOn=false;
 function loop(t){loops.add(t);return t}
 // cancel every looping tween and put what it moved back to zero
@@ -540,9 +540,12 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, backStates, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
+const BUILD='1939afeada';// stamped by tools/check.js before each deploy; every js/ file carries the same id
 const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha'},booting={};
 function loadBooth(m){const f=BOOTH_FILE[m];return booting[f]||(booting[f]=new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js';
-  s.onload=()=>BOOTH[m]?ok():no(new Error(f));s.onerror=()=>{delete booting[f];s.remove();no(new Error(f))};document.head.appendChild(s)}))}
+  s.onload=()=>{if(BOOTH[m])return ok();if(window.__stale&&!reloadedFor(BUILD))return location.reload();no(new Error(f))};s.onerror=()=>{delete booting[f];s.remove();no(new Error(f))};document.head.appendChild(s)}))}
+// reload at most once per build, so a server that still mixes versions shows the error instead of reloading forever
+function reloadedFor(id){try{if(sessionStorage.getItem('buzzReload')===id)return true;sessionStorage.setItem('buzzReload',id)}catch(e){}return false}
 function popIn(grp){grp.visible=true;grp.scale.set(0,0,0);gsap.to(grp.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'})}
 function buildHub(){
   const res=1.3;$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});

@@ -1,4 +1,5 @@
 /* Buzz Tarot · shrine.js — booth, loaded on first entry by loadBooth() */
+if(typeof BUILD==='undefined'||BUILD!=='1939afeada'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== เซียมซี 28 ใบ (original verses). t = luck tier 0..4, fixed per slip; the draw itself is pure random ===== */
 const SIAM=[
  [2,'น้ำผึ้งหยดแรก',['ดอกไม้เริ่มบานรับแสงเช้า','ผึ้งน้อยบินเข้ามาเยือนถึงรัง'],'งานใหม่เริ่มต้นได้ดี ค่อย ๆ สร้างผลงาน','มีรายรับเข้ามาเรื่อย ๆ อย่าเพิ่งใช้เกินตัว','มีคนเริ่มให้ความสนใจ เปิดใจคุยกันดู','สุขภาพแจ่มใส ออกกำลังเบา ๆ ยามเช้า'],
@@ -123,7 +124,7 @@ function blocksHome(){blocks.forEach((b,i)=>{b.position.copy(b.userData.home);b.
 /* ================= เซียมซี ================= */
 const K_LINES=['สวัสดีจ้า ตั้งจิตแล้วเขย่าได้เลย','อธิษฐานในใจก่อนนะ','เขย่าแรง ๆ ไม้จะหล่นเอง','ไม้ที่หล่นออกมาคือคำตอบจ้า'];
 const SHAKES=6,SIAM_TH={main:'#FF5A4E',light:'#FFD7A0',bg1:'#3A0610',bg2:'#A8182E'};
-let sPick=null,sStick=null,sCount=0,sShown=-1,sBusy=false,sQ=0,sForce=null;
+let sPick=null,sStick=null,sCount=0,sShown=-1,sBusy=false,sQ=0;
 SFX.sticks=function(n){for(let i=0;i<n;i++){const d=i*rnd(.025,.06);this.tone(rnd(1500,2600),.035,'square',.045,0,d);this.noise(.03,.06,3200,'bandpass',d)}};
 function tipScreen(){sStick.tip.getWorldPosition(_tp);return toScreen(_tp)}
 function cylScreen(){const p=new THREE.Vector3(0,1.3,0);cylPivot.localToWorld(p);return toScreen(p)}
@@ -145,7 +146,7 @@ function sTap(){
 }
 /* stage 2: each tap = one shake; the chosen stick creeps up and its tip climbs the colour ladder */
 function shakeOnce(){
-  if(S==='sIdle'){stopLoops();S='sShake';sPick=sForce?SIAM[sForce-1]:SIAM[irnd(0,SIAM.length-1)];sStick=sticks[irnd(6,sticks.length-1)];sStick.tip.material=tipMat;tipMat.color.set('#D7263D');
+  if(S==='sIdle'){stopLoops();S='sShake';sPick=SIAM[irnd(0,SIAM.length-1)];sStick=sticks[irnd(6,sticks.length-1)];sStick.tip.material=tipMat;tipMat.color.set('#D7263D');
     $('#sprompt').textContent='เขย่าต่ออีก!';kPose('point',.3)}
   kHop();kEyesSet('happy');kMouth('grin');if(sCount+1<SHAKES)say(`เขย่าอีก ${SHAKES-sCount-1} ครั้ง!`,false);gsap.delayedCall(.35,()=>{if(S==='sShake')kEyesSet('open')});
   sBusy=true;sCount++;setPips();SFX.sticks(8);

@@ -1,4 +1,5 @@
 /* Buzz Tarot · tarot.js — booth, loaded on first entry by loadBooth() */
+if(typeof BUILD==='undefined'||BUILD!=='1939afeada'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== Tarot data (78 cards) ===== */
 const MAJ=[
  ['0','THE FOOL','คนเขลา','g','การเริ่มต้นใหม่ · อิสระ · ความกล้า|เปิดใจรับประสบการณ์ใหม่ ก้าวแรกแม้ยังไม่พร้อมก็พาไปได้ไกล','ประมาท · ลังเล · เสี่ยงเกินตัว|ระวังการตัดสินใจหุนหันพลันแล่น เช็กรายละเอียดก่อนกระโดด',['#C6F5A6','#3FAF5A'],'dots'],
@@ -352,7 +353,6 @@ function fanLayout(n){const hw=L.tf*(L.dist-ZC),u=2*hw/cssH,ch=Math.min(cssH*.2,
   return[...Array(n)].map((_,i)=>{const t=(i-(n-1)/2)/((n-1)/2),x=cssW/2+(i-(n-1)/2)*step,y=cy+t*t*ch*.12;return{x:(x-cssW/2)*u,y:CY+(cssH/2-y)*u,z:ZC+i*.004,s:ch*u/CH,rz:-t*.18}})}
 function ballWorld(){const p=new THREE.Vector3();ball.getWorldPosition(p);return p}
 function ballScreen(){return toScreen(ballWorld())}
-const chestScreen=ballScreen;
 let topic=0,spreadN=1;
 $('#topics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S!=='idle')return;e.stopPropagation();const i=+b.dataset.i;if(i===topic)return;topic=i;
   $('#topics').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));SFX.init();applyTopic(i,true)});
@@ -393,7 +393,7 @@ function startChoosing(){S='choosing';setEyes('open');setMouth('smile');pose('re
   fan.forEach((f,i)=>{if(f.grp.visible)loop(gsap.to(f.grp.position,{y:'+=.035',duration:rnd(.9,1.3),yoyo:true,repeat:-1,ease:'sine.inOut',delay:i*.07}))})}
 function choose(f){
   f.picked=true;const i=picks++;gsap.killTweensOf(f.grp.position);
-  const pool=DECK.filter(c=>!dealt.some(k=>k.cd===c)),fi=force.length?pool.findIndex(c=>c.id===force[i]):-1,cd=pool[fi>=0?fi:irnd(0,pool.length-1)];
+  const pool=DECK.filter(c=>!dealt.some(k=>k.cd===c)),cd=pool[irnd(0,pool.length-1)];
   const k=cards[i];k.cd=cd;k.rev=Math.random()<CFG.reversedChance;k.tier=tierOf(cd,k.rev);k.open=false;dealt.push(k);
   k.faceMat.map?.dispose();k.faceMat.map=texOf(drawFace(cd,1,k.tier));k.faceMat.needsUpdate=true;k.fm.color.set(FRAME3D[k.tier]);
   const g=k.grp,s0=f.grp.scale.x;g.visible=true;g.position.copy(f.grp.position);g.scale.setScalar(s0);g.rotation.set(0,Math.PI,f.grp.rotation.z);f.grp.visible=false;
@@ -560,7 +560,6 @@ BOOTH.tarot={head,headR:.62,backStates:['idle','reading'],readStates:['reading']
   if(W.shake>0){const a=W.shake;shk.position.set(rnd(-1,1)*.05*a,rnd(-1,1)*.03*a,0);shk.rotation.z=rnd(-1,1)*.06*a;ball.position.set(rnd(-1,1)*.03*a,.84+rnd(-1,1)*.03*a,.75);dealt.forEach(k=>{k.grp.rotation.z=rnd(-1,1)*.07*a})}
   wings.forEach(w=>{const s=w.userData.s;w.rotation.z=-s*(.32+(Math.sin(tm*W.flapSp)*.5+.5)*.45*W.flap);w.rotation.y=s*.35});/* tilt outward only, never into the body */
   ballU.glow.value=W.glow+.1*Math.sin(tm*2.2)*W.idle;ballU.time.value=tm;shadow.material.opacity=root.visible?.9:0;
-  cam.position.z=L.dist*(1-CFG.camPush*W.push);
   cards.forEach(k=>{if(k.glow.visible){k.glow.position.set(k.grp.position.x,k.grp.position.y,k.grp.position.z-.4);k.glow.scale.copy(k.grp.scale)}});
     pumpThumbs()},
   inhale:()=>ballScreen(),
