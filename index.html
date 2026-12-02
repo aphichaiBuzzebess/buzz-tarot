@@ -1123,7 +1123,7 @@ const gGlobe=new THREE.Group();gGlobe.position.y=.9;gBody.add(gGlobe);
 mk(new THREE.TorusGeometry(.62,.05,8,40),SM.gold,[0,-.5,0],null,[Math.PI/2,0,0],gGlobe);mk(new THREE.TorusGeometry(.33,.045,8,32),SM.gold,[0,.64,0],null,[Math.PI/2,0,0],gGlobe);mk(new THREE.CylinderGeometry(.28,.36,.18,20),GC.red,[0,.72,0],null,null,gGlobe);mk(sph(.1),SM.gold,[0,.86,0],null,null,gGlobe);
 const capTop=new THREE.SphereGeometry(1,18,10,0,TAU,0,Math.PI/2),capBot=new THREE.SphereGeometry(1,18,10,0,TAU,Math.PI/2,Math.PI/2),capMats=GR.map(r=>toonMat(r.cap)),capBand=new THREE.TorusGeometry(1,.07,6,28);
 function capsule(r,s,parent){const g0=new THREE.Group();const top=mk(capTop,capMats[r],null,null,null,g0);mk(capBot,GC.white,null,null,null,g0);mk(capBand,SM.gold,null,null,[Math.PI/2,0,0],g0);g0.scale.setScalar(s);g0.userData={top};if(parent)parent.add(g0);return g0}
-const gBalls=[];{const rr=seeded('buzz-gacha');for(let i=0;i<22;i++){const a=rr()*TAU,rad=Math.sqrt(rr())*.47,y=-.44+rr()*.62,c0=capsule([0,1,0,2,1,0,3,1,0,2,1][i%11],.15,gGlobe);c0.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad);c0.rotation.set(.5+rr()*.9,0,rr()*1.6-.8);c0.userData.home=c0.position.clone();gBalls.push(c0)}}
+const gBalls=[];{const rr=seeded('buzz-gacha');for(let i=0;i<22;i++){const a=rr()*TAU,rad=Math.sqrt(rr())*.47,y=-.44+rr()*.62,c0=capsule([0,1,0,2,1,0,3,1,0,2,1][i%11],.15,gGlobe);c0.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad);c0.rotation.set(.5+rr()*.9,0,rr()*1.6-.8);c0.userData.home=c0.position.clone();c0.userData.k=.6+rr()*.7;c0.userData.p=rr()*TAU;gBalls.push(c0)}}
 const gCap=capsule(0,.26,groot);gCap.visible=false;const gCapTop=gCap.userData.top;
 const gLight=new THREE.PointLight(0xffffff,0,3);gLight.position.set(0,0,1.5);gCap.add(gLight);
 const gGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),tipGlow.material.clone());gGlow.layers.set(1);gGlow.material.opacity=0;scene.add(gGlow);
@@ -1758,7 +1758,7 @@ function kRead(){genericPanel({state:'kRead',tier:kRes.tier,luckLabel:'ดวง
 /* ================= ตู้กาชา (demo wallet in localStorage) ================= */
 const GKEY='buzzGacha',bkkDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
 function gLoad(){let v=null;try{v=JSON.parse(localStorage.getItem(GKEY))}catch(e){}return Object.assign({pts:GCFG.start,pity:0,free:'',bonus:0,bag:{}},v&&typeof v==='object'?v:{})}
-let GW=gLoad(),gRes=null,gJiggle=0;
+let GW=gLoad(),gRes=null;const GST={v:0,a:0};// GST.v = how hard the globe is being stirred, GST.a = accumulated stir angle
 function gSave(){try{localStorage.setItem(GKEY,JSON.stringify(GW))}catch(e){}}
 // one capsule: plain weighted roll; after GCFG.pity spins without Epic+, the next one is Epic or Legendary
 function gRoll(){let r=0;if(GW.pity>=GCFG.pity)r=Math.random()*(GR[2].w+GR[3].w)<GR[3].w?3:2;else{let x=Math.random()*100;for(r=0;r<GR.length-1;r++){x-=GR[r].w;if(x<0)break}}
@@ -1767,8 +1767,8 @@ function gStat(){const freeOk=GW.free!==bkkDay()||GW.bonus>0;
   $('#gstat').innerHTML=`แต้มทดลอง <b>${GW.pts}</b> · การันตี Epic <b>${Math.min(GW.pity,GCFG.pity)}/${GCFG.pity}</b>`;
   const [bf,b1,b10]=$('#gbtns').querySelectorAll('button');bf.disabled=!freeOk;bf.firstChild.textContent=GW.bonus>0&&GW.free===bkkDay()?`ฟรี ×${GW.bonus}`:freeOk?'ฟรีวันนี้':'ฟรีพรุ่งนี้';
   b1.disabled=GW.pts<GCFG.cost1;b10.disabled=GW.pts<GCFG.cost10;$('#gctrl [data-g="refill"]').style.display=GW.pts<GCFG.cost1?'':'none'}
-function gReset(){S='gIdle';gRes=null;gJiggle=0;gCap.visible=false;gCapTop.position.set(0,0,0);gCapTop.rotation.set(0,0,0);gLight.intensity=0;gGlow.material.opacity=0;gKnob.rotation.z=0;gBody.rotation.set(0,0,0);gBody.scale.set(1,1,1);
-  gBalls.forEach(b=>b.position.copy(b.userData.home));setCSS({main:'#FF7AB8',light:'#FFE680',bg1:'#2A0E3A',bg2:'#8A2A7A'});rimU.value.set('#FFE680');hemi.color.set('#FFFFFF');
+function gReset(){S='gIdle';gRes=null;GST.v=0;gCap.visible=false;gCapTop.position.set(0,0,0);gCapTop.rotation.set(0,0,0);gLight.intensity=0;gGlow.material.opacity=0;gKnob.rotation.z=0;gBody.rotation.set(0,0,0);gBody.scale.set(1,1,1);
+  setCSS({main:'#FF7AB8',light:'#FFE680',bg1:'#2A0E3A',bg2:'#8A2A7A'});rimU.value.set('#FFE680');hemi.color.set('#FFFFFF');
   gsap.set('#titleWrap',{autoAlpha:1,y:0});smash('BUZZ GACHA','ตู้กาชาปองรังผึ้ง · เดโมแต้มทดลอง');hush();gsap.set('#sctrl',{autoAlpha:0});
   $('#gctrl').style.visibility='visible';gsap.fromTo('#gctrl',{autoAlpha:0,y:20},{autoAlpha:1,y:0,duration:.35,overwrite:true});gStat();
   const wob=()=>{loop(gsap.to(gBody.rotation,{z:.025,duration:.1,yoyo:true,repeat:3}));loop(gsap.delayedCall(3,wob))};loop(gsap.delayedCall(1.6,wob))}
@@ -1778,16 +1778,21 @@ function gSpin(kind){if(S!=='gIdle')return;const n=kind==='10'?10:1;
   const got=[...Array(n)].map(gRoll);gSave();// result is fixed and saved before any animation plays
   const best=got.reduce((a,b)=>b.r>a.r?b:a);gRes={got,best,shared:false};
   stopLoops();gBody.rotation.set(0,0,0);S='gSpin';gsap.to('#gctrl',{autoAlpha:0,y:20,duration:.25,overwrite:true});gCapTop.material=capMats[best.r];gKnob.userData.k=0;
-  const tl=gsap.timeline();
-  tl.to(gKnob.rotation,{z:-TAU*2,duration:1.1,ease:'power2.inOut',onUpdate(){const k=Math.floor(-gKnob.rotation.z/(Math.PI/4));if(k!==gKnob.userData.k){gKnob.userData.k=k;SFX.tick();SFX.tone(220+k*25,.05,'square',.05)}}},0)
-    .to(gBody.scale,{x:1.04,y:.96,duration:.11,yoyo:true,repeat:5,ease:'sine.inOut'},0).add(()=>{gJiggle=1},0).add(()=>{gJiggle=0;gBalls.forEach(b=>b.position.copy(b.userData.home))},1.1);
-  const chute=()=>toward(gBody,.32,-.74,.62);
-  got.slice(0,-1).forEach((p,i)=>tl.add(()=>{const s=chute();SFX.pop();for(let j=0;j<6*PK;j++)add({t:'star',x:s.x,y:s.y,vx:rnd(-160,160),vy:rnd(-260,-60),g:500,drag:.95,max:rnd(.5,.8),size:rnd(5,9),col:gCapCol(p.r)})},1.15+i*.13));
-  const t0=1.2+(n-1)*.13;
-  tl.add(()=>{gCap.visible=true;gCap.scale.setScalar(.12);gCap.position.set(.32,-.74,.55);gCap.rotation.set(0,0,0);SFX.whoosh()},t0)
-    .to(gCap.position,{z:.95,y:-.96,duration:.35,ease:'power2.in'},t0).to(gCap.scale,{x:.2,y:.2,z:.2,duration:.35},t0).add(()=>SFX.land(),t0+.35)
-    .to(gCap.position,{x:0,y:-.3,z:1.25,duration:.7,ease:'back.out(1.6)'},t0+.4).to(gCap.rotation,{z:-TAU*1.5,duration:.7,ease:'power2.out'},t0+.4).to(gCap.scale,{x:.42,y:.42,z:.42,duration:.7,ease:'back.out(1.6)'},t0+.4)
-    .add(()=>gLanded(),t0+1.15)}
+  const tl=gsap.timeline(),CL=4,CT=.34;
+  // crank: four ratchet clicks, each a quarter turn that overshoots and settles; the machine takes a small kick per click
+  for(let i=0;i<CL;i++)tl.to(gKnob.rotation,{z:-(i+1)*Math.PI/2,duration:.24,ease:'back.out(2.2)'},i*CT)
+    .add(()=>{SFX.tick();SFX.tone(150,.07,'square',.06,90);gsap.fromTo(gBody.scale,{x:1.025,y:.975,z:1.025},{x:1,y:1,z:1,duration:.35,ease:'elastic.out(1.2,.45)'});gsap.fromTo(gBody.rotation,{z:-.02},{z:0,duration:.4,ease:'elastic.out(1.2,.4)'})},i*CT+.18);
+  tl.to(GST,{v:1,duration:.3,ease:'power1.out'},0).to(GST,{v:0,duration:.9,ease:'power2.out'},CL*CT);
+  const chute=()=>toward(gBody,.32,-.74,.62),t0=CL*CT+.1+(n-1)*.12,rr=.2,c=gCap.position,o=gCap.rotation;
+  got.slice(0,-1).forEach((p,i)=>tl.add(()=>{const s=chute();SFX.pop();for(let j=0;j<6*PK;j++)add({t:'star',x:s.x,y:s.y,vx:rnd(-160,160),vy:rnd(-260,-60),g:500,drag:.95,max:rnd(.5,.8),size:rnd(5,9),col:gCapCol(p.r)})},CL*CT+.1+i*.12));
+  // capsule: slides out of the chute, drops and bounces on the table, rolls to the front (rotation matches the distance rolled), then hops up to be opened
+  tl.add(()=>{gCap.visible=true;gCap.scale.setScalar(rr);c.set(.32,-.74,.45);o.set(0,0,0);SFX.whoosh()},t0)
+    .to(c,{z:.8,duration:.4,ease:'power1.in'},t0).to(c,{y:-.92,duration:.7,ease:'bounce.out'},t0+.05).to(o,{x:.35/rr,duration:.4,ease:'power1.in'},t0)
+    .add(()=>SFX.land(),t0+.3)
+    .to(c,{x:0,z:1.25,duration:.6,ease:'power2.out'},t0+.75).to(o,{x:'+='+(.45/rr),z:'+='+(.32/rr),duration:.6,ease:'power2.out'},t0+.75)
+    .add(()=>{SFX.jump();const up=v=>Math.round(v/TAU)*TAU;gsap.to(o,{x:up(o.x)+.35,z:up(o.z),duration:.55,ease:'back.out(1.6)'})},t0+1.4)
+    .to(c,{y:-.3,duration:.55,ease:'back.out(1.7)'},t0+1.4).to(gCap.scale,{x:.42,y:.42,z:.42,duration:.55,ease:'back.out(1.7)'},t0+1.4)
+    .add(()=>gLanded(),t0+2)}
 function gLanded(){S='gLanded';const R=GR[gRes.best.r];gGlow.material.color.set(R.r?R.cap:'#FFFFFF');gsap.to(gGlow.material,{opacity:.35+R.tier*.1,duration:.4});
   ctrlFor(gRes.got.length>1?'แคปซูลที่ดีที่สุดใน 10 ลูก · แตะเพื่อเปิด':'สีแคปซูลบอกใบ้ระดับ · แตะเพื่อเปิด',1,0);smash('TAP!','แตะเพื่อเปิดแคปซูล');
   const wob=()=>{loop(gsap.to(gCap.rotation,{z:.18,duration:.09,yoyo:true,repeat:3}));loop(gsap.delayedCall(R.tier>=3?.9:1.8,wob))};loop(gsap.delayedCall(.6,wob))}
@@ -1901,7 +1906,8 @@ function frame(){
   if(mode==='cookie'){if(S==='kCharge'&&W.shake>0)ckSq.position.set(rnd(-1,1)*.04*W.shake,rnd(-1,1)*.03*W.shake,0);cookieG.getWorldPosition(_tp);ckGlow.position.set(_tp.x,_tp.y+.15,_tp.z+.5)}
   if(mode==='poe'){kBob.rotation.y=Math.sin(tm*.7)*.12;kHead.rotation.z=Math.sin(tm*.9)*.07;lanterns.forEach(l=>{l.rotation.z=Math.sin(tm*1.6+l.userData.p)*.09});
     if(S==='pCharge'&&W.shake>0)blocks.forEach(b=>{b.position.x=b.userData.s*.3+rnd(-1,1)*.03*W.shake});if(slipGlow.visible){slipGlow.position.set(slipGrp.position.x,slipGrp.position.y,slipGrp.position.z-.4);slipGlow.scale.copy(slipGrp.scale)}}
-  if(mode==='gacha'){if(gJiggle)gBalls.forEach(b=>{const h=b.userData.home;b.position.set(h.x+rnd(-.03,.03),h.y+rnd(-.02,.06),h.z+rnd(-.03,.03))});
+  if(mode==='gacha'){GST.a+=dt*GST.v*2.6;// capsules swirl around the globe's axis and hop, scaled by how hard the crank is stirring
+    if(GST.v>.001)gBalls.forEach(b=>{const u=b.userData,h=u.home,a=GST.a*u.k,c=Math.cos(a),s=Math.sin(a);b.position.set(h.x*c-h.z*s,h.y+Math.abs(Math.sin(tm*7+u.p))*.07*GST.v,h.x*s+h.z*c);b.rotation.x+=dt*GST.v*u.k*3;b.rotation.z+=dt*GST.v*2});
     if(S==='gCharge'&&W.shake>0)gCap.position.x=rnd(-1,1)*.04*W.shake;gCap.getWorldPosition(_tp);gGlow.position.set(_tp.x,_tp.y,_tp.z+.3)}
   if((mode==='color'||mode==='cookie'||mode==='gacha')&&slipGlow.visible){slipGlow.position.set(slipGrp.position.x,slipGrp.position.y,slipGrp.position.z-.4);slipGlow.scale.copy(slipGrp.scale)}
   if(inhaleOn){const s=mode==='siam'?tipScreen():mode==='color'?toward(pointer):mode==='cookie'?toward(cookieG,0,.3,.3):mode==='gacha'?toward(gCap):ballScreen();for(let i=0;i<(Math.random()<.9*PK?2:0);i++){const a=rnd(0,TAU),r=rnd(150,260);add({t:'inhale',x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,tx:s.x,ty:s.y,vx:-Math.sin(a)*140,vy:Math.cos(a)*140,max:2,size:rnd(2.5,4),col:LUCK[level].light})}}
