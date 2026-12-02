@@ -53,8 +53,10 @@ button{font-family:var(--ft)}
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px),linear-gradient(180deg,#fff6c4,#ffc928 60%,#f0a11a);box-shadow:inset 2px 2px 0 rgba(255,255,255,.9),inset -2px -3px 0 rgba(150,70,0,.4),0 3px 0 var(--ink)}
 .hbtn svg{width:24px;height:24px;flex:none}
 .hbtn small{font:500 12px/1 var(--ft);opacity:.75}
-#mute{width:42px;height:42px;border-radius:14px;border:3px solid var(--ink);background:linear-gradient(180deg,#fff,#c9d2de);box-shadow:inset 2px 2px 0 #fff,inset -2px -3px 0 rgba(0,0,0,.25),0 3px 0 var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
-#mute svg{width:24px;height:24px}
+#mute,#share{width:42px;height:42px;border-radius:14px;border:3px solid var(--ink);background:linear-gradient(180deg,#fff,#c9d2de);box-shadow:inset 2px 2px 0 #fff,inset -2px -3px 0 rgba(0,0,0,.25),0 3px 0 var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+#mute svg,#share svg{width:24px;height:24px}
+#toast{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 58px);transform:translateX(-50%);z-index:12;padding:9px 16px;border-radius:20px;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:600 14px/1.3 var(--ft);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* title */
 #titleWrap{position:absolute;left:8px;right:8px;top:calc(max(10px,env(safe-area-inset-top)) + 58px);text-align:center;z-index:4;pointer-events:none}
@@ -189,6 +191,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button class="hbtn" id="back" aria-label="กลับหน้าซุ้ม" style="display:none"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#1A1033" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ซุ้ม</span></button>
     <button class="hbtn" id="openDeck"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2" fill="#fff" stroke="#1A1033" stroke-width="2" transform="rotate(-8 8 12)"/><rect x="9" y="4" width="11" height="15" rx="2" fill="#7A3BD1" stroke="#1A1033" stroke-width="2" transform="rotate(8 14 11)"/></svg><span>ไพ่ทั้งหมด <small>78 ใบ</small></span></button>
     <div class="sp"></div>
+    <button id="share" aria-label="แชร์"><svg viewBox="0 0 24 24"><path d="M8.6 10.6l6.8-3.6M8.6 13.4l6.8 3.6" stroke="#1A1033" stroke-width="2.4"/><circle cx="6" cy="12" r="3" fill="#FFC21A" stroke="#1A1033" stroke-width="2"/><circle cx="18" cy="5.5" r="3" fill="#FFC21A" stroke="#1A1033" stroke-width="2"/><circle cx="18" cy="18.5" r="3" fill="#FFC21A" stroke="#1A1033" stroke-width="2"/></svg></button>
     <button id="mute" aria-label="ปิดเสียง"></button>
   </header>
   <div id="titleWrap"><div id="title"></div><div id="sub">แม่หมอผึ้งรอทายไพ่ให้อยู่จ้า</div></div>
@@ -1174,6 +1177,14 @@ $('#spread').addEventListener('click',e=>{const b=e.target.closest('button');if(
 ['#ctrl','#hud','#panel','#deck'].forEach(s=>$(s).addEventListener('pointerdown',e=>{if(e.target.closest('button,.read,.grid,.dv'))e.stopPropagation()}));
 const muteBtn=$('#mute');const icon=m=>`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1A1033"/>${m?'<path d="M16 9l5 6M21 9l-5 6" stroke="#E5174E" stroke-width="2.6" stroke-linecap="round"/>':'<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="#1A1033" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}</svg>`;
 muteBtn.innerHTML=icon(false);muteBtn.addEventListener('click',e=>{e.stopPropagation();SFX.init();SFX.setMute(!SFX.muted);muteBtn.innerHTML=icon(SFX.muted);muteBtn.setAttribute('aria-label',SFX.muted?'เปิดเสียง':'ปิดเสียง')});
+/* share: result text when a reading is open, otherwise the site; native share sheet, else copy to clipboard */
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');$('#app').appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+$('#share').addEventListener('click',async e=>{e.stopPropagation();SFX.init();SFX.pop&&SFX.pop();
+  const url=location.origin+location.pathname,open=getComputedStyle($('#panel')).visibility==='visible';
+  const tx=s=>($(s)?.textContent||'').trim();
+  const text=open?`ฉันดูดวงได้ "${tx('#pEn')}${tx('#pTh')?' · '+tx('#pTh'):''}"${tx('#luck b')?' — '+tx('#luck b'):''} ที่ Buzz Fortune Fair 🐝 มาลองดูดวงกัน!`:'มาดูดวงกับแม่หมอผึ้งที่ Buzz Fortune Fair 🐝 ไพ่ทาโร่ เซียมซี ไม้ปวย สีมงคล คุกกี้เสี่ยงทาย';
+  if(navigator.share){try{await navigator.share({title:'Buzz Fortune Fair',text,url});return}catch(err){if(err.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast('คัดลอกลิงก์แล้ว ส่งต่อได้เลย')}catch(err){toast(url)}});
 function setCSS(t){const r=document.documentElement.style;r.setProperty('--bg1',t.bg1);r.setProperty('--bg2',t.bg2);r.setProperty('--main',t.main);r.setProperty('--light',t.light)}
 let seen={};try{seen=JSON.parse(localStorage.getItem('buzzTarotSeen')||'{}')}catch(e){}
 function markSeen(cd){seen[cd.id]=(seen[cd.id]||0)+1;try{localStorage.setItem('buzzTarotSeen',JSON.stringify(seen))}catch(e){}}
