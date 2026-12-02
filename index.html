@@ -1191,7 +1191,7 @@ muteBtn.innerHTML=icon(false);muteBtn.addEventListener('click',e=>{e.stopPropaga
 /* ===== share: render the open result as a PNG card, then let the viewer pick a channel ===== */
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');$('#app').appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
 const SHARE_URL=location.origin+location.pathname;
-function wrapText(x,text,maxW,maxLines){
+function shareWrap(x,text,maxW,maxLines){
   const out=[];for(const para of String(text).split('\n')){if(!para.trim())continue;
     const words=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(para)].map(s=>s.segment):Array.from(para);
     let cur='';for(const w of words){if(cur&&x.measureText(cur+w).width>maxW){out.push(cur.trimEnd());cur=w.trimStart()}else cur+=w}if(cur.trim())out.push(cur.trimEnd())}
@@ -1220,13 +1220,13 @@ function shareImage(){
     y+=78;for(let i=0;i<5;i++){const hx=rx+rw/2+(i-2)*58,hy=y;x.beginPath();for(let k=0;k<6;k++){const a=-Math.PI/2+k*Math.PI/3;x.lineTo(hx+Math.cos(a)*24,hy+Math.sin(a)*24)}x.closePath();x.fillStyle=i<=tier?LUCK[i].main:'rgba(255,255,255,.18)';x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke()}
     x.textAlign=art?'left':'center';y+=84;const en=tx('#pEn');ink(en,cxr,y,fit(en,'#px "Lilita One",sans-serif',rw,60),'#fff',12);
     y+=66;x.font=fit(tx('#pTh'),'600 #px Mitr,sans-serif',rw,40);x.fillStyle=LV.light;x.fillText(tx('#pTh'),cxr,y);
-    y+=70;x.font='500 32px Mitr,sans-serif';x.fillStyle='#fff';for(const l of wrapText(x,tx('#kw'),rw,4)){x.fillText(l,cxr,y);y+=46}
-    const chips=[...document.querySelectorAll('#chips .chip')].map(e=>e.textContent.trim()).filter(Boolean);y+=14;x.font='500 26px Mitr,sans-serif';x.fillStyle='rgba(255,255,255,.8)';for(const l of wrapText(x,chips.join(' · '),rw,3)){x.fillText(l,cxr,y);y+=38}
+    y+=70;x.font='500 32px Mitr,sans-serif';x.fillStyle='#fff';for(const l of shareWrap(x,tx('#kw'),rw,4)){x.fillText(l,cxr,y);y+=46}
+    const chips=[...document.querySelectorAll('#chips .chip')].map(e=>e.textContent.trim()).filter(Boolean);y+=14;x.font='500 26px Mitr,sans-serif';x.fillStyle='rgba(255,255,255,.8)';for(const l of shareWrap(x,chips.join(' · '),rw,3)){x.fillText(l,cxr,y);y+=38}
     const by=ay+AH+40,bh=H-by-96;x.fillStyle='rgba(10,5,22,.5)';x.beginPath();x.roundRect(64,by,W-128,bh,30);x.fill();
-    x.textAlign='left';let ly=by+40;const sec=(h,t,n)=>{if(!t||n<1)return;x.font='600 28px Mitr,sans-serif';x.fillStyle=LV.light;x.fillText(h,100,ly);ly+=48;x.font='400 28px Mitr,sans-serif';x.fillStyle='#fff';for(const l of wrapText(x,t,W-200,n)){x.fillText(l,100,ly);ly+=40}ly+=12};
+    x.textAlign='left';let ly=by+40;const sec=(h,t,n)=>{if(!t||n<1)return;x.font='600 28px Mitr,sans-serif';x.fillStyle=LV.light;x.fillText(h,100,ly);ly+=48;x.font='400 28px Mitr,sans-serif';x.fillStyle='#fff';for(const l of shareWrap(x,t,W-200,n)){x.fillText(l,100,ly);ly+=40}ly+=12};
     // each section costs a 60px heading+gap plus 40px per line; advice gets 1 line (2 when there is room)
     const adv=tx('#adv'),avail=by+bh-ly-20,total=Math.floor((avail-(adv?120:60))/40);x.font='400 28px Mitr,sans-serif';
-    const advN=adv?Math.max(0,Math.min(total>4?2:1,wrapText(x,adv,W-200,9).length,total-1)):0;sec('ความหมาย',tx('#mean'),total-advN);sec('คำแนะนำ',adv,advN)
+    const advN=adv?Math.max(0,Math.min(total>4?2:1,shareWrap(x,adv,W-200,9).length,total-1)):0;sec('ความหมาย',tx('#mean'),total-advN);sec('คำแนะนำ',adv,advN)
   }
   x.textAlign='center';x.font='500 30px Mitr,sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText('ดูดวงฟรีที่ '+location.host,W/2,H-46);
   return c}
