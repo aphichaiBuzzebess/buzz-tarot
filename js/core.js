@@ -447,8 +447,8 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 /* ================= Hub (two booths) + mode switching ================= */
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
-   Each registers BOOTH[mode] = {start, tap, again, backStates, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='90a1fee388';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+   Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
+const BUILD='7b522c819d';// stamped by tools/check.js before each deploy; every js/ file carries the same id
 const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
@@ -484,7 +484,7 @@ function enterMode(m){
     .to('#hub',{opacity:0,duration:.3,onComplete(){ready.then(()=>{clearTimeout(slow);$('#hub').style.display='none';start(m)},()=>{clearTimeout(slow);toast('เปิดซุ้มไม่สำเร็จ ลองใหม่อีกครั้งนะ');showHub()})}},'-=.25');
 }
 function start(m){
-  mode=m;$('#back').style.display='flex';gsap.set('#titleWrap',{autoAlpha:1,y:0});layout();BOOTH[m].start();
+  mode=m;if(!(history.state&&history.state.booth))history.pushState({booth:m},'');$('#back').style.display='flex';gsap.set('#titleWrap',{autoAlpha:1,y:0});layout();BOOTH[m].start();
 }
 function burstFx(s,l){const T0=LUCK[l],bs=T0.burst,q=.4+l*.3;SFX.boom();flash(s.x,s.y,T0.flash,.9);
   if(!RM&&T0.shake){const amp={v:T0.shake};gsap.to(amp,{v:0,duration:.7,ease:'power2.out',onUpdate(){$('#stage').style.transform=`translate(${rnd(-1,1)*amp.v}px,${rnd(-1,1)*amp.v}px)`},onComplete(){$('#stage').style.transform=''}})}
@@ -528,7 +528,8 @@ function frame(){
   drawFx();requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{layout();BOOTH[mode]?.resize?.()});
-gsap.set('#panel',{xPercent:-50,yPercent:130});layout();buildHub();showHub();(window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>loadEngine().catch(()=>{}));
+gsap.set('#panel',{xPercent:-50,yPercent:130});if(history.state&&history.state.booth)history.replaceState(null,'');// a reload lands on the hub
+layout();buildHub();showHub();(window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>loadEngine().catch(()=>{}));
 
 window.__bt={CFG,get mode(){return mode},enter:enterMode,get S(){return S},get level(){return level},tap:onTap};
 requestAnimationFrame(frame);

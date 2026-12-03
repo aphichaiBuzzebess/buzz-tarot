@@ -1,5 +1,5 @@
 /* Buzz Tarot · engine.js — three.js renderer, outlines, shared 3D pieces; loaded with the first booth (or when the hub is idle) */
-if(typeof BUILD==='undefined'||BUILD!=='90a1fee388'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7b522c819d'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
 const renderer=new THREE.WebGLRenderer({canvas:glC,antialias:false,alpha:true,powerPreference:'high-performance'});
 renderer.useLegacyLights=true;renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,100),CY=.45;
@@ -87,13 +87,20 @@ function placeBubble(){const ms=MAS[mode],bb=BOOTH[mode],hd=ms?ms.head:bb&&bb.he
 function cardRect(k){const grp=k.grp;grp.updateMatrixWorld();const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>toScreen(new THREE.Vector3(a*CW/2,b*CH/2,0).applyMatrix4(grp.matrixWorld)));
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}}
 function leave(){
+  gsap.globalTimeline.getChildren(false,true,true).forEach(a=>a.kill());// every running tween, timeline and delayed call (exportRoot().kill() let delayed calls through)
+  Object.assign(W,{shake:0,push:0,glow:.1,flap:.25,flapSp:9,idle:1});gsap.set('#flash',{opacity:0});
+  document.querySelectorAll('#shareBox,#gachaBox').forEach(x=>x.classList.remove('on'));
   stopLoops();hush();orbitOn=false;pillarsOn=false;inhaleOn=false;P.length=0;queued=null;
   gsap.to('#panel',{yPercent:130,duration:.3,onComplete(){gsap.set('#panel',{visibility:'hidden'})}});gsap.to('#pillars',{opacity:0,duration:.3});
   gsap.to('#curtain',{opacity:0,duration:.3,onComplete(){gsap.set('#curtain',{visibility:'hidden'})}});
   for(const bb of Object.values(BOOTH))bb.leave?.();
   slipGrp.visible=false;slipGlow.visible=false;tipGlow.material.opacity=0;dealt=[];SFX.pop();showHub();
 }
-$('#back').addEventListener('click',e=>{e.stopPropagation();const bb=BOOTH[mode];if(bb&&bb.backStates.includes(S))leave()});const tipMat=toonMat('#D7263D'),_tp=new THREE.Vector3();
+$('#back').addEventListener('click',e=>{e.stopPropagation();if(mode!=='hub'&&S!=='entering')goHub()});
+// HUD back and the browser/phone back gesture both return to the hub, in any state: entering a booth pushes one history entry
+function goHub(){if(history.state&&history.state.booth)history.back();else leave()}
+addEventListener('popstate',()=>{if(mode!=='hub'&&S!=='entering')leave()});
+const tipMat=toonMat('#D7263D'),_tp=new THREE.Vector3();
 function levelUp(l,sx,sy,mat){const t=LUCK[l];setCSS(t);rimU.value.set(t.light);if(mat)mat.color.set(t.light);smash(t.en,'ระดับดวง: '+t.th);SFX.chord(t.note);wave(sx,sy,t.light,0,l?420:280,.45,18);
   for(let j=0;j<(l?16:8)*PK;j++){const a=j/(l?16:8)*TAU;add({t:'spark',x:sx+Math.cos(a)*22,y:sy+Math.sin(a)*22,vx:Math.cos(a)*(l?220:130),vy:Math.sin(a)*(l?220:130),drag:.9,max:rnd(.4,.7),size:rnd(2.5,4),col:t.light})}}
 // the result slip unrolls and flips in WebGL, then the reading panel
@@ -128,7 +135,7 @@ function genericAgain(group,resetFn){
   gsap.to('#curtain',{opacity:0,duration:.5,delay:.2,onComplete(){gsap.set('#curtain',{visibility:'hidden'})}});
   gsap.delayedCall(.45,()=>{group.visible=true;group.scale.set(0,0,0);gsap.to(group.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'});resetFn()});
 }
-function toward(obj,dx=0,dy=0,dz=0){const p=new THREE.Vector3(dx,dy,dz);obj.localToWorld(p);return toScreen(p)}$('#toDeck').addEventListener('click',e=>{e.stopPropagation();const bb=BOOTH[mode];if(!bb)return;if(bb.toDeck)bb.toDeck();else if(bb.readStates.includes(S))leave()});
+function toward(obj,dx=0,dy=0,dz=0){const p=new THREE.Vector3(dx,dy,dz);obj.localToWorld(p);return toScreen(p)}$('#toDeck').addEventListener('click',e=>{e.stopPropagation();const bb=BOOTH[mode];if(!bb)return;if(bb.toDeck)bb.toDeck();else if(bb.readStates.includes(S))goHub()});
 /* render quality: if frames stay slow (under ~45fps) lower the pixel ratio on high-density screens (2 -> 1.5 -> 1).
    Supersampling stays 1.5x: below 1.5 render px per css px the ink outlines shimmer on anything that moves.
    Screens already at 1x have nothing to drop, so they keep full quality. Never steps back up; kept per device. */

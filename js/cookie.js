@@ -1,5 +1,5 @@
 /* Buzz Tarot · cookie.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='90a1fee388'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7b522c819d'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== คุกกี้เสี่ยงทาย: [tier, message] (original) ===== */
 const COOKIES=[
  [4,'วันนี้คือวันของคุณ สิ่งที่ตั้งใจจะสำเร็จเกินคาด'],[4,'โชคใหญ่กำลังเดินทางมา เปิดประตูรอรับไว้เลย'],[4,'มีข่าวดีที่ทำให้ยิ้มได้ทั้งวัน'],[4,'คนที่คุณคิดถึง ก็กำลังคิดถึงคุณอยู่เหมือนกัน'],[4,'ความพยายามที่ผ่านมากำลังจะออกดอกออกผล'],
@@ -60,9 +60,9 @@ function kRead(){genericPanel({state:'kRead',tier:kRes.tier,luckLabel:'ดวง
 
 /* ================= booth hooks ================= */
 MAS.cookie=km;
-BOOTH.cookie={backStates:['kIdle','kRead'],readStates:['kRead'],layout(b){kroot.position.y=b+1.03-.05},
+BOOTH.cookie={readStates:['kRead'],layout(b){kroot.position.y=b+1.03-.05},
   start(){popIn(kroot);kReset()},tap(){kTap()},again(){if(S==='kRead')genericAgain(kroot,kReset)},
-  hide(){kroot.visible=false;ckGlow.material.opacity=0},stop(){gsap.killTweensOf(ckSq.rotation);ckSq.rotation.set(0,0,0)},
+  hide(){kroot.visible=false;ckGlow.material.opacity=0},leave(){ckSq.scale.set(1,1,1);ckSq.position.set(0,0,0)},stop(){gsap.killTweensOf(ckSq.rotation);ckSq.rotation.set(0,0,0)},
   inhale:()=>toward(cookieG,0,.3,.3),
   frame(dt){if(S==='kCharge'&&W.shake>0)ckSq.position.set(rnd(-1,1)*.04*W.shake,rnd(-1,1)*.03*W.shake,0);cookieG.getWorldPosition(_tp);ckGlow.position.set(_tp.x,_tp.y+.15,_tp.z+.5)}};
 BOOTH.cookie.layout(L.base);

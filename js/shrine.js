@@ -1,5 +1,5 @@
 /* Buzz Tarot · shrine.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='90a1fee388'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7b522c819d'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== เซียมซี 28 ใบ (original verses). t = luck tier 0..4, fixed per slip; the draw itself is pure random ===== */
 const SIAM=[
  [2,'น้ำผึ้งหยดแรก',['ดอกไม้เริ่มบานรับแสงเช้า','ผึ้งน้อยบินเข้ามาเยือนถึงรัง'],'งานใหม่เริ่มต้นได้ดี ค่อย ๆ สร้างผลงาน','มีรายรับเข้ามาเรื่อย ๆ อย่าเพิ่งใช้เกินตัว','มีคนเริ่มให้ความสนใจ เปิดใจคุยกันดู','สุขภาพแจ่มใส ออกกำลังเบา ๆ ยามเช้า'],
@@ -248,15 +248,15 @@ function pRead(){const R=POE[pRes.key];genericPanel({state:'pRead',tier:pRes.tie
 $('#app').addEventListener('pointerdown',e=>{if(e.target.closest('#hud,#panel,#deck,#ctrl button,#hub'))return;onTap(e)});
 
 /* ================= booth hooks (เซียมซี and ไม้ปวย share the shrine) ================= */
-const shrineHooks={head:kHead,headR:.42,layout(b){sroot.position.y=b+1.03-.72},hide(){sroot.visible=false},stop(){kEyes.forEach(e=>{gsap.killTweensOf(e.scale);e.scale.y=e.scale.x})}};
-BOOTH.siam=Object.assign({},shrineHooks,{backStates:['sIdle','sReading'],readStates:['sReading'],
+const shrineHooks={head:kHead,headR:.42,layout(b){sroot.position.y=b+1.03-.72},hide(){sroot.visible=false},leave(){kSq.scale.set(1,1,1);kBob.position.y=0},stop(){kEyes.forEach(e=>{gsap.killTweensOf(e.scale);e.scale.y=e.scale.x})}};
+BOOTH.siam=Object.assign({},shrineHooks,{readStates:['sReading'],
   start(){popIn(sroot);sReset()},tap(e){sTap(e)},again(){if(S==='sReading')sAgain()},inhale:()=>tipScreen(),
   frame(dt){lanterns.forEach(l=>{l.rotation.z=Math.sin(tm*1.6+l.userData.p)*.09;l.rotation.x=Math.sin(tm*1.1+l.userData.p)*.04});
     if(W.shake>0&&S==='sCharge'){cylPivot.rotation.z=rnd(-1,1)*.07*W.shake;cylPivot.position.set(rnd(-1,1)*.03*W.shake,.09,.15)}
     if(sStick&&tipGlow.material.opacity>0){sStick.tip.getWorldPosition(_tp);tipGlow.position.set(_tp.x,_tp.y,_tp.z+.25)}
     kBob.rotation.y=Math.sin(tm*.7)*.12*(S==='sIdle'?1:.3);kHead.rotation.z=Math.sin(tm*.9)*.07;kWings.forEach(w=>{w.rotation.z=-w.userData.s*(.3+(Math.sin(tm*(S==='sCharge'?40:9))*.5+.5)*.4)});
     if(slipGlow.visible){slipGlow.position.set(slipGrp.position.x,slipGrp.position.y,slipGrp.position.z-.4);slipGlow.scale.copy(slipGrp.scale)}}});
-BOOTH.poe=Object.assign({},shrineHooks,{backStates:['pIdle','pRead'],readStates:['pRead'],
+BOOTH.poe=Object.assign({},shrineHooks,{readStates:['pRead'],
   start(){popIn(sroot);pReset()},tap(){pTap()},again(){if(S==='pRead')genericAgain(sroot,pReset)},inhale:()=>toward(sroot,0,.2,.6),
   frame(dt){kBob.rotation.y=Math.sin(tm*.7)*.12;kHead.rotation.z=Math.sin(tm*.9)*.07;lanterns.forEach(l=>{l.rotation.z=Math.sin(tm*1.6+l.userData.p)*.09});
     if(S==='pCharge'&&W.shake>0)blocks.forEach(b=>{b.position.x=b.userData.s*.3+rnd(-1,1)*.03*W.shake});if(slipGlow.visible){slipGlow.position.set(slipGrp.position.x,slipGrp.position.y,slipGrp.position.z-.4);slipGlow.scale.copy(slipGrp.scale)}}});

@@ -1,5 +1,5 @@
 /* Buzz Tarot · tarot.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='90a1fee388'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7b522c819d'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== Tarot data (78 cards) ===== */
 const MAJ=[
  ['0','THE FOOL','คนเขลา','g','การเริ่มต้นใหม่ · อิสระ · ความกล้า|เปิดใจรับประสบการณ์ใหม่ ก้าวแรกแม้ยังไม่พร้อมก็พาไปได้ไกล','ประมาท · ลังเล · เสี่ยงเกินตัว|ระวังการตัดสินใจหุนหันพลันแล่น เช็กรายละเอียดก่อนกระโดด',['#C6F5A6','#3FAF5A'],'dots'],
@@ -538,7 +538,7 @@ $('#dvPrev').addEventListener('click',()=>{const n=listOf(dTab).length;dIdx=(dId
 $('#dvNext').addEventListener('click',()=>{const n=listOf(dTab).length;dIdx=(dIdx+1)%n;showCard()});
 
 /* ================= booth hooks ================= */
-BOOTH.tarot={head,headR:.62,backStates:['idle','reading'],readStates:['reading'],
+BOOTH.tarot={head,headR:.62,readStates:['reading'],
   layout(b){root.position.y=b},
   start(){$('#openDeck').style.display='flex';popIn(root);applyTopic(topic,false);
     $('#ctrl').style.visibility='visible';gsap.set('#ctrl',{autoAlpha:1,y:0});smash('BUZZ TAROT','แม่หมอผึ้งรอทายไพ่ให้อยู่จ้า');setPose('rest');W.idle=1;S='idle';startIdle();
@@ -552,7 +552,8 @@ BOOTH.tarot={head,headR:.62,backStates:['idle','reading'],readStates:['reading']
   again(){if(S==='reading')reset()},
   toDeck(){openDeck()},
   hide(){root.visible=false},
-  leave(){cards.forEach(k=>{k.grp.visible=false;k.glow.visible=false;k.glow.material.opacity=0});fan.forEach(f=>f.grp.visible=false)},
+  leave(){cards.forEach(k=>{k.grp.visible=false;k.glow.visible=false;k.glow.material.opacity=0});fan.forEach(f=>f.grp.visible=false);squash.scale.set(1,1,1);ball.scale.set(1,1,1);ballLight.intensity=0;
+    deckOpen=false;$('#deck').style.display='none';$('#dview').style.display='none'},
   stop(){gsap.killTweensOf(shk.rotation);gsap.killTweensOf(shk.position);gsap.set(shk.rotation,{x:0,y:0,z:0});gsap.set(shk.position,{x:0,y:0,z:0});eyes.forEach(e=>{gsap.killTweensOf(e.scale);e.scale.y=e.scale.x});ball.position.set(0,.84,.75)},
   frame(dt){
   floatG.position.y=Math.sin(tm*1.7)*.05*W.idle;floatG.rotation.y=Math.sin(tm*.62)*.32*W.idle;

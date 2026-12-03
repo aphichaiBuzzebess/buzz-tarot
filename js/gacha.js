@@ -1,5 +1,5 @@
 /* Buzz Tarot · gacha.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='90a1fee388'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7b522c819d'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== ตู้กาชา (demo): rarity table + prizes. Demo points live in this browser only; a real build must roll on the server and log every spin ===== */
 const GR=[ // w = odds in %, tier = LUCK row used for effects
  {k:'c',en:'COMMON',th:'ธรรมดา',cap:'#F4F1EA',w:70,tier:1},
@@ -124,7 +124,7 @@ $('#gctrl .glinks').addEventListener('click',e=>{const b=e.target.closest('butto
 
 /* ================= booth hooks ================= */
 MAS.gacha=gm;
-BOOTH.gacha={backStates:['gIdle','gLanded','gRead'],readStates:['gRead'],layout(b){groot.position.y=b+1.03-.5},
+BOOTH.gacha={readStates:['gRead'],layout(b){groot.position.y=b+1.03-.5},
   start(){popIn(groot);gReset()},tap(){gTap()},again(){if(S==='gRead'){toast('เก็บเข้ากระเป๋าแล้ว');genericAgain(groot,gReset)}},
   hide(){groot.visible=false;gGlow.material.opacity=0},onShared(){gShared()},
   inhale:()=>toward(gCap),

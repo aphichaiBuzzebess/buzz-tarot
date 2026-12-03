@@ -1,5 +1,5 @@
 /* Buzz Tarot · color.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='90a1fee388'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7b522c819d'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 const ROLES=[['บริวาร','เสน่ห์ · คนรอบข้าง'],['อายุ','สุขภาพ · อารมณ์ดี'],['เดช','การงาน · อำนาจ'],['ศรี','การเงิน · โชคลาภ'],['มูละ','ความมั่นคง · ทรัพย์สิน'],['อุตสาหะ','ความขยัน · ทำงานคล่อง'],['มนตรี','ผู้ใหญ่อุปถัมภ์'],['กาลกิณี','ควรเลี่ยง']];
 const DAYKEYS=['sun','mon','tue','wed','thu','fri','sat'];
 const BDAYS=[['sun','อา'],['mon','จ'],['tue','อ'],['wed','พ'],['rahu','พ(คืน)'],['thu','พฤ'],['fri','ศ'],['sat','ส']];
@@ -64,9 +64,9 @@ function cRead(){const ch=cRes.chart,pick=r=>ch.find(x=>x.role===r),kal=pick('�
 
 /* ================= booth hooks ================= */
 MAS.color=cm;
-BOOTH.color={backStates:['cIdle','cRead'],readStates:['cRead'],layout(b){wroot.position.y=b+1.03-.7},
+BOOTH.color={readStates:['cRead'],layout(b){wroot.position.y=b+1.03-.7},
   start(){popIn(wroot);cReset()},tap(){cTap()},again(){if(S==='cRead')genericAgain(wroot,cReset)},
-  hide(){wroot.visible=false;ptrGlow.material.opacity=0},stop(){bulbs.forEach(b=>{gsap.killTweensOf(b.scale);b.scale.setScalar(1)})},
+  hide(){wroot.visible=false;ptrGlow.material.opacity=0},leave(){wheel.scale.set(1,1,1);wheel.position.set(0,.95,0);pointer.rotation.z=0},stop(){bulbs.forEach(b=>{gsap.killTweensOf(b.scale);b.scale.setScalar(1)})},
   inhale:()=>toward(pointer),
   frame(dt){if(S==='cIdle'||S==='cSpin'||S==='cCharge'){if(S==='cSpin')wSpin=Math.max(.6,wSpin*Math.pow(.985,dt*60));wheel.rotation.z-=wSpin*dt}
     if(S==='cCharge'&&W.shake>0)wheel.position.set(rnd(-1,1)*.04*W.shake,.95+rnd(-1,1)*.03*W.shake,0);pointer.getWorldPosition(_tp);ptrGlow.position.set(_tp.x,_tp.y,_tp.z+.25)}};
