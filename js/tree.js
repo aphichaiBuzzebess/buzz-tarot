@@ -1,5 +1,5 @@
 /* Buzz Tarot · tree.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='ca8391b4e0'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='1a98be0d87'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== ถูต้นไม้ขอเลข: rub the powder off a sacred tree to reveal three digits. Digits are random, for fun, never lottery tips ===== */
 const TREE_MSG=['ต้นไม้บอกให้ใจเย็น ๆ ค่อยเป็นค่อยไป','ทำทีละเรื่อง แล้วทุกอย่างจะลงตัว','มีเรื่องดีเล็ก ๆ รออยู่ข้างหน้า','คนรอบตัวพร้อมช่วยเหลือ ลองขอดูนะ','สิ่งเล็ก ๆ ที่ทำวันนี้จะช่วยวันพรุ่งนี้','สิ่งที่ตั้งใจไว้ มีแรงหนุนเข้ามาแล้ว'];
 const TV=2;   // no luck tiers in this booth: one fixed LUCK entry only styles the shared burst / slip / panel effects
@@ -75,14 +75,14 @@ let tRes=null,tRub=false,tLast=null,tCov0=1,tPct=0,tPips=0,tSnd=0,tAuto=null;
 const trRay=new THREE.Raycaster(),trNdc=new THREE.Vector2();
 function trHit(e){trNdc.set(e.clientX/cssW*2-1,-(e.clientY/cssH)*2+1);trRay.setFromCamera(trNdc,cam);const h=trRay.intersectObject(trTrunk,false)[0];return h&&h.uv?{x:h.uv.x*TTW,y:(1-h.uv.y)*TTH}:null}
 function tReset(){S='rIdle';tRub=false;tLast=null;tPct=0;tPips=0;trGlow.material.opacity=0;
-  tRes=tDaily();
+  tRes=tRoll();
   trPaintBark(tRes.digits);trPaintDust();tCov0=Math.max(1,trCovered());trCompose();
   setCSS({main:'#7CDB5E',light:'#FFF2A8',bg1:'#0C2A1C',bg2:'#2F7A45'});rimU.value.set('#FFF2A8');hemi.color.set('#FFFFFF');
-  gsap.set('#titleWrap',{autoAlpha:1,y:0});smash('LUCKY TREE','ถูต้นไม้ขอเลขมงคลประจำวัน');ctrlFor('ตั้งจิตอธิษฐาน แล้วลากนิ้วถูแป้งบนลำต้น',5,0);hush();
+  gsap.set('#titleWrap',{autoAlpha:1,y:0});smash('LUCKY TREE','ถูต้นไม้ขอเลขมงคล');ctrlFor('ตั้งจิตอธิษฐาน แล้วลากนิ้วถูแป้งบนลำต้น',5,0);hush();
   masIdle(trMas,'ถูแป้งบนลำต้นเบา ๆ แล้วเลขจะปรากฏนะ',TM_LINES);
   const sway=()=>{loop(gsap.to(trG.rotation,{z:.015,duration:1.6,yoyo:true,repeat:1,ease:'sine.inOut'}));loop(gsap.delayedCall(3.4,sway))};sway()}
-// one fixed number per day (Bangkok date, same seed for everyone, like the สีมงคล booth)
-function tDaily(){const r=daySeed('tree'),digits=[0,0,0].map(()=>String(Math.floor(r()*10)));return{digits,msg:TREE_MSG[Math.floor(r()*TREE_MSG.length)]}}
+// a new random number every round
+function tRoll(){return{digits:[0,0,0].map(()=>String(irnd(0,9))),msg:TREE_MSG[irnd(0,TREE_MSG.length-1)]}}
 function tRubAt(p,sx,sy){
   if(S==='rIdle'){stopLoops();S='rRub';trG.rotation.z=0;masPoint(trMas,'ถูอีก ๆ!',false)}
   const a=tLast||p,dist=Math.hypot(p.x-a.x,p.y-a.y),n=Math.max(1,Math.ceil(dist/6));
@@ -106,13 +106,13 @@ function tBurst(){S='rBurst';inhaleOn=false;W.shake=0;trG.position.set(0,0,0);tr
 function drawTreeSlip(digits,msg){const T=LUCK[TV],{c,W,H}=slipBase(T,'เลขมงคลจากต้นไม้','#3FA34D');
   toon(R4(48,118,W-96,150,26),WOOD,{lw:6,ox:-6,oy:-6});for(const y of[150,236])line([[64,y],[W-64,y+6]],3,'rgba(90,40,10,.45)');
   digits.forEach((d,i)=>{const x=W/2+(i-1)*98;toon(C(x,193,42),GOLDD,{lw:5,ox:-3,oy:-4,hl:[x-15,177,10,6,-.5]});g.font='66px "Lilita One",sans-serif';g.fillStyle=INK;g.fillText(d,x,198)});
-  ribbon(292,{main:'#7CDB5E',th:'เลขประจำวัน '+new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'}).format(new Date())},W);g.font='600 25px Mitr,sans-serif';g.fillStyle='#1F4A2A';const ls=wrapText(msg,W-100);ls.forEach((l,i)=>g.fillText(l,W/2,402+i*40-(ls.length-1)*20));
+  ribbon(292,{main:'#7CDB5E',th:'เลขมงคลของคุณ'},W);g.font='600 25px Mitr,sans-serif';g.fillStyle='#1F4A2A';const ls=wrapText(msg,W-100);ls.forEach((l,i)=>g.fillText(l,W/2,402+i*40-(ls.length-1)*20));
   line([[90,470],[W-90,470]],2,'#3FA34D');g.font='500 17px Mitr,sans-serif';g.fillStyle='#2E6B3A';g.fillText('เลข '+digits[0]+' · '+DIGIT_MEAN[+digits[0]],W/2,508);g.fillText('เลข '+digits[2]+' · '+DIGIT_MEAN[+digits[2]],W/2,540);
-  g.font='500 14px Mitr,sans-serif';g.fillStyle='#5A4A70';g.fillText('เลขประจำวัน · เพื่อความสนุก ไม่ใช่การบอกเลขหวย',W/2,H-76);g.font='500 15px Mitr,sans-serif';g.fillStyle='#2E6B3A';g.fillText('BUZZ TAROT · เพื่อความบันเทิง',W/2,H-50);return c}
+  g.font='500 14px Mitr,sans-serif';g.fillStyle='#5A4A70';g.fillText('เลขสุ่มเพื่อความสนุก ไม่ใช่การบอกเลขหวย',W/2,H-76);g.font='500 15px Mitr,sans-serif';g.fillStyle='#2E6B3A';g.fillText('BUZZ TAROT · เพื่อความบันเทิง',W/2,H-50);return c}
 function tRead(){const d=tRes.digits;
-  genericPanel({state:'rRead',tier:TV,luckLabel:'ต้นไม้บอกว่า',luckTh:tRes.msg,luckMsg:'ถูกี่รอบก็ได้เลขเดิม · พรุ่งนี้มาถูใหม่นะ',ava:'tarot',en:'LUCKY TREE',th:'เลขมงคล '+d.join(''),chips:d.map(x=>['เลข '+x,null]),
-    kw:tRes.msg,meanH:'ความหมายของเลข',lines:[...new Set(d)].map(x=>['เลข '+x,DIGIT_MEAN[+x]]),adv:'เลขนี้ทำขึ้นเพื่อความสนุก ไม่ใช่การบอกเลขหวยนะ',again:'ถูอีกครั้ง'});
-  $('#luck b').textContent='เลขมงคลประจำวัน';$('#luck .lk').style.display='none';$('#panel').classList.remove('major')}
+  genericPanel({state:'rRead',tier:TV,luckLabel:'ต้นไม้บอกว่า',luckTh:tRes.msg,luckMsg:'ถูใหม่ได้เลขใหม่ทุกรอบ',ava:'tarot',en:'LUCKY TREE',th:'เลขมงคล '+d.join(''),chips:d.map(x=>['เลข '+x,null]),
+    kw:tRes.msg,meanH:'ความหมายของเลข',lines:[...new Set(d)].map(x=>['เลข '+x,DIGIT_MEAN[+x]]),adv:'เลขนี้สุ่มขึ้นเพื่อความสนุก ไม่ใช่การบอกเลขหวยนะ',again:'ถูต้นใหม่'});
+  $('#luck b').textContent='เลขมงคลจากต้นไม้';$('#luck .lk').style.display='none';$('#panel').classList.remove('major')}
 // keyboard (Enter / Space): the bee rubs one stroke across the powder for you
 function tAutoStroke(){if(S!=='rIdle'&&S!=='rRub')return;const row=tPips;let k=0;tLast=null;const y=TDY+(row%3-1)*.2*TKY;
   gsap.to({},{duration:.5,onUpdate(){const u=this.progress(),p={x:TTW/2+(u*2-1)*.6*TKX*(row%2?-1:1),y};tRubAt(p);if(++k%6===0)tProgress()},onComplete(){tLast=null;tProgress()}})}
