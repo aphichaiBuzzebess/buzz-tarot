@@ -204,15 +204,81 @@ function drawCookieBooth(res){return stall(res,{in:['#5A2A3A','#8A3A4E'],post:['
     for(const[x,y,r]of[[230,470,.5],[280,468,.5],[255,440,.5],[230,410,.45],[282,412,.45]])cookie2d(x,y,r,(x-250)*.004);bee(390,500,.3,{eyes:'happy',mouth:'smile',blush:1,hat:'beret',hatCol:'#FFFFFF',hands:[[-110,20],[100,104]]})},
   front(){g.fillStyle='#FFF4D6';g.beginPath();g.moveTo(96,532);for(let x=96;x<=504;x+=34){g.quadraticCurveTo(x+17,575,x+34,532)}g.lineTo(504,520);g.lineTo(96,520);g.closePath();g.fill();g.lineWidth=5;g.strokeStyle=INK;g.stroke();
     cookie2d(200,620,.8,-.2);cookie2d(300,640,.9);cookie2d(400,620,.8,.2)}})}
-function drawTreeBooth(res){return stall(res,{in:['#123A26','#2F7A45'],post:['#C98A4B','#8A4E22','#E8B47C'],counter:['#5FCB5A','#3E9E46','#A8EE8A'],signInk:'#1F4A2A',sign:['#FFF4D6','#E8D0A0','#fff'],title:'ถูต้นไม้',stripes:['#FF5C8A','#FFD23F','#36B85A','#FF5C8A','#FFD23F','#36B85A','#FF5C8A','#FFD23F'],
-  inside(){const BK=['#A8662F','#7A4318','#C98A4B'];toon(POLY([[236,530],[248,372],[262,330],[338,330],[352,372],[364,530]]),BK,{lw:6,ox:-8,oy:-2});
-    for(const[x,y,r]of[[300,318,62],[236,334,44],[364,334,44],[268,292,40],[332,292,40]])toon(C(x,y,r),['#4FC062','#2E8A45','#9BEA7C'],{lw:6,ox:-6,oy:-8,hl:[x-r*.3,y-r*.4,r*.3,r*.16,-.4]});
-    for(const[x,y]of[[250,312],[340,300],[300,276],[370,344]])toon(C(x,y,7),['#FF5C8A','#C83A66','#FFC2D6'],{lw:3,ox:-1,oy:-1});
-    toon(E(300,418,46,30),['rgba(255,250,236,.95)','rgba(225,214,190,.95)','#fff'],{lw:0,ox:-4,oy:-4});g.font='34px "Lilita One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3A1A08';g.fillText('8',284,420);g.fillStyle='rgba(58,26,8,.45)';g.fillText('9',318,420);
-    ['#FF5C8A','#FFD23F','#36B85A'].forEach((col,i)=>toon(R4(244-i,462+i*11,112+i*2,11,3),[col,shade(col,-.3),shade(col,.5)],{lw:3,ox:-2,oy:-2}));
-    bee(410,486,.28,{eyes:'happy',mouth:'smile',blush:1,hat:'beret',hatCol:'#4FC062',hands:[[-110,-30],[100,104]]})},
-  front(){g.fillStyle='#A8EE8A';g.beginPath();g.moveTo(96,532);for(let x=96;x<=504;x+=34){g.quadraticCurveTo(x+17,560,x+34,532)}g.lineTo(504,520);g.lineTo(96,520);g.closePath();g.fill();g.lineWidth=5;g.strokeStyle=INK;g.stroke();
-    for(let i=0;i<9;i++){const x=150+i*37.5,y=606+Math.sin(i/8*Math.PI)*26;toon(C(x,y,13),['#FFFDF4','#E2DCCB','#fff'],{lw:4,ox:-2,oy:-2})}toon(C(300,646,17),['#E8364A','#A8182E','#FF8A96'],{lw:4,ox:-2,oy:-3,hl:[294,640,5,3]})}})}
+// ถูต้นไม้ booth: a big sacred tree on a grassy mound, trunk wrapped in ผ้าสามสี with a jasmine garland, a powder-rubbed patch showing lucky digits, a wooden sign hanging from a low branch
+function drawTreeBooth(res){const c=boothCanvas(res),BK=['#8A5A34','#55301A','#A87048'],LF=['#4FC062','#2E8A45','#9BEA7C'],LB=['#2E8A45','#1E6A35','#4FC062'],WD=['#E8B47C','#C98A4B','#FFE0B0'];
+  g.fillStyle='rgba(10,4,24,.45)';g.beginPath();g.ellipse(300,712,250,30,0,0,TAU);g.fill();
+  // back canopy layer
+  for(const[x,y,r]of[[150,250,80],[450,250,80],[300,130,100],[200,160,80],[400,160,80]])toon(C(x,y,r),LB,{lw:7,ox:-6,oy:-8});
+  // grassy mound, branches, trunk and roots
+  toon(E(300,688,236,34),['#5FCB5A','#3E9E46','#A8EE8A'],{lw:8,ox:-10,oy:-6,hl:[200,672,60,8]});
+  for(const[a,b2,w]of[[[272,392],[150,300],30],[[328,392],[452,300],30],[[256,436],[56,404],22]]){line([a,b2],w+10);line([a,b2],w,BK[0])}
+  const T=()=>{g.beginPath();g.moveTo(196,690);g.quadraticCurveTo(244,664,244,590);g.lineTo(250,330);g.lineTo(350,330);g.lineTo(356,590);g.quadraticCurveTo(356,664,404,690);g.closePath()};
+  toon(T,BK,{lw:8,ox:-12,oy:0});g.save();T();g.clip();for(const[x,k]of[[264,1],[292,-1],[318,1],[340,-1]])line([[x,350],[x+k*6,420],[x-k*4,500],[x+k*5,600],[x,680]],4,BK[1]);g.restore();
+  for(const s of[-1,1])toon(()=>{g.beginPath();g.moveTo(300+s*36,646);g.quadraticCurveTo(300+s*96,664,300+s*176,686);g.quadraticCurveTo(300+s*104,688,300+s*46,678);g.closePath()},BK,{lw:6,ox:-4*s,oy:-3});
+  g.save();g.beginPath();g.rect(0,683,600,80);g.clip();toon(E(300,688,236,34),['#5FCB5A','#3E9E46','#A8EE8A'],{lw:8,ox:-10,oy:-6});g.restore();
+  for(const[x,y]of[[96,676],[132,690],[470,690],[508,676]])line([[x-8,y],[x-4,y-14],[x,y-4],[x+5,y-16],[x+8,y]],4,'#2E7A3A');
+  // front canopy
+  for(const[x,y,r]of[[96,290,56],[504,290,56],[190,268,76],[410,268,76],[300,252,92],[236,168,74],[364,168,74],[300,104,70]])toon(C(x,y,r),LF,{lw:7,ox:-6,oy:-8,hl:[x-r*.3,y-r*.42,r*.3,r*.15,-.4]});
+  for(const[x,y]of[[150,250],[250,220],[352,140],[440,240],[300,300],[206,320],[400,322],[500,280],[290,60]])toon(C(x,y,8),['#FF5C8A','#C83A66','#FFC2D6'],{lw:3,ox:-1,oy:-1});
+  line([[90,322],[160,342],[230,352],[300,354],[370,352],[440,342],[510,322]],3);
+  lightsAlong([[90,322],[160,342],[230,352],[370,352],[440,342],[510,322]],['#FFE45C','#FF7AB8','#5AD7FF','#7CF06E']);
+  // powder-rubbed patch with lucky digits
+  toon(E(300,452,46,32,-.05),['rgba(255,250,236,.96)','rgba(225,214,190,.96)','#fff'],{lw:0,ox:-4,oy:-4});
+  for(const[x,y]of[[252,430],[348,476],[262,486],[342,424],[300,494]])toon(C(x,y,4),['rgba(255,250,236,.9)','rgba(225,214,190,.9)','#fff'],{lw:0,ox:0,oy:0});
+  g.font='38px "Lilita One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3A1A08';g.fillText('8',282,455);g.fillStyle='rgba(58,26,8,.5)';g.fillText('9',318,455);
+  // ผ้าสามสี bands, bow tails and a jasmine garland
+  ['#FF5C8A','#FFD23F','#36B85A'].forEach((col,i)=>{const y=540+i*14;toon(()=>{g.beginPath();g.moveTo(240,y);g.quadraticCurveTo(300,y+12,360,y);g.lineTo(360,y+14);g.quadraticCurveTo(300,y+26,240,y+14);g.closePath()},[col,shade(col,-.3),shade(col,.5)],{lw:3.5,ox:-2,oy:-2})});
+  for(const[col,dx]of[['#FF5C8A',-10],['#FFD23F',8]])toon(POLY([[300+dx,566],[300+dx+(dx<0?-12:12),618],[300+dx+(dx<0?-2:2),612],[300+dx+(dx<0?4:-4),622]]),[col,shade(col,-.3),shade(col,.5)],{lw:3,ox:-1,oy:-1});
+  for(let i=0;i<9;i++){const x=246+i*13.5,y=590+Math.sin(i/8*Math.PI)*30;toon(C(x,y,7),['#FFFDF4','#E2DCCB','#fff'],{lw:3,ox:-1,oy:-1})}toon(C(300,630,10),['#E8364A','#A8182E','#FF8A96'],{lw:3,ox:-1,oy:-2});
+  // wooden sign hanging from the low branch
+  line([[100,412],[100,456]],4);line([[226,428],[226,456]],4);
+  toon(R4(70,452,186,60,12),WD,{lw:6,ox:-5,oy:-5});g.font='600 34px Mitr,sans-serif';g.fillStyle='#4A2A10';g.fillText('ถูต้นไม้',163,483);
+  // powder bowl and the bee
+  toon(()=>{g.beginPath();g.ellipse(150,656,30,8,0,Math.PI,TAU);g.quadraticCurveTo(176,684,150,684);g.quadraticCurveTo(124,684,120,656);g.closePath()},SILV,{lw:5,ox:-3,oy:-3});toon(E(150,654,24,8),['#FFFDF4','#E2DCCB','#fff'],{lw:3,ox:-1,oy:-1});
+  bee(446,604,.3,{eyes:'happy',mouth:'smile',blush:1,hat:'beret',hatCol:'#4FC062',hands:[[-110,-30],[100,104]]});
+  return c}
+// ไหว้พระขอพร booth: a Thai temple hall (โบสถ์) seen from the front: white walls, tiered red/orange roof with a gold gable, ช่อฟ้า, ใบระกา and หางหงส์, a seated gold Buddha seen through the arched door
+function buddha2d(x,y,s){const GD=['#FFC93C','#D98A0E','#FFF0A0'],DK=['#E0A62A','#C88A10','#F0C050'];g.save();g.translate(x,y);g.scale(s,s);g.translate(-300,-450);
+  toon(C(300,436,34),['#FFE7A0','#F0C860','#FFF6D0'],{lw:3,ox:-2,oy:-2});
+  for(let i=0;i<9;i++){const a=Math.PI*(1.05+i/8*.9);toon(E(300+Math.cos(a)*30,491+Math.sin(a)*4,6,9,a+Math.PI/2),i%2?['#FF9EC0','#E86A96','#FFD6E6']:['#FFB8D2','#E86A96','#FFE6F0'],{lw:2,ox:-1,oy:-1})}toon(R4(270,486,60,8,3),['#E86A96','#C84A76','#FF9EC0'],{lw:2,ox:0,oy:-1});
+  for(const s2 of[-1,1])toon(E(300+s2*15,454,5,15,-s2*.22),GD,{lw:2.5,ox:-1,oy:-1});toon(E(300,454,14,20),GD,{lw:3,ox:-2,oy:-3,hl:[294,446,4,7,-.3]});line([[293,438],[309,470]],3,'#D98A0E');
+  toon(E(300,476,31,9),GD,{lw:3,ox:-2,oy:-2});toon(E(300,471,9,3.5),GD,{lw:2,ox:0,oy:-1});
+  for(const s2 of[-1,1])toon(E(300+s2*9.5,425,1.8,4.5),GD,{lw:1.5,ox:0,oy:0});toon(C(300,424,9),GD,{lw:3,ox:-1,oy:-2});
+  toon(()=>{g.beginPath();g.arc(300,423,9,Math.PI*1.05,Math.PI*1.95);g.closePath()},DK,{lw:2,ox:0,oy:0});toon(C(300,413,3.5),DK,{lw:2,ox:0,oy:0});toon(POLY([[298,411],[302,411],[300,400]]),GD,{lw:2,ox:0,oy:0});
+  g.lineWidth=1.4;g.strokeStyle=INK;g.lineCap='round';for(const ex of[296.3,303.7]){g.beginPath();g.arc(ex,425,2.2,.15*Math.PI,.85*Math.PI);g.stroke()}g.beginPath();g.arc(300,428.5,1.6,.2*Math.PI,.8*Math.PI);g.stroke();g.restore()}
+function drawPrayBooth(res){const c=boothCanvas(res),GD=['#FFC93C','#D98A0E','#FFF0A0'],WH=['#FFF8EC','#D9CFC0','#fff'],RD=['#C8283E','#8E1A2C','#FF7A8E'],GR=['#2E9E6A','#1C6E48','#6ED6A0'];
+  g.fillStyle='rgba(10,4,24,.45)';g.beginPath();g.ellipse(300,712,262,30,0,0,TAU);g.fill();
+  // stepped white base and front stairs
+  toon(R4(56,652,488,52,8),WH,{lw:8,ox:-8,oy:-6});toon(R4(86,628,428,30,6),WH,{lw:6,ox:-5,oy:-4});line([[86,640],[514,640]],4,'#FFC93C');
+  for(let i=0;i<3;i++)toon(R4(222-i*14,628+i*24,156+i*28,24,4),WH,{lw:5,ox:-3,oy:-3});
+  // white walls, gold-capped pillars
+  toon(R4(116,372,368,260,4),WH,{lw:7,ox:-8,oy:-4});
+  for(const x of[132,468]){toon(R4(x-16,360,32,272,6),WH,{lw:6,ox:-6,oy:-3,hl:[x-6,470,4,60]});toon(R4(x-22,350,44,18,5),GD,{lw:5,ox:-2,oy:-3});toon(R4(x-20,606,40,24,4),GD,{lw:5,ox:-2,oy:-3})}
+  // pointed-arch windows
+  const arch=(x,y,w,h)=>()=>{g.beginPath();g.moveTo(x-w,y+h);g.lineTo(x-w,y);g.quadraticCurveTo(x-w,y-h*.35,x,y-h*.6);g.quadraticCurveTo(x+w,y-h*.35,x+w,y);g.lineTo(x+w,y+h);g.closePath()};
+  for(const x of[186,414]){toon(arch(x,470,26,64),GD,{lw:5,ox:-3,oy:-3});toon(arch(x,474,16,54),['#5A1A24','#3A0E18','#7A2A34'],{lw:3,ox:-2,oy:-2})}
+  // the arched door with the Buddha inside, lit warm
+  toon(arch(300,470,66,160),GD,{lw:7,ox:-4,oy:-4});
+  g.save();arch(300,476,52,152)();g.clip();const ig=g.createLinearGradient(0,380,0,630);ig.addColorStop(0,'#4A0A14');ig.addColorStop(1,'#7A1420');g.fillStyle=ig;g.fillRect(230,360,140,280);
+  const rg=g.createRadialGradient(300,540,8,300,540,110);rg.addColorStop(0,'rgba(255,224,140,.85)');rg.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=rg;g.fillRect(230,400,140,240);
+  buddha2d(300,548,1.3);toon(R4(246,604,108,24,4),RD,{lw:4,ox:-2,oy:-2});g.restore();g.lineWidth=5;g.strokeStyle=INK;arch(300,476,52,152)();g.stroke();
+  // tiered roof: lower skirt, back roof tier, main roof, gold gable (หน้าบัน) with a dharma wheel
+  toon(POLY([[34,392],[566,392],[506,334],[94,334]]),RD,{lw:7,ox:-6,oy:-6});line([[40,386],[560,386]],6,'#2E9E6A');
+  const tiles=(pts,col,dark)=>{g.save();POLY(pts)();g.clip();g.fillStyle=col;g.fillRect(0,60,600,340);g.strokeStyle=dark;g.lineWidth=3;for(let y=90;y<400;y+=18){g.beginPath();g.moveTo(0,y);g.lineTo(600,y);g.stroke()}g.restore();g.lineWidth=8;g.lineJoin='round';g.strokeStyle=INK;POLY(pts)();g.stroke()};
+  tiles([[70,356],[530,356],[300,150]],'#C8283E','rgba(110,10,25,.45)');
+  tiles([[112,346],[488,346],[300,118]],'#F06A2E','rgba(150,50,10,.4)');
+  // ปั้นลม: gold bargeboards with ใบระกา teeth, ending in หางหงส์ curls, and the ช่อฟ้า hook at the top
+  for(const s of[-1,1]){const x0=300+s*188,y0=346;line([[300,112],[x0,y0]],14,INK);line([[300,112],[x0,y0]],8,'#FFC93C');
+    for(let i=1;i<10;i++){const u=i/10,x=300+(x0-300)*u,y=112+(y0-112)*u;toon(POLY([[x,y-6],[x+s*10,y-20],[x+s*14,y-4]]),GD,{lw:3,ox:-1,oy:-1})}
+    toon(()=>{g.beginPath();g.moveTo(x0,y0+6);g.quadraticCurveTo(x0+s*30,y0+8,x0+s*28,y0-18);g.quadraticCurveTo(x0+s*24,y0-30,x0+s*14,y0-24);g.quadraticCurveTo(x0+s*20,y0-12,x0+s*6,y0-4);g.closePath()},GD,{lw:4,ox:-2,oy:-2})}
+  toon(()=>{g.beginPath();g.moveTo(292,120);g.quadraticCurveTo(286,80,304,64);g.quadraticCurveTo(320,56,324,72);g.quadraticCurveTo(312,68,306,80);g.quadraticCurveTo(302,96,310,118);g.closePath()},GD,{lw:4,ox:-2,oy:-2});
+  toon(POLY([[166,336],[434,336],[300,182]]),GD,{lw:6,ox:-4,oy:-4});
+  toon(C(300,288,30),['#FFE7A0','#F0C860','#FFF6D0'],{lw:4,ox:-2,oy:-2});g.save();g.strokeStyle=INK;g.lineWidth=3;for(let i=0;i<8;i++){const a=i/8*TAU;g.beginPath();g.moveTo(300,288);g.lineTo(300+Math.cos(a)*24,288+Math.sin(a)*24);g.stroke()}g.beginPath();g.arc(300,288,24,0,TAU);g.stroke();g.restore();toon(C(300,288,7),GD,{lw:3,ox:-1,oy:-1});
+  // sign, offering candles by the stairs, and the bee praying at the right
+  toon(R4(204,334,192,40,12),['#FFF4D6','#E8D0A0','#fff'],{lw:5,ox:-3,oy:-3});g.textAlign='center';g.textBaseline='middle';g.font='600 24px Mitr,sans-serif';g.fillStyle='#8E1A2C';g.fillText('ไหว้พระขอพร',300,355);
+  for(const x of[196,404]){toon(R4(x-9,598,18,32,4),['#FFE9A8','#E0C070','#fff'],{lw:4,ox:-2,oy:0});toon(E(x,588,6,11),['#FFB23F','#E8762A','#FFE7A0'],{lw:3,ox:-1,oy:-1})}
+  bee(466,612,.3,{eyes:'sleepy',mouth:'smile',blush:1,hands:[[-60,40],[60,40]]});
+  return c}
 function drawPoeBooth(res){const c=drawSiamBooth(res,'poe');return c}
 /* result slips (same 408x680 footprint as the เซียมซี slip) */
 function slipBase(T,head,col){const c=document.createElement('canvas');c.width=816;c.height=1360;g=c.getContext('2d');g.scale(2,2);const W=408,H=680;
@@ -462,8 +528,8 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='1a98be0d87';// stamped by tools/check.js before each deploy; every js/ file carries the same id
-const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree'},booting={};
+const BUILD='a34a21c562';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree',pray:'pray'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
 function loadScript(src,ready){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;
@@ -475,7 +541,7 @@ function loadBooth(m){const f=BOOTH_FILE[m];return booting[f]||(booting[f]=loadE
 function reloadedFor(id){try{if(sessionStorage.getItem('buzzReload')===id)return true;sessionStorage.setItem('buzzReload',id)}catch(e){}return false}
 function popIn(grp){grp.visible=true;grp.scale.set(0,0,0);gsap.to(grp.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'})}
 function buildHub(){
-  const res=1.3;$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));$('#bcR').prepend(drawTreeBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
+  const res=1.3;$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));$('#bcR').prepend(drawTreeBooth(res));$('#bcW').prepend(drawPrayBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
   const hl=$('#hlights');let h='';const cols=['#FFE45C','#FF7AB8','#5AD7FF','#7CF06E','#FF9A4C'];
   for(const[y0,sag,n]of[[14,7,13],[22,6,11]])for(let i=0;i<n;i++){const t=i/(n-1),x=2+t*96,y=y0+Math.sin(t*Math.PI)*sag;h+=`<i style="left:${x}%;top:${y}%;--c:${cols[i%5]};animation-delay:${-(i*.37)%2}s"></i>`}
   hl.innerHTML=h;
