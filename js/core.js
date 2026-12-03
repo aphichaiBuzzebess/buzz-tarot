@@ -402,7 +402,7 @@ let shareBlob=null,shareText='';
 function shareBox(){let el=$('#shareBox');if(el)return el;el=document.createElement('div');el.id='shareBox';el.setAttribute('role','dialog');el.setAttribute('aria-label','แชร์ผลดวง');
   el.innerHTML=`<div class="sbox"><h3>แชร์ผลดวง</h3><button class="x" data-a="close" aria-label="ปิด">×</button><img alt="รูปผลดวงสำหรับแชร์"><div class="btns"></div>
   <div class="chs"><button data-a="line" style="--cc:#06C755">LINE</button><button data-a="fb" style="--cc:#1877F2">Facebook</button><button data-a="x" style="--cc:#000">X</button><button data-a="link" style="--cc:#5B4A70">คัดลอกลิงก์</button></div>
-  <p>LINE / Facebook / X จะแชร์เป็นลิงก์ ถ้าอยากโพสต์รูป กดบันทึกรูปก่อนแล้วแนบเอง</p></div>`;
+  <p>LINE ส่งเป็นรูป · Facebook / X จะแชร์เป็นลิงก์ ถ้าอยากโพสต์รูป กดบันทึกรูปก่อนแล้วแนบเอง</p></div>`;
   el.addEventListener('pointerdown',e=>e.stopPropagation());
   el.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a&&e.target!==el)return;e.stopPropagation();const u=encodeURIComponent(SHARE_URL),t=encodeURIComponent(shareText);
     if(!a){el.classList.remove('on');return}
@@ -411,7 +411,11 @@ function shareBox(){let el=$('#shareBox');if(el)return el;el=document.createElem
     if(a==='native'){try{await navigator.share({files:[new File([shareBlob],'buzz-fortune.png',{type:'image/png'})],title:'Buzz Fortune Fair',text:shareText+' '+SHARE_URL})}catch(err){if(err.name!=='AbortError')toast('แชร์ไม่สำเร็จ ลองบันทึกรูปแทนนะ')}}
     if(a==='save'){const l=document.createElement('a');l.href=URL.createObjectURL(shareBlob);l.download='buzz-fortune.png';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000);toast('บันทึกรูปแล้ว')}
     if(a==='copyimg'){try{await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);toast('คัดลอกรูปแล้ว วางในแชทได้เลย')}catch(err){toast('คัดลอกรูปไม่ได้ ลองบันทึกรูปแทนนะ')}}
-    if(a==='line')open(`https://social-plugins.line.me/lineit/share?url=${u}`,'_blank','noopener');
+    // LINE takes a picture only from the phone's share menu, and only when no text rides along; LINE's web share page sends a link and leaves the game
+    if(a==='line'){const f=new File([shareBlob],'buzz-fortune.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(err){if(err.name!=='AbortError')toast('แชร์ไม่สำเร็จ ลองบันทึกรูปแทนนะ')}}
+      else{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);toast('คัดลอกรูปแล้ว เปิด LINE แล้ววางในแชทได้เลย')}
+        catch(err){const l=document.createElement('a');l.href=URL.createObjectURL(shareBlob);l.download='buzz-fortune.png';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000);toast('บันทึกรูปแล้ว แนบในแชท LINE ได้เลย')}}}
     if(a==='fb')open(`https://www.facebook.com/sharer/sharer.php?u=${u}`,'_blank','noopener');
     if(a==='x')open(`https://twitter.com/intent/tweet?text=${t}&url=${u}`,'_blank','noopener');
     if(a==='link'){try{await navigator.clipboard.writeText(shareText+'\n'+SHARE_URL);toast('คัดลอกลิงก์แล้ว')}catch(err){toast(SHARE_URL)}}});
@@ -449,7 +453,7 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='c353526cbb';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BUILD='8795533259';// stamped by tools/check.js before each deploy; every js/ file carries the same id
 const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
