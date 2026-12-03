@@ -448,7 +448,7 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, backStates, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='2b60946a62';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BUILD='90a1fee388';// stamped by tools/check.js before each deploy; every js/ file carries the same id
 const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
