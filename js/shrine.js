@@ -1,5 +1,5 @@
 /* Buzz Tarot · shrine.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='847006a5f9'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='c353526cbb'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== เซียมซี 28 ใบ (original verses). t = luck tier 0..4, fixed per slip; the draw itself is pure random ===== */
 const SIAM=[
  [2,'น้ำผึ้งหยดแรก',['ดอกไม้เริ่มบานรับแสงเช้า','ผึ้งน้อยบินเข้ามาเยือนถึงรัง'],'งานใหม่เริ่มต้นได้ดี ค่อย ๆ สร้างผลงาน','มีรายรับเข้ามาเรื่อย ๆ อย่าเพิ่งใช้เกินตัว','มีคนเริ่มให้ความสนใจ เปิดใจคุยกันดู','สุขภาพแจ่มใส ออกกำลังเบา ๆ ยามเช้า'],
@@ -245,7 +245,6 @@ function pLand(){S='pBurst';const s=toward(sroot,0,.2,.5),R=POE[pRes.key];burstF
   gsap.delayedCall(1.1,()=>curtainOver(sroot));gsap.delayedCall(1.5,()=>genericSlip(drawPoeCard(pRes.key,pRes.flips),pRes.tier,R.en,R.th,pRead))}
 function pRead(){const R=POE[pRes.key];genericPanel({state:'pRead',tier:pRes.tier,luckLabel:'คำตอบ',ava:'siam',en:'MOON BLOCKS',th:R.th,chips:[['ไม้ซ้าย: '+(pRes.flips[0]?'หงาย':'คว่ำ'),null],['ไม้ขวา: '+(pRes.flips[1]?'หงาย':'คว่ำ'),null]],
   kw:R.msg,meanH:'วิธีอ่านผล',lines:[['หงาย + คว่ำ','ใช่ (เซ่งปวย)'],['หงายทั้งคู่','ยังไม่ชัด ลองใหม่ (ฮิ้วปวย)'],['คว่ำทั้งคู่','ยังไม่ใช่ (อิ้มปวย)']],adv:R.adv,again:'เสี่ยงใหม่'})}
-$('#app').addEventListener('pointerdown',e=>{if(e.target.closest('#hud,#panel,#deck,#ctrl button,#hub'))return;onTap(e)});
 
 /* ================= booth hooks (เซียมซี and ไม้ปวย share the shrine) ================= */
 const shrineHooks={head:kHead,headR:.42,layout(b){sroot.position.y=b+1.03-.72},hide(){sroot.visible=false},leave(){kSq.scale.set(1,1,1);kBob.position.y=0},stop(){kEyes.forEach(e=>{gsap.killTweensOf(e.scale);e.scale.y=e.scale.x})}};

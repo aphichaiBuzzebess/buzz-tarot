@@ -438,6 +438,7 @@ function say(t,pop=true){bubbleOn=true;$('#bubT').textContent=t;const b=$('#bubb
 function hush(){bubbleOn=false;gsap.to('#bubble',{autoAlpha:0,duration:.2})}
 function flash(x,y,peak,dur){const f=$('#flash');f.style.setProperty('--fx',x+'px');f.style.setProperty('--fy',y+'px');gsap.killTweensOf(f);gsap.fromTo(f,{opacity:Math.min(CFG.flashMax,peak),scale:.6},{opacity:0,scale:1.4,duration:dur,ease:'power2.out'})}
 function onTap(e){SFX.init();const bb=BOOTH[mode];if(bb)bb.tap(e)}
+$('#app').addEventListener('pointerdown',e=>{if(e.target.closest('#hud,#panel,#deck,#ctrl button,#hub'))return;onTap(e)});
 function lightPillars(k,n){pillarsOn=true;pillarCard=k;const org=$('#pillars .org');org.querySelectorAll('.beam').forEach(b=>b.remove());org.style.setProperty('--pc',LUCK[k.tier].light);if(dealt.length>1)n=Math.min(n,5);
   for(let i=0;i<n;i++){const b=document.createElement('div');b.className='beam';const ang=(i-(n-1)/2)*((dealt.length>1?44:70)/(n-1));b.style.transform=`rotate(${ang}deg)`;b.style.width=(i%2?54:76)+'px';org.prepend(b);
     loop(gsap.fromTo(b,{opacity:.55},{opacity:rnd(.8,1),duration:rnd(.25,.5),yoyo:true,repeat:-1,ease:'sine.inOut'}))}
@@ -448,7 +449,7 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='847006a5f9';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BUILD='c353526cbb';// stamped by tools/check.js before each deploy; every js/ file carries the same id
 const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
