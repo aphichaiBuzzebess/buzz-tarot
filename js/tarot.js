@@ -1,5 +1,5 @@
 /* Buzz Tarot · tarot.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='7b522c819d'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='c085670cad'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== Tarot data (78 cards) ===== */
 const MAJ=[
  ['0','THE FOOL','คนเขลา','g','การเริ่มต้นใหม่ · อิสระ · ความกล้า|เปิดใจรับประสบการณ์ใหม่ ก้าวแรกแม้ยังไม่พร้อมก็พาไปได้ไกล','ประมาท · ลังเล · เสี่ยงเกินตัว|ระวังการตัดสินใจหุนหันพลันแล่น เช็กรายละเอียดก่อนกระโดด',['#C6F5A6','#3FAF5A'],'dots'],
@@ -249,6 +249,14 @@ function frameBase(t){
 }
 function fitText(txt,font,max,size){let s=size;g.font=`${s}px ${font}`;while(g.measureText(txt).width>max&&s>14){s-=2;g.font=`${s}px ${font}`}return s}
 function newCanvas(res){const c=document.createElement('canvas');c.width=Math.round(1152*res);c.height=Math.round(2048*res);g=c.getContext('2d');g.scale(2*res,2*res);return c}
+/* card faces are painted images in cards/ (small versions in cards/thumb/). The canvas-drawn face below is only the
+   fallback while an image is still loading or if it fails, so a card is never blank. */
+const faceName=cd=>cd.major?`major-${String(cd.n).padStart(2,'0')}-${cd.en.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`:`${cd.suit}-${String(cd.rank+1).padStart(2,'0')}-${RK_EN[cd.rank].toLowerCase()}`;
+const faceP={},faceDone={};
+function faceImg(cd,thumb){const key=(thumb?'t:':'')+cd.id;return faceP[key]||(faceP[key]=new Promise((ok,no)=>{const i=new Image();i.decoding='async';
+  i.onload=()=>{faceDone[key]=i;ok(i)};i.onerror=()=>{delete faceP[key];no(new Error(key))};i.src=`cards/${thumb?'thumb/':''}${faceName(cd)}.webp`}))}
+function setFace(k){const cd=k.cd,put=src=>{k.faceMat.map?.dispose();k.faceMat.map=texOf(src);k.faceMat.needsUpdate=true};
+  if(faceDone[cd.id])return put(faceDone[cd.id]);put(drawFace(cd,1,k.tier));faceImg(cd).then(i=>{if(k.cd===cd)put(i)},()=>{})}
 function drawFace(cd,res=1,tier){
   const t=tier??tierOf(cd,false),c=newCanvas(res),acc=TIER_GEM[t];frameBase(t);
   g.save();rr(34,34,508,740,26);g.clip();
@@ -395,7 +403,7 @@ function choose(f){
   f.picked=true;const i=picks++;gsap.killTweensOf(f.grp.position);
   const pool=DECK.filter(c=>!dealt.some(k=>k.cd===c)),cd=pool[irnd(0,pool.length-1)];
   const k=cards[i];k.cd=cd;k.rev=Math.random()<CFG.reversedChance;k.tier=tierOf(cd,k.rev);k.open=false;dealt.push(k);
-  k.faceMat.map?.dispose();k.faceMat.map=texOf(drawFace(cd,1,k.tier));k.faceMat.needsUpdate=true;k.fm.color.set(FRAME3D[k.tier]);
+  setFace(k);k.fm.color.set(FRAME3D[k.tier]);
   const g=k.grp,s0=f.grp.scale.x;g.visible=true;g.position.copy(f.grp.position);g.scale.setScalar(s0);g.rotation.set(0,Math.PI,f.grp.rotation.z);f.grp.visible=false;
   SFX.pop();gsap.to(g.position,{y:'+='+(s0*CH*.42),z:'+=.25',duration:.35,ease:'back.out(2.5)'});gsap.to(g.rotation,{z:0,duration:.35});
   gsap.fromTo(g.scale,{x:s0*1.25,y:s0*.85},{x:s0*1.1,y:s0*1.1,z:s0*1.1,duration:.5,ease:'elastic.out(1.2,.4)'});
@@ -519,14 +527,15 @@ function renderGrid(){const list=listOf(dTab);thumbQ.length=0;
   $('#grid').innerHTML=list.map(c=>`<button class="slot" data-id="${c.id}"><div class="cv"><canvas width="288" height="512"></canvas>${seen[c.id]?'<i class="seen" title="เคยเปิดเจอ"></i>':''}</div><span>${c.th}</span></button>`).join('');
   $('#grid').querySelectorAll('.slot').forEach(b=>thumbQ.push([b.querySelector('canvas'),DECK.find(c=>c.id===b.dataset.id)]));
   $('#seenC').textContent=`เคยเปิดเจอแล้ว ${Object.keys(seen).length} / 78 ใบ`;$('#grid').scrollTop=0}
-function pumpThumbs(){if(!deckOpen)return;for(let n=0;n<3&&thumbQ.length;n++){const[cv,cd]=thumbQ.shift();cv.getContext('2d').drawImage(drawFace(cd,.25),0,0)}}
+function pumpThumbs(){if(!deckOpen)return;for(let n=0;n<3&&thumbQ.length;n++){const[cv,cd]=thumbQ.shift(),x=cv.getContext('2d');faceImg(cd,true).then(i=>x.drawImage(i,0,0,cv.width,cv.height),()=>x.drawImage(drawFace(cd,.25),0,0))}}
 function openDeck(){if(!(S==='idle'||S==='reading'))return;SFX.init();SFX.pop();deckOpen=true;$('#deck').style.display='block';renderGrid();gsap.fromTo('.dbox',{y:40,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.4,ease:'back.out(1.6)'})}
 function closeDeck(){deckOpen=false;gsap.to('.dbox',{y:30,opacity:0,duration:.2,onComplete(){$('#deck').style.display='none';$('#dview').style.display='none'}})}
 $('#openDeck').addEventListener('click',e=>{e.stopPropagation();openDeck()});
 $('#dClose').addEventListener('click',closeDeck);
 $('#dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dTab=+b.dataset.i;$('#dtabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderGrid()});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const list=listOf(dTab);dIdx=list.findIndex(c=>c.id===b.dataset.id);showCard()});
-function showCard(){const list=listOf(dTab),cd=list[dIdx];$('#dview').style.display='block';const cv=$('#dvc'),x=cv.getContext('2d');x.clearRect(0,0,1152,2048);x.drawImage(drawFace(cd,1),0,0);
+function showCard(){const list=listOf(dTab),cd=list[dIdx];$('#dview').style.display='block';const cv=$('#dvc'),x=cv.getContext('2d'),now=dIdx;x.clearRect(0,0,1152,2048);const sm=faceDone['t:'+cd.id];if(sm)x.drawImage(sm,0,0,1152,2048);
+  faceImg(cd).then(i=>{if(dIdx===now&&listOf(dTab)[dIdx]===cd)x.drawImage(i,0,0,1152,2048)},()=>x.drawImage(drawFace(cd,1),0,0));
   const su=cd.major?null:SUITS[cd.suit];
   $('#dinfo').innerHTML=`<h3></h3><div class="th"></div><div class="chips" style="justify-content:flex-start"><span class="chip">${cd.major?'ไพ่ใหญ่ ลำดับที่ '+cd.num:'ชุด'+su.th+' · '+su.el}</span>${seen[cd.id]?`<span class="chip up">เคยเปิดเจอ ${seen[cd.id]} ครั้ง</span>`:''}</div>
    <div class="chips" style="justify-content:flex-start"><span class="chip" style="background:${LUCK[tierOf(cd,false)].main};color:#1A1033">ตั้งตรง: ${LUCK[tierOf(cd,false)].th}</span><span class="chip" style="background:${LUCK[tierOf(cd,true)].main};color:#1A1033">กลับหัว: ${LUCK[tierOf(cd,true)].th}</span></div>
@@ -564,7 +573,7 @@ BOOTH.tarot={head,headR:.62,readStates:['reading'],
   cards.forEach(k=>{if(k.glow.visible){k.glow.position.set(k.grp.position.x,k.grp.position.y,k.grp.position.z-.4);k.glow.scale.copy(k.grp.scale)}});
     pumpThumbs()},
   inhale:()=>ballScreen(),
-  shareArt:()=>S==='reading'&&dealt[sel]?drawFace(dealt[sel].cd,1,dealt[sel].tier):null,
+  shareArt:()=>S==='reading'&&dealt[sel]?faceDone[dealt[sel].cd.id]||drawFace(dealt[sel].cd,1,dealt[sel].tier):null,
   keydown(e){if(e.key==='Escape'&&deckOpen){closeDeck();return true}return deckOpen},
   resize(){if(S==='reading'){const ph=$('#panel').offsetHeight,sl=slots(dealt.length,58,cssH-ph-26,dealt.length>1?.42:.5);dealt.forEach((k,i)=>{k.slot=sl[i];k.grp.position.set(sl[i].x,sl[i].y,sl[i].z);k.grp.scale.setScalar(sl[i].s)})}},
 };
