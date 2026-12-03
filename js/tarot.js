@@ -1,5 +1,5 @@
 /* Buzz Tarot · tarot.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='7fcb8c3642'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='0cc12d15ec'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== Tarot data (78 cards) ===== */
 const MAJ=[
  ['0','THE FOOL','คนเขลา','g','การเริ่มต้นใหม่ · อิสระ · ความกล้า|เปิดใจรับประสบการณ์ใหม่ ก้าวแรกแม้ยังไม่พร้อมก็พาไปได้ไกล','ประมาท · ลังเล · เสี่ยงเกินตัว|ระวังการตัดสินใจหุนหันพลันแล่น เช็กรายละเอียดก่อนกระโดด',['#C6F5A6','#3FAF5A'],'dots'],
@@ -301,7 +301,6 @@ const ballMat=new THREE.ShaderMaterial({uniforms:ballU,
    vec3 lt=min(c1*1.9+vec3(.08),vec3(.9));vec3 col=mix(c1,lt,.25+.55*cloud);col=mix(col,c2,smoothstep(.4,1.,f)*.9);col+=c2*glow*.22*(1.-r*.6);
    col+=vec3(1.)*pow(max(dot(n,normalize(vec3(-.45,.55,.7))),0.),40.)*.85;col+=vec3(1.)*pow(max(dot(n,normalize(vec3(.35,-.45,.82))),0.),80.)*.3;
    gl_FragColor=vec4(min(col,vec3(.94)),1.);}`});
-function mixC(a,b,k){return '#'+new THREE.Color(a).lerp(new THREE.Color(b),k).getHexString()}
 function setBall(deep,light){ballU.c1.value.set(deep);ballU.c2.value.set(light)}
 // fortune-teller bee: root (static table) > floatG (idle sway) > anim > squash > shk (charge jitter) > model
 const root=new THREE.Group(),floatG=new THREE.Group(),anim=new THREE.Group(),squash=new THREE.Group(),shk=new THREE.Group(),model=new THREE.Group();
@@ -346,7 +345,8 @@ const ball=mk(sph(.36,48,32),ballMat,[0,.84,.75],null,null,table);
 const ballLight=new THREE.PointLight(0xffffff,0,4);ballLight.position.set(0,.84,.95);table.add(ballLight);
 shadow.rotation.x=-Math.PI/2;shadow.position.set(0,-.67,.45);shadow.layers.set(1);root.add(shadow);
 const backMat=new THREE.MeshBasicMaterial({color:0xffffff});
-const frameGeo=chamferBox(CW,CH,.09,.14,.02),faceGeo=new THREE.PlaneGeometry(CW-.1,CH-.1);
+const frameGeo=chamferBox(CW,CH,.09,.14,.02),faceGeo=(()=>{const w=CW-.02,h=CH-.02,g=new THREE.ShapeGeometry(rrShape(w,h,.13),6),p=g.attributes.position,uv=g.attributes.uv;
+  for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g})();// full-bleed picture with rounded corners; the frame only shows as the card's edge
 const cards=[0,1,2].map(i=>{const grp=new THREE.Group();grp.visible=false;scene.add(grp);
   const fm=toonMat('#FFD34D');const frame=new THREE.Mesh(frameGeo,fm);grp.add(frame);
   const faceMat=new THREE.MeshBasicMaterial({color:0xffffff});const face=new THREE.Mesh(faceGeo,faceMat);face.position.z=.047;grp.add(face);
@@ -402,7 +402,7 @@ function choose(f){
   f.picked=true;const i=picks++;gsap.killTweensOf(f.grp.position);
   const pool=DECK.filter(c=>!dealt.some(k=>k.cd===c)),cd=pool[irnd(0,pool.length-1)];
   const k=cards[i];k.cd=cd;k.rev=Math.random()<CFG.reversedChance;k.tier=tierOf(cd,k.rev);k.open=false;dealt.push(k);
-  setFace(k);k.fm.color.set(FRAME3D[k.tier]);
+  setFace(k);k.fm.color.copy(fanMat.color);// luck stays hidden until the flip
   const g=k.grp,s0=f.grp.scale.x;g.visible=true;g.position.copy(f.grp.position);g.scale.setScalar(s0);g.rotation.set(0,Math.PI,f.grp.rotation.z);f.grp.visible=false;
   SFX.pop();gsap.to(g.position,{y:'+='+(s0*CH*.42),z:'+=.25',duration:.35,ease:'back.out(2.5)'});gsap.to(g.rotation,{z:0,duration:.35});
   gsap.fromTo(g.scale,{x:s0*1.25,y:s0*.85},{x:s0*1.1,y:s0*1.1,z:s0*1.1,duration:.5,ease:'elastic.out(1.2,.4)'});
@@ -420,11 +420,9 @@ function gather(){
   dealt.forEach((k,i)=>tl.to(k.grp.position,{x:hs[i].x,y:hs[i].y,z:hs[i].z,duration:.5,ease:'back.out(1.6)'},.1+i*.06).to(k.grp.scale,{x:hs[i].s,y:hs[i].s,z:hs[i].s,duration:.5,ease:'back.out(1.6)'},.1+i*.06));
   tl.add(()=>SFX.whoosh(),0).to({},{duration:.15});
 }
-/* 3 the crystal ball climbs the colour ladder up to the luckiest chosen card */
-function climb(){S='climbing';level=Math.max(...dealt.map(k=>k.tier));const seq=level===0?[0]:[...Array(level)].map((_,i)=>i+1);
-  const tl=gsap.timeline({onComplete:charge});seq.forEach((l,j)=>tl.add(()=>applyLevel(l),j*.55));tl.to({},{duration:.35})}
-function applyLevel(l){const t=LUCK[l];setCSS(t);setBall(mixC('#4A2FB0',t.main,.35),t.light);rimU.value.set(t.light);hemi.color.set(t.light);
-  smash(t.en,'ระดับดวง: '+t.th);SFX.chord(t.note);const s=ballScreen();flash(s.x,s.y,l?.25:.15,.35);for(let j=0;j<(l?24:10)*PK;j++){const a=j/(l?24:10)*TAU,v=l?260:150;add({t:'spark',x:s.x+Math.cos(a)*46,y:s.y+Math.sin(a)*46,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.9,max:rnd(.5,.8),size:rnd(3,4.5),col:t.light})}wave(s.x,s.y,t.light,0,l?500:320,.5);
+/* 3 the crystal ball gathers power in the topic's colour; each card's luck is only shown when it is flipped */
+function climb(){S='climbing';level=2;const tl=gsap.timeline({onComplete:charge});[0,1].forEach(l=>tl.add(()=>applyLevel(l),l*.55));tl.to({},{duration:.35})}
+function applyLevel(l){const t=TOPICS[topic];if(!l)smash('FOCUS...','แม่หมอกำลังเพ่งดวง');SFX.chord(l?494:440);const s=ballScreen();flash(s.x,s.y,l?.25:.15,.35);for(let j=0;j<(l?24:10)*PK;j++){const a=j/(l?24:10)*TAU,v=l?260:150;add({t:'spark',x:s.x+Math.cos(a)*46,y:s.y+Math.sin(a)*46,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.9,max:rnd(.5,.8),size:rnd(3,4.5),col:t.light})}wave(s.x,s.y,t.light,0,l?500:320,.5);
   for(let k=0;k<l*4*PK;k++)add({t:'star',x:s.x+rnd(-80,80),y:s.y+rnd(-80,50),max:rnd(.4,.8),size:rnd(6,11),col:t.light});ballPulse();
   gsap.fromTo(squash.scale,{x:1.06,y:.92,z:1.06},{x:1,y:1,z:1,duration:.45,ease:'elastic.out(1.2,.4)'})}
 function charge(){
@@ -436,7 +434,7 @@ function charge(){
 }
 /* 4 burst from the crystal ball, cards fly to the reveal row */
 function explode(){
-  S='exploding';inhaleOn=false;W.shake=0;ball.position.set(0,.84,.75);hush();const T0=LUCK[level],bs=T0.burst,q=.4+level*.3,s=ballScreen();SFX.boom();
+  S='exploding';inhaleOn=false;W.shake=0;ball.position.set(0,.84,.75);hush();const T0={...LUCK[level],light:TOPICS[topic].light},bs=T0.burst,q=.4+level*.3,s=ballScreen();SFX.boom();
   flash(s.x,s.y,T0.flash,.9);setEyes('wide');setMouth('o');pose('wow',.3);
   if(!RM&&T0.shake){const amp={v:T0.shake};gsap.to(amp,{v:0,duration:.7,ease:'power2.out',onUpdate(){$('#stage').style.transform=`translate(${rnd(-1,1)*amp.v}px,${rnd(-1,1)*amp.v}px)`},onComplete(){$('#stage').style.transform=''}})}
   gsap.fromTo(W,{push:0},{push:1,duration:.22,ease:'power2.out',yoyo:true,repeat:1,repeatDelay:.25});
@@ -465,7 +463,7 @@ function curtainIn(){gsap.set('#curtain',{visibility:'visible'});gsap.to('#curta
 /* flip a card (WebGL rotation) */
 function flip(i){
   const k=cards[i];if(k.open)return;S='flipping';k.open=true;const cd=k.cd,sl=k.slot,grp=k.grp;gsap.to('#hint',{opacity:0,duration:.2});
-  const kt=k.tier,KT=LUCK[kt];k.glow.visible=true;k.glow.material.color.set(KT.light);
+  const kt=k.tier,KT=LUCK[kt];k.fm.color.set(FRAME3D[kt]);k.glow.visible=true;k.glow.material.color.set(KT.light);
   const tl=gsap.timeline({onComplete(){markSeen(cd);
     if(dealt.every(c=>c.open))gsap.delayedCall(.7,reading);else{S='picking';gsap.to('#hint',{opacity:1,duration:.3});if(queued!==null){const q=queued;queued=null;flip(q)}}}});
   tl.to(grp.position,{z:sl.z+.35,duration:.14,ease:'power2.out'}).to(grp.scale,{x:sl.s*.82,y:sl.s*1.08,duration:.14,ease:'power2.in'},0)
