@@ -1,5 +1,5 @@
 /* Buzz Tarot · tarot.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='0cc12d15ec'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='847006a5f9'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== Tarot data (78 cards) ===== */
 const MAJ=[
  ['0','THE FOOL','คนเขลา','g','การเริ่มต้นใหม่ · อิสระ · ความกล้า|เปิดใจรับประสบการณ์ใหม่ ก้าวแรกแม้ยังไม่พร้อมก็พาไปได้ไกล','ประมาท · ลังเล · เสี่ยงเกินตัว|ระวังการตัดสินใจหุนหันพลันแล่น เช็กรายละเอียดก่อนกระโดด',['#C6F5A6','#3FAF5A'],'dots'],
@@ -345,8 +345,8 @@ const ball=mk(sph(.36,48,32),ballMat,[0,.84,.75],null,null,table);
 const ballLight=new THREE.PointLight(0xffffff,0,4);ballLight.position.set(0,.84,.95);table.add(ballLight);
 shadow.rotation.x=-Math.PI/2;shadow.position.set(0,-.67,.45);shadow.layers.set(1);root.add(shadow);
 const backMat=new THREE.MeshBasicMaterial({color:0xffffff});
-const frameGeo=chamferBox(CW,CH,.09,.14,.02),faceGeo=(()=>{const w=CW-.02,h=CH-.02,g=new THREE.ShapeGeometry(rrShape(w,h,.13),6),p=g.attributes.position,uv=g.attributes.uv;
-  for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g})();// full-bleed picture with rounded corners; the frame only shows as the card's edge
+const frameGeo=chamferBox(CW,CH,.09,.155,.02),faceGeo=(()=>{const w=CW-.02,h=CH-.02,g=new THREE.ShapeGeometry(rrShape(w,h,w*.094),6),p=g.attributes.position,uv=g.attributes.uv;
+  for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g})();// full-bleed picture, corners rounded like the deck view (.cv: 9px on 96px); the frame only shows as the card's edge
 const cards=[0,1,2].map(i=>{const grp=new THREE.Group();grp.visible=false;scene.add(grp);
   const fm=toonMat('#FFD34D');const frame=new THREE.Mesh(frameGeo,fm);grp.add(frame);
   const faceMat=new THREE.MeshBasicMaterial({color:0xffffff});const face=new THREE.Mesh(faceGeo,faceMat);face.position.z=.047;grp.add(face);
