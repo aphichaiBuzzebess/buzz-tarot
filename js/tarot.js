@@ -1,5 +1,5 @@
 /* Buzz Tarot · tarot.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='c085670cad'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7fcb8c3642'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== Tarot data (78 cards) ===== */
 const MAJ=[
  ['0','THE FOOL','คนเขลา','g','การเริ่มต้นใหม่ · อิสระ · ความกล้า|เปิดใจรับประสบการณ์ใหม่ ก้าวแรกแม้ยังไม่พร้อมก็พาไปได้ไกล','ประมาท · ลังเล · เสี่ยงเกินตัว|ระวังการตัดสินใจหุนหันพลันแล่น เช็กรายละเอียดก่อนกระโดด',['#C6F5A6','#3FAF5A'],'dots'],
@@ -345,17 +345,16 @@ mk(hexPrism(.2,.14,.14),M.gold,[0,.46,.75],null,null,table);
 const ball=mk(sph(.36,48,32),ballMat,[0,.84,.75],null,null,table);
 const ballLight=new THREE.PointLight(0xffffff,0,4);ballLight.position.set(0,.84,.95);table.add(ballLight);
 shadow.rotation.x=-Math.PI/2;shadow.position.set(0,-.67,.45);shadow.layers.set(1);root.add(shadow);
-let backTex=null;const backMat=new THREE.MeshBasicMaterial({color:0xffffff});
-const frameGeo=chamferBox(CW,CH,.09,.14,.02),faceGeo=new THREE.PlaneGeometry(CW-.1,CH-.1),hexG=hexPrism(.26,.05);
+const backMat=new THREE.MeshBasicMaterial({color:0xffffff});
+const frameGeo=chamferBox(CW,CH,.09,.14,.02),faceGeo=new THREE.PlaneGeometry(CW-.1,CH-.1);
 const cards=[0,1,2].map(i=>{const grp=new THREE.Group();grp.visible=false;scene.add(grp);
   const fm=toonMat('#FFD34D');const frame=new THREE.Mesh(frameGeo,fm);grp.add(frame);
   const faceMat=new THREE.MeshBasicMaterial({color:0xffffff});const face=new THREE.Mesh(faceGeo,faceMat);face.position.z=.047;grp.add(face);
   const back=new THREE.Mesh(faceGeo,backMat);back.rotation.y=Math.PI;back.position.z=-.047;grp.add(back);
-  const hx=new THREE.Mesh(hexG,toonMat('#FF7AB8'));hx.rotation.x=Math.PI/2;hx.position.z=-.07;grp.add(hx);
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(CW*2.1,CH*1.7),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));glow.layers.set(1);glow.visible=false;scene.add(glow);
   return{grp,fm,faceMat,glow,cd:null,rev:false,open:false,i}});
 const fanMat=toonMat('#FFD34D');
-const fan=[...Array(9)].map(()=>{const grp=new THREE.Group();grp.visible=false;scene.add(grp);grp.add(new THREE.Mesh(frameGeo,fanMat));const b=new THREE.Mesh(faceGeo,backMat);b.position.z=.047;grp.add(b);const hx=new THREE.Mesh(hexG,M.gem);hx.rotation.x=Math.PI/2;hx.position.z=.07;grp.add(hx);return{grp,picked:false}});
+const fan=[...Array(9)].map(()=>{const grp=new THREE.Group();grp.visible=false;scene.add(grp);grp.add(new THREE.Mesh(frameGeo,fanMat));const b=new THREE.Mesh(faceGeo,backMat);b.position.z=.047;grp.add(b);return{grp,picked:false}});
 // fan of face-down cards along the bottom, in css space -> world
 function fanLayout(n){const hw=L.tf*(L.dist-ZC),u=2*hw/cssH,ch=Math.min(cssH*.2,190),cw=ch*CW/CH,step=Math.min(cw*.72,(cssW*.86-cw)/(n-1)),cy=cssH-24-ch/2-14;
   return[...Array(n)].map((_,i)=>{const t=(i-(n-1)/2)/((n-1)/2),x=cssW/2+(i-(n-1)/2)*step,y=cy+t*t*ch*.12;return{x:(x-cssW/2)*u,y:CY+(cssH/2-y)*u,z:ZC+i*.004,s:ch*u/CH,rz:-t*.18}})}
@@ -577,5 +576,8 @@ BOOTH.tarot={head,headR:.62,readStates:['reading'],
   keydown(e){if(e.key==='Escape'&&deckOpen){closeDeck();return true}return deckOpen},
   resize(){if(S==='reading'){const ph=$('#panel').offsetHeight,sl=slots(dealt.length,58,cssH-ph-26,dealt.length>1?.42:.5);dealt.forEach((k,i)=>{k.slot=sl[i];k.grp.position.set(sl[i].x,sl[i].y,sl[i].z);k.grp.scale.setScalar(sl[i].s)})}},
 };
-applyTopic(0,false);setPose('rest');backTex=texOf(drawBack());backMat.map=backTex;backMat.needsUpdate=true;BOOTH.tarot.layout(L.base);
-document.fonts&&document.fonts.ready.then(()=>{backMat.map=texOf(drawBack());backMat.needsUpdate=true});
+applyTopic(0,false);setPose('rest');BOOTH.tarot.layout(L.base);
+// card back: the painted cards/back.webp; the canvas-drawn back shows only until it loads (or if it fails)
+let backImg=null;const setBack=src=>{backMat.map?.dispose();backMat.map=texOf(src);backMat.needsUpdate=true};setBack(drawBack());
+{const i=new Image();i.onload=()=>{backImg=i;setBack(i)};i.src='cards/back.webp'}
+document.fonts&&document.fonts.ready.then(()=>{if(!backImg)setBack(drawBack())});
