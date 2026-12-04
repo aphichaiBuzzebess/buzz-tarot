@@ -2,7 +2,9 @@
 if(!window.gsap){document.getElementById('err').style.display='block';throw new Error('libs');}
 const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PK=RM?.35:1;
+// phones: iOS reloads the tab when a page uses too much memory, so touch screens get lighter effects and render targets
+const LOWMEM=matchMedia('(pointer:coarse)').matches;
+const PK=RM?.35:LOWMEM?.6:1;
 const INK='#1A1033',TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
@@ -377,7 +379,7 @@ function fanH(){return Math.min(innerHeight*.2,190)+40}
 
 /* ================= Particles ================= */
 const P=[];let orbitC={cx:0,cy:0,rx:0,ry:0};
-function add(p){if(P.length<1400)P.push(Object.assign({life:0,max:1,x:0,y:0,vx:0,vy:0,g:0,drag:.98,size:4,col:'#fff',rot:0,vr:0},p))}
+function add(p){if(P.length<(LOWMEM?700:1400))P.push(Object.assign({life:0,max:1,x:0,y:0,vx:0,vy:0,g:0,drag:.98,size:4,col:'#fff',rot:0,vr:0},p))}
 function burstRing(x,y,n,col,sp=260){n=Math.round(n*PK);for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.1,.1),v=sp*rnd(.7,1.15);add({t:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.9,max:rnd(.5,.9),size:rnd(3,5),col})}}
 function wave(x,y,col,dl=0,sp=900,mx=.7,r0=12){add({t:'ring',x,y,r:r0,vr:sp,max:mx,col,life:-dl})}
 function updFx(dt){
@@ -528,7 +530,7 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='a34a21c562';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BUILD='12ad11d9c2';// stamped by tools/check.js before each deploy; every js/ file carries the same id
 const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree',pray:'pray'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions

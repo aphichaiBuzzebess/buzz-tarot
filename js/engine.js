@@ -1,5 +1,5 @@
 /* Buzz Tarot · engine.js — three.js renderer, outlines, shared 3D pieces; loaded with the first booth (or when the hub is idle) */
-if(typeof BUILD==='undefined'||BUILD!=='a34a21c562'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='12ad11d9c2'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
 const renderer=new THREE.WebGLRenderer({canvas:glC,antialias:false,alpha:true,powerPreference:'high-performance'});
 renderer.useLegacyLights=true;renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,100),CY=.45;
@@ -52,7 +52,7 @@ function beeMascot(parent,pos,rotY,scale,side,outfit){
 const key=new THREE.DirectionalLight(0xffffff,1.05);key.position.set(-3,5,6);scene.add(key);
 const hemi=new THREE.HemisphereLight(0xffffff,0x3a2050,.55);scene.add(hemi);
 const fill=new THREE.DirectionalLight(0xffffff,.25);fill.position.set(4,1,3);scene.add(fill);
-const rtColor=new THREE.WebGLRenderTarget(2,2,{samples:4});
+const rtColor=new THREE.WebGLRenderTarget(2,2,{samples:LOWMEM?2:4});
 const rtNorm=new THREE.WebGLRenderTarget(2,2);rtNorm.depthTexture=new THREE.DepthTexture(2,2);rtNorm.depthTexture.type=THREE.UnsignedIntType;
 const rtEdge=new THREE.WebGLRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
 const normMat=new THREE.MeshNormalMaterial();
@@ -146,7 +146,7 @@ function qualTick(raw){if(raw>.5||qual>=QUAL.length-1||Math.min(dpr,QUAL[qual+1]
   if(++qN<180||qAvg<1/45)return;
   qual++;qN=0;qAvg=1/60;try{localStorage.setItem('buzzQ2',qual)}catch(e){}layout()}
 function layout3d(asp){const q=QUAL[qual],d=Math.min(dpr,q.dpr);
-  let w=Math.round(cssW*d*q.ss),h=Math.round(cssH*d*q.ss);const cap=3.4e6;if(w*h>cap){const k=Math.sqrt(cap/(w*h));w=Math.round(w*k);h=Math.round(h*k)}
+  let w=Math.round(cssW*d*q.ss),h=Math.round(cssH*d*q.ss);const cap=LOWMEM?1.8e6:3.4e6;if(w*h>cap){const k=Math.sqrt(cap/(w*h));w=Math.round(w*k);h=Math.round(h*k)}
   renderer.setPixelRatio(d);renderer.setSize(cssW,cssH,false);rtColor.setSize(w,h);rtNorm.setSize(w,h);rtEdge.setSize(w,h);
   const px=w/cssW;edgeMat.uniforms.texel.value.set(1/w,1/h);edgeMat.uniforms.thick.value=1.6*px;edgeMat.uniforms.thin.value=Math.max(1,.75*px);
   outMat.uniforms.off.value.set(.25*(w/(cssW*d))/w,.25*(h/(cssH*d))/h);

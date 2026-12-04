@@ -200,6 +200,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .dnav{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;justify-content:space-between}
 .dnav div{display:flex;gap:8px}
 @media (max-width:420px){.seg button{padding:7px 8px;font-size:14px}.hbtn{padding:0 10px 0 6px}}
+/* phones: no full-screen blur or blend layers; they are what pushes iOS over its memory limit during the reveal */
+@media (pointer:coarse){
+#pat{mix-blend-mode:normal;opacity:.12}
+#l1,#l2{inset:-20%!important;filter:none;mix-blend-mode:normal;opacity:.5}
+#l3{filter:none;mix-blend-mode:normal;opacity:.5}
+#curtain .soft{inset:-15%;filter:none}
+.beam{filter:none;mix-blend-mode:normal;-webkit-mask:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent)}
+.core{filter:none;mix-blend-mode:normal}
+#flash{mix-blend-mode:normal}
+}
 </style>
 </head>
 <body>

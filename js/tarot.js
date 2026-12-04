@@ -1,5 +1,5 @@
 /* Buzz Tarot · tarot.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='a34a21c562'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='12ad11d9c2'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== Tarot data (78 cards) ===== */
 const MAJ=[
  ['0','THE FOOL','คนเขลา','g','การเริ่มต้นใหม่ · อิสระ · ความกล้า|เปิดใจรับประสบการณ์ใหม่ ก้าวแรกแม้ยังไม่พร้อมก็พาไปได้ไกล','ประมาท · ลังเล · เสี่ยงเกินตัว|ระวังการตัดสินใจหุนหันพลันแล่น เช็กรายละเอียดก่อนกระโดด',['#C6F5A6','#3FAF5A'],'dots'],
@@ -256,7 +256,7 @@ const faceP={},faceDone={};
 function faceImg(cd,thumb){const key=(thumb?'t:':'')+cd.id;return faceP[key]||(faceP[key]=new Promise((ok,no)=>{const i=new Image();i.decoding='async';
   i.onload=()=>{faceDone[key]=i;ok(i)};i.onerror=()=>{delete faceP[key];no(new Error(key))};i.src=`cards/${thumb?'thumb/':''}${faceName(cd)}.webp`}))}
 function setFace(k){const cd=k.cd,put=src=>{k.faceMat.map?.dispose();k.faceMat.map=texOf(src);k.faceMat.needsUpdate=true};
-  if(faceDone[cd.id])return put(faceDone[cd.id]);put(drawFace(cd,1,k.tier));faceImg(cd).then(i=>{if(k.cd===cd)put(i)},()=>{})}
+  if(faceDone[cd.id])return put(faceDone[cd.id]);put(drawFace(cd,LOWMEM?.5:1,k.tier));faceImg(cd).then(i=>{if(k.cd===cd)put(i)},()=>{})}
 function drawFace(cd,res=1,tier){
   const t=tier??tierOf(cd,false),c=newCanvas(res),acc=TIER_GEM[t];frameBase(t);
   g.save();rr(34,34,508,740,26);g.clip();
