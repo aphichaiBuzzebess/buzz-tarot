@@ -1,5 +1,5 @@
 /* Buzz Tarot · daruma.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='e3b9f01f3b'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='b690c6cf72'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== ตาดารุมะ: pick a goal, paint the doll's first eye with a finger, wish with three taps, then the second eye opens with the luck tier.
    Daruma is shown as a lucky toy (no religious imagery, no claim that it makes wishes come true). Results are random, for fun and encouragement ===== */
 const DR_GOALS=[['work','การงาน'],['money','การเงิน'],['love','ความรัก'],['health','สุขภาพ'],['study','การเรียน']];

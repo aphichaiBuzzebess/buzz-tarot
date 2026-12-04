@@ -472,7 +472,7 @@ const L={h0:2,dist:10,tf:Math.tan(15*Math.PI/180)};const ZC=2.4;
 const fxC=$('#fx'),fx2=fxC.getContext('2d');
 function layout(){
   cssW=innerWidth;cssH=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
-  fxC.width=Math.round(cssW*dpr);fxC.height=Math.round(cssH*dpr);
+  fxC.width=Math.round(cssW*dpr);fxC.height=Math.round(cssH*dpr);fxClear=false;
   const asp=cssW/cssH,top=150+(cssW<600?62:0),bot=Math.max(($('#ctrl').offsetHeight||170),fanH())+22,fh=Math.max(.3,(cssH-top-bot)/cssH);
   L.h0=Math.max(3.4/(2*fh*.9),3.4/(1.8*asp),2.2);L.dist=L.h0/L.tf;L.fIdle=(top+(cssH-bot))/2/cssH;
   if(typeof layout3d!=='undefined')layout3d(asp);
@@ -497,7 +497,9 @@ function updFx(dt){
 function drawHexP(x,y,r,spin){const c=fx2;c.save();c.translate(x,y);c.rotate(spin*.4);c.scale(Math.max(.15,Math.abs(Math.cos(spin))),1);c.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();
   c.fillStyle='#FFC93C';c.fill();c.lineWidth=2.4;c.strokeStyle=INK;c.stroke();c.fillStyle='#FFF2B0';c.beginPath();c.arc(-r*.25,-r*.25,r*.25,0,TAU);c.fill();c.restore()}
 function drawMini(x,y,s,spin){const c=fx2;c.save();c.translate(x,y);c.rotate(spin*.5);c.scale(Math.max(.12,Math.abs(Math.cos(spin))),1);c.fillStyle='#4b2a86';c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(-s*.6,-s,s*1.2,s*2,3):c.rect(-s*.6,-s,s*1.2,s*2);c.fill();c.stroke();c.fillStyle='#FFC93C';c.fillRect(-s*.25,-s*.3,s*.5,s*.6);c.restore()}
+let fxClear=false;
 function drawFx(){
+  if(!P.length){if(fxClear)return;fxClear=true}else fxClear=false;// nothing to draw and already wiped: skip the full-screen clear
   const c=fx2;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cssW,cssH);
   for(const p of P){if(p.life<0)continue;const u=p.max>0?p.life/p.max:0,a=p.max>0?1-u*u:1;
     switch(p.t){
@@ -632,7 +634,7 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='e3b9f01f3b';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BUILD='b690c6cf72';// stamped by tools/check.js before each deploy; every js/ file carries the same id
 const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree',pray:'pray',daruma:'daruma',neko:'neko'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
@@ -656,7 +658,7 @@ function showHub(){
   mode='hub';S='hub';for(const bb of Object.values(BOOTH))bb.hide();$('#bday').style.display='none';
   ['#titleWrap','#ctrl','#sctrl','#gctrl','#hint','#bubble'].forEach(q=>gsap.set(q,{autoAlpha:0}));$('#openDeck').style.display='none';$('#back').style.display='none';
   setCSS({main:'#B15CFF',light:'#FFE680',bg1:'#120830',bg2:'#3B1E6E'});
-  $('#hub').style.display='block';gsap.fromTo('#hub',{opacity:0},{opacity:1,duration:.4});
+  $('#hub').style.display='block';gsap.fromTo('#hub',{opacity:0},{opacity:1,duration:.4,onComplete(){if(S==='hub')document.documentElement.classList.add('inhub')}});
   document.querySelectorAll('.booth').forEach(b=>{b.style.animation='none';gsap.set(b,{clearProps:'transform,opacity'})});
   gsap.fromTo('.booth',{y:60,scale:.8,opacity:0},{y:0,scale:1,opacity:1,duration:.7,ease:'back.out(1.7)',stagger:.12,onComplete(){document.querySelectorAll('.booth').forEach(b=>{gsap.set(b,{clearProps:'transform'});b.style.animation=''})}});
   smashHub();
@@ -664,12 +666,12 @@ function showHub(){
 function smashHub(){const t=$('.ht1');t.innerHTML=graphemes('BUZZ FORTUNE FAIR').map(c=>c===' '?'<span class="sp1"> </span>':`<span>${c}</span>`).join('');
   gsap.fromTo('.ht1 span',{scale:3,y:-50,opacity:0},{scale:1,y:0,opacity:1,duration:.4,ease:'back.out(3)',stagger:.035})}
 function enterMode(m){
-  SFX.init();SFX.pop();S='entering';const b=$(`.booth[data-m="${m}"]`);b.style.animation='none';const ready=loadBooth(m),slow=setTimeout(()=>toast('กำลังเปิดซุ้ม...'),700);
+  SFX.init();SFX.pop();S='entering';document.documentElement.classList.remove('inhub');const b=$(`.booth[data-m="${m}"]`);b.style.animation='none';const ready=loadBooth(m),slow=setTimeout(()=>toast('กำลังเปิดซุ้ม...'),700);
   gsap.timeline().to(b,{scaleX:1.12,scaleY:.9,duration:.12,ease:'power2.out'}).to(b,{scale:2.6,opacity:0,duration:.45,ease:'power2.in'})
     .to('#hub',{opacity:0,duration:.3,onComplete(){ready.then(()=>{clearTimeout(slow);$('#hub').style.display='none';start(m)},()=>{clearTimeout(slow);toast('เปิดซุ้มไม่สำเร็จ ลองใหม่อีกครั้งนะ');showHub()})}},'-=.25');
 }
 function start(m){
-  mode=m;if(!(history.state&&history.state.booth))history.pushState({booth:m},'');$('#back').style.display='flex';gsap.set('#titleWrap',{autoAlpha:1,y:0});layout();BOOTH[m].start();
+  mode=m;document.documentElement.classList.remove('inhub');if(!(history.state&&history.state.booth))history.pushState({booth:m},'');$('#back').style.display='flex';gsap.set('#titleWrap',{autoAlpha:1,y:0});layout();BOOTH[m].start();
 }
 function burstFx(s,l){const T0=LUCK[l],bs=T0.burst,q=.4+l*.3;SFX.boom();flash(s.x,s.y,T0.flash,.9);
   if(!RM&&T0.shake){const amp={v:T0.shake};gsap.to(amp,{v:0,duration:.7,ease:'power2.out',onUpdate(){$('#stage').style.transform=`translate(${rnd(-1,1)*amp.v}px,${rnd(-1,1)*amp.v}px)`},onComplete(){$('#stage').style.transform=''}})}
@@ -692,7 +694,8 @@ addEventListener('keydown',e=>{const bb=BOOTH[mode];if(bb&&bb.keydown&&bb.keydow
 /* ================= Main loop ================= */
 let last=performance.now(),tm=0;
 function frame(){
-  const now=performance.now(),raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;tm+=dt;
+  const now=performance.now();if(now-last<12.5){requestAnimationFrame(frame);return}// at most ~80 frames a second: 120/144Hz screens would draw the 4-pass 3D frame twice as often for no visible gain
+  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;tm+=dt;
   if(mode==='hub'||typeof renderer==='undefined'){updFx(dt);drawFx();requestAnimationFrame(frame);return}
   qualTick(raw);
   cam.position.z=L.dist*(1-CFG.camPush*W.push);shadow.material.opacity=0;

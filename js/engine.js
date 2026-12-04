@@ -1,5 +1,5 @@
 /* Buzz Tarot · engine.js — three.js renderer, outlines, shared 3D pieces; loaded with the first booth (or when the hub is idle) */
-if(typeof BUILD==='undefined'||BUILD!=='e3b9f01f3b'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='b690c6cf72'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
 const renderer=new THREE.WebGLRenderer({canvas:glC,antialias:false,alpha:true,powerPreference:'high-performance'});
 renderer.useLegacyLights=true;renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,100),CY=.45;
@@ -138,17 +138,22 @@ function genericAgain(group,resetFn){
   gsap.delayedCall(.45,()=>{group.visible=true;group.scale.set(0,0,0);gsap.to(group.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'});resetFn()});
 }
 function toward(obj,dx=0,dy=0,dz=0){const p=new THREE.Vector3(dx,dy,dz);obj.localToWorld(p);return toScreen(p)}$('#toDeck').addEventListener('click',e=>{e.stopPropagation();const bb=BOOTH[mode];if(!bb)return;if(bb.toDeck)bb.toDeck();else if(bb.readStates.includes(S))goHub()});
-/* render quality: if frames stay slow (under ~45fps) lower the pixel ratio on high-density screens (2 -> 1.5 -> 1).
-   Supersampling stays 1.5x: below 1.5 render px per css px the ink outlines shimmer on anything that moves.
-   Screens already at 1x have nothing to drop, so they keep full quality. Never steps back up; kept per device. */
-const QUAL=[{ss:1.5,dpr:2},{ss:1.5,dpr:1.5},{ss:1.5,dpr:1}];let qual=0,qAvg=1/60,qN=0;
-try{qual=Math.min(+localStorage.getItem('buzzQ2')||0,QUAL.length-1)}catch(e){}
-function qualTick(raw){if(raw>.5||qual>=QUAL.length-1||Math.min(dpr,QUAL[qual+1].dpr)>=Math.min(dpr,QUAL[qual].dpr))return;
+/* render quality: if frames stay slow (under ~50fps) step down: pixel ratio 2 -> 1.5 -> 1, then turn off the blurred and
+   blended background layers (html.lowfx, the same cuts phones get), then render fewer pixels per frame.
+   Supersampling stays 1.5x until the last steps: below that the ink outlines shimmer on anything that moves.
+   Weak integrated GPUs start at the lowfx step. Never steps back up; kept per device. */
+const QUAL=[{ss:1.5,dpr:2},{ss:1.5,dpr:1.5},{ss:1.5,dpr:1},{ss:1.5,dpr:1,lo:1},{ss:1.25,dpr:1,lo:1,cap:2.2e6},{ss:1,dpr:1,lo:1,cap:1.4e6}];let qual=0,qAvg=1/60,qN=0;
+function qPix(q){const d=Math.min(dpr,q.dpr);return Math.min(cssW*cssH*(d*q.ss)**2,LOWMEM?1.8e6:3.4e6,q.cap||Infinity)}
+function qNext(){const c=QUAL[qual];for(let i=qual+1;i<QUAL.length;i++){const q=QUAL[i];if(q.lo&&!c.lo||qPix(q)<qPix(c)*.95)return i}return -1}
+const weakGPU=(()=>{try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),r=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';return /Intel|UHD|Iris|HD Graphics|Radeon\(TM\) Graphics|Radeon Vega|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(r)}catch(e){return false}})();
+try{qual=Math.min(+localStorage.getItem('buzzQ3')||0,QUAL.length-1)}catch(e){}
+if(weakGPU&&!LOWMEM)qual=Math.max(qual,3);
+function qualTick(raw){if(raw>.5)return;
   qAvg+=(Math.min(raw,.1)-qAvg)*.03;// cap one hitch's weight; skip tab-switch gaps
-  if(++qN<180||qAvg<1/45)return;
-  qual++;qN=0;qAvg=1/60;try{localStorage.setItem('buzzQ2',qual)}catch(e){}layout()}
-function layout3d(asp){const q=QUAL[qual],d=Math.min(dpr,q.dpr);
-  let w=Math.round(cssW*d*q.ss),h=Math.round(cssH*d*q.ss);const cap=LOWMEM?1.8e6:3.4e6;if(w*h>cap){const k=Math.sqrt(cap/(w*h));w=Math.round(w*k);h=Math.round(h*k)}
+  if(++qN<150||qAvg<1/50)return;
+  const n=qNext();qN=0;qAvg=1/60;if(n<0)return;qual=n;try{localStorage.setItem('buzzQ3',qual)}catch(e){}layout()}
+function layout3d(asp){const q=QUAL[qual],d=Math.min(dpr,q.dpr);document.documentElement.classList.toggle('lowfx',!!q.lo);
+  let w=Math.round(cssW*d*q.ss),h=Math.round(cssH*d*q.ss);const cap=Math.min(LOWMEM?1.8e6:3.4e6,q.cap||Infinity);if(w*h>cap){const k=Math.sqrt(cap/(w*h));w=Math.round(w*k);h=Math.round(h*k)}
   renderer.setPixelRatio(d);renderer.setSize(cssW,cssH,false);rtColor.setSize(w,h);rtNorm.setSize(w,h);rtEdge.setSize(w,h);
   const px=w/cssW;edgeMat.uniforms.texel.value.set(1/w,1/h);edgeMat.uniforms.thick.value=1.6*px;edgeMat.uniforms.thin.value=Math.max(1,.75*px);
   outMat.uniforms.off.value.set(.25*(w/(cssW*d))/w,.25*(h/(cssH*d))/h);
