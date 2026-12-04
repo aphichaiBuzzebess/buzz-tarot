@@ -281,6 +281,108 @@ function drawPrayBooth(res){const c=boothCanvas(res),GD=['#FFC93C','#D98A0E','#F
   for(const x of[196,404]){toon(R4(x-9,598,18,32,4),['#FFE9A8','#E0C070','#fff'],{lw:4,ox:-2,oy:0});toon(E(x,588,6,11),['#FFB23F','#E8762A','#FFE7A0'],{lw:3,ox:-1,oy:-1})}
   bee(466,612,.3,{eyes:'sleepy',mouth:'smile',blush:1,hands:[[-60,40],[60,40]]});
   return c}
+// 2D daruma (hub art + result slip): red egg body, cream face, bold brows, mustache, gold honeycomb emblem. eyes: how many are painted (viewer's left first)
+function daruma2d(x,y,s,o={}){const RB=o.body||['#E8364A','#A8182E','#FF8A96'];g.save();g.translate(x,y);g.scale(s,s);
+  toon(E(0,0,100,112),RB,{lw:7,ox:-12,oy:-12,hl:[-46,-62,16,30,-.5]});
+  toon(E(0,-28,66,56),['#FFF4E0','#E8D8BC','#fff'],{lw:5,ox:-4,oy:-4});g.save();g.lineWidth=4;g.strokeStyle='#FFC93C';E(0,-28,72,62)();g.stroke();g.restore();
+  for(const sd of[-1,1])line([[sd*12,-62],[sd*34,-76],[sd*56,-64]],9);
+  for(const sd of[-1,1]){const ex=sd*28,ey=-38;toon(C(ex,ey,17),['#FFFFFF','#E0E6EE','#fff'],{lw:4,ox:-1,oy:-1});
+    if((o.eyes||0)>=(sd<0?1:2)){g.fillStyle=INK;g.beginPath();g.arc(ex,ey,12,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex-4,ey-5,3.2,0,TAU);g.fill()}}
+  toon(E(0,-14,7,5),['#F2B8A0','#D99080','#fff'],{lw:3,ox:-1,oy:-1});for(const sd of[-1,1])line([[sd*4,-6],[sd*22,-2],[sd*38,-14]],6);
+  g.save();g.lineWidth=4;g.strokeStyle='#8A7A6A';for(const bx of[-22,-7,8,23]){g.beginPath();g.arc(bx,10,7,.2,Math.PI*1.4);g.stroke()}g.restore();
+  toon(hexP(0,60,26),['#FFC93C','#D98A0E','#FFF0A0'],{lw:4,ox:-2,oy:-3});toon(hexP(0,60,12),['#E8364A','#A8182E','#FF8A96'],{lw:3,ox:-1,oy:-1});
+  for(const sd of[-1,1]){g.save();g.lineWidth=6;g.lineCap='round';g.strokeStyle='#FFC93C';g.beginPath();g.arc(sd*70,32,13,sd<0?-.6:Math.PI-.9,sd<0?Math.PI*.9:Math.PI*2.1);g.stroke();g.restore()}
+  g.restore()}
+// ตาดารุมะ booth: a two-step wooden stand with a purple cushion, a big daruma with one eye painted, small darumas, paper lanterns and the bee with a brush
+function drawDarumaBooth(res){const c=boothCanvas(res),WD=['#C98A4B','#94582A','#E8B47C'],PU=['#7A4AE0','#4A2596','#B79CFF'];
+  g.fillStyle='rgba(10,4,24,.45)';g.beginPath();g.ellipse(300,712,250,30,0,0,TAU);g.fill();
+  // hanging round lanterns on a rope
+  line([[30,70],[300,100],[570,70]],4);for(const[x,y]of[[90,80],[510,80]]){line([[x,y],[x,y+26]],4);toon(E(x,y+66,40,44),['#E8364A','#A8182E','#FF8A96'],{lw:5,ox:-5,oy:-5,hl:[x-14,y+50,7,14,-.3]});
+    for(const dy of[-18,0,18])line([[x-38,y+66+dy],[x+38,y+66+dy]],2,'rgba(26,16,51,.35)');toon(R4(x-16,y+18,32,10,4),GOLDD,{lw:3,ox:-1,oy:-1});toon(R4(x-16,y+106,32,10,4),GOLDD,{lw:3,ox:-1,oy:-1})}
+  // stand: two wooden steps, purple cushion on top
+  toon(R4(60,610,480,94,10),WD,{lw:8,ox:-10,oy:-6,hl:[150,630,60,8]});toon(R4(110,548,380,68,10),WD,{lw:7,ox:-8,oy:-5});
+  toon(R4(170,520,260,40,18),PU,{lw:6,ox:-6,oy:-4,hl:[230,528,40,6]});for(const x of[178,422])toon(C(x,552,8),GOLDD,{lw:3,ox:-1,oy:-1});
+  // small darumas on the lower step, big one in the middle
+  daruma2d(112,556,.55,{eyes:2,body:['#F4F0FF','#C9C2DE','#fff']});daruma2d(488,556,.55,{eyes:2,body:['#FFD84A','#E39A12','#FFF6B8']});
+  daruma2d(300,382,1.42,{eyes:1});
+  // sign
+  toon(R4(206,120,188,52,14),['#FFF4D6','#E8D0A0','#fff'],{lw:6,ox:-4,oy:-4});g.textAlign='center';g.textBaseline='middle';g.font='600 30px Mitr,sans-serif';g.fillStyle='#A8182E';g.fillText('ตาดารุมะ',300,147);
+  // bee holding a brush, on the right step
+  bee(470,640,.27,{eyes:'happy',mouth:'smile',blush:1,hands:[[-110,-20],[100,104]]});rod([408,608],[436,560],5,'#8A5A2E');toon(E(404,616,6,11,.5),['#1A1033','#000','#4A3A60'],{lw:2,ox:0,oy:0});
+  return c}
+// 2D beckoning cat (hub art + result slip), after the Designer's reference art: big round head, closed happy eyes, ω mouth, dark nose,
+// one paw raised and curled, a gold koban held in the other. White is calico: orange left ear, black right ear, spots on head, body and arm. col: white|red|gold|pink|black
+// palette from the Designer's spec (main, shade, highlight)
+const NK2={white:['#FFF4DA','#E8DCC0','#FFFFFF'],red:['#E0505F','#8E1A2C','#FF8A98'],gold:['#FFD23F','#D98A0E','#FFF2A8'],pink:['#FFB8D2','#E86A96','#FFE6F0'],black:['#2A2540','#1A1033','#4A4370']};
+function neko2d(x,y,s,o={}){const col=o.col||'white',B=NK2[col],cal=col==='white',K=col==='black'?'#FFC93C':INK,PNK=['#FF9EC2','#D9668F','#FFE0EC'],GLD=['#FFC93C','#D98A0E','#FFF2A8'],OR='#F2A33A',BK='#2A2540';
+  const spots=(path,list)=>{g.save();path();g.clip();for(const[c,sx,sy,rx,ry,r]of list){g.fillStyle=c;E(sx,sy,rx,ry,r||0)();g.fill()}g.restore();g.save();g.lineWidth=7;g.strokeStyle=INK;path();g.stroke();g.restore()};
+  g.save();g.translate(x,y);g.scale(s,s);
+  line([[62,70],[104,48],[112,6]],28);line([[62,70],[104,48],[112,6]],18,cal?OR:B[0]);   // tail
+  toon(E(0,40,78,62),B,{lw:7,ox:-10,oy:-8,hl:[-40,14,12,20,-.4]});
+  if(cal)spots(E(0,40,78,62),[[OR,-74,30,20,26],[BK,74,72,18,22]]);else toon(E(0,54,44,36),['#FFF8EE','#E8DCC8','#fff'],{lw:4,ox:-4,oy:-4});
+  for(const sd of[-1,1]){toon(E(sd*30,96,24,13),B,{lw:5,ox:-3,oy:-3});for(const t of[-7,7])line([[sd*30+t,91],[sd*30+t,99]],3,K)}
+  // raised paw (beckoning) on the viewer's left: upper arm + forearm, curled paw with toe lines
+  {const arm=[[-58,16],[-92,-12],[-108,-56]];line(arm,46);line(arm,33,B[0]);if(cal){g.fillStyle=OR;E(-98,-30,11,13,.5)();g.fill()}}   // one smooth arm from the shoulder up beside the head
+  // koban: gold oval with a rim and engraved lines, held by the lower paw
+  toon(E(58,40,30,42,.15),GLD,{lw:6,ox:-5,oy:-5,hl:[48,22,6,14,.15]});g.save();g.lineWidth=3;g.strokeStyle='#D98A0E';E(58,40,22,33,.15)();g.stroke();for(const dy of[-10,0,10])line([[50,40+dy],[66,42+dy]],3,'#D98A0E');g.restore();
+  toon(C(42,70,18),B,{lw:5,ox:-3,oy:-3});for(const t of[-6,4])line([[42+t,58],[44+t,66]],3,K);
+  // ears (calico: orange left, black right) and head
+  for(const sd of[-1,1]){const ec=cal?(sd<0?[OR,'#C97A1A','#FFC870']:[BK,'#1A1033','#4A4370']):B;toon(POLY([[sd*84,-104],[sd*68,-172],[sd*24,-140]]),ec,{lw:6,ox:-3,oy:-3});toon(POLY([[sd*72,-116],[sd*66,-152],[sd*40,-134]]),PNK,{lw:0,ox:0,oy:0})}
+  toon(E(0,-74,92,76),B,{lw:7,ox:-10,oy:-8,hl:[-48,-116,16,12,-.5]});
+  if(cal)spots(E(0,-74,92,76),[[OR,-72,-132,54,42,-.5],[BK,72,-130,50,40,.5]]);
+  toon(C(-112,-88,25),B,{lw:6,ox:-4,oy:-4});for(const t of[-9,0,9])line([[-112+t,-110],[-112+t,-98]],3.5,K);   // curled paw with toe lines
+  // face
+  for(const sd of[-1,1])line([[sd*34-15,-74],[sd*34,-88],[sd*34+15,-74]],7,K);
+  g.save();g.globalAlpha=.55;g.fillStyle='#FF7FA8';for(const sd of[-1,1]){E(sd*58,-52,14,9)();g.fill()}g.restore();
+  toon(E(0,-58,9,6),col==='black'?['#FF9EC2','#D9668F','#FFE0EC']:['#2A2540','#1A1033','#5A5080'],{lw:2,ox:-1,oy:-1});line([[-15,-46],[-7,-39],[0,-46],[7,-39],[15,-46]],5,K);
+  // collar and bell
+  toon(E(0,-2,62,12),col==='red'?GLD:['#C8283E','#8E1A2C','#E0505F'],{lw:5,ox:-2,oy:-3});toon(C(0,10,14),GLD,{lw:4,ox:-2,oy:-2,hl:[-4,5,4,4]});line([[0,12],[0,20]],3);toon(C(0,10,3),['#1A1033','#1A1033','#1A1033'],{lw:0,ox:0,oy:0});
+  g.restore()}
+// 2D นางกวัก, after the Designer's spec and reference art: seated พับเพียบ, calm face with gently closed eyes, dark-brown hair with a gold band on the bun
+// and a white flower, cream short-sleeved blouse, red sabai over her left shoulder with its end hanging at her side, gold collar and belt, green skirt in two folds;
+// right hand raised at shoulder height, palm down with the fingers curled (the Thai beckon), left hand holding a gold money bag on the lap. Kept gentle and respectful
+const NW2={skin:['#F5CBA0','#E0A87A','#FFE3C4'],hair:['#4A3226','#2E1E16','#7A5A44'],red:['#B23A48','#7E1A26','#D85060'],green:['#4F8A50','#2F6034','#7AB070'],gold:['#FFC93C','#D98A0E','#FFF2A8'],cream:['#FFF4DA','#E8DCC0','#FFFFFF']};
+function nangkwak2d(x,y,s){const P=NW2;g.save();g.translate(x,y);g.scale(s,s);
+  toon(C(0,-150,26),P.hair,{lw:6,ox:-3,oy:-3,hl:[-10,-162,8,5]});toon(E(0,-130,24,6),P.gold,{lw:4,ox:-1,oy:-1});   // bun with a gold band
+  toon(POLY([[42,-14],[68,-8],[98,92],[72,98]]),P.red,{lw:5,ox:-3,oy:-3});   // sabai end hanging at her side
+  toon(E(44,78,62,38),P.green,{lw:7,ox:-8,oy:-6});toon(E(98,98,18,10,-.2),P.skin,{lw:5,ox:-2,oy:-2});   // back fold and the tucked foot
+  toon(E(-22,72,76,46),P.green,{lw:7,ox:-10,oy:-6,hl:[-60,52,22,8,-.1]});
+  for(const[dx,dy]of[[-70,74],[-40,94],[-6,96],[-30,58],[20,84],[60,96],[84,76]]){g.fillStyle='#FFC93C';g.beginPath();g.arc(dx,dy,4,0,TAU);g.fill()}
+  toon(E(0,8,54,54),P.cream,{lw:6,ox:-6,oy:-5});for(const sd of[-1,1])toon(E(sd*46,-14,18,16),P.cream,{lw:5,ox:-3,oy:-3});
+  toon(POLY([[20,-52],[46,-36],[-34,58],[-60,42]]),P.red,{lw:5,ox:-3,oy:-3});   // sabai over her left shoulder
+  toon(R4(-50,44,100,12,6),P.gold,{lw:4,ox:-1,oy:-1});toon(C(0,50,8),P.gold,{lw:3,ox:-1,oy:-1});   // gold belt
+  // raised right hand (viewer's left): upper arm, forearm up to shoulder height, bangle, palm turned down with curled fingers
+  line([[-50,-10],[-72,16],[-78,-40]],26);line([[-50,-10],[-72,16],[-78,-40]],17,P.skin[0]);line([[-88,-34],[-68,-34]],7,'#FFC93C');
+  toon(E(-84,-52,17,12,-.35),P.skin,{lw:5,ox:-2,oy:-2});for(const[fx,fy]of[[-100,-58],[-104,-50],[-102,-42]])toon(E(fx,fy,9,5,.55),P.skin,{lw:3,ox:-1,oy:-1});
+  // money bag on the lap with a flared top, held by the left hand with a bangle
+  toon(E(34,70,26,26),P.gold,{lw:6,ox:-4,oy:-4,hl:[24,60,6,9]});toon(POLY([[20,40],[34,48],[48,40],[44,28],[34,36],[24,28]]),P.gold,{lw:4,ox:-1,oy:-1});line([[22,46],[46,46]],5,'#8E1A2C');
+  line([[46,-10],[60,30],[30,58]],24);line([[46,-10],[60,30],[30,58]],15,P.skin[0]);line([[34,48],[44,60]],6,'#FFC93C');toon(C(26,60,11),P.skin,{lw:4,ox:-1,oy:-1});
+  // gold collar and pendant
+  const arc=[...Array(9)].map((_,i)=>{const t=Math.PI*(i/8);return[Math.cos(t)*36,-40+Math.sin(t)*16]});line(arc,14);line(arc,9,'#FFC93C');toon(C(0,-22,7),P.gold,{lw:3,ox:-1,oy:-1});
+  // ears, head, hair with a centre peak, calm face
+  for(const sd of[-1,1])toon(C(sd*56,-78,11),P.skin,{lw:5,ox:-2,oy:-2});
+  toon(C(0,-82,56),P.skin,{lw:7,ox:-8,oy:-6,hl:[-28,-104,10,8]});
+  toon(()=>{const a=.32,ex=57*Math.cos(a),ey=-82-57*Math.sin(a);g.beginPath();g.moveTo(-ex,ey);g.arc(0,-82,57,Math.PI+a,-a);g.quadraticCurveTo(28,-122,0,-108);g.quadraticCurveTo(-28,-122,-ex,ey);g.closePath()},P.hair,{lw:6,ox:-3,oy:-3,hl:[-24,-126,12,5,-.3]});
+  for(const sd of[-1,1]){line([[sd*22-10,-96],[sd*22,-100],[sd*22+10,-97]],3);line([[sd*22-10,-82],[sd*22,-76],[sd*22+10,-82]],5)}
+  g.save();g.globalAlpha=.5;g.fillStyle='#FF8FA8';for(const sd of[-1,1]){E(sd*36,-64,10,6)();g.fill()}g.restore();line([[-3,-68],[3,-68]],3,'#C08060');line([[-8,-58],[0,-54],[8,-58]],4);
+  for(let i=0;i<5;i++){const a=i/5*TAU-Math.PI/2;toon(C(24+Math.cos(a)*9,-150+Math.sin(a)*9,7),P.cream,{lw:3,ox:-1,oy:-1})}toon(C(24,-150,5),P.gold,{lw:2,ox:0,oy:0});   // flower
+  g.restore()}
+// กวักเรียกโชค booth: a little shop front with a tiled awning and short indigo noren, the lucky cat and นางกวัก on a red cushion, the bee beckoning back
+function drawNekoBooth(res){const c=boothCanvas(res),WD=['#C98A4B','#94582A','#E8B47C'],RED=['#E8364A','#A8182E','#FF8A96'];
+  g.fillStyle='rgba(10,4,24,.45)';g.beginPath();g.ellipse(300,712,250,30,0,0,TAU);g.fill();
+  for(const x of[78,522])rod([x,150],[x,640],16,'#94582A');
+  toon(POLY([[30,158],[570,158],[520,92],[80,92]]),['#3B4A9E','#232C66','#6A7AD0'],{lw:7,ox:-6,oy:-6});
+  for(let i=0;i<7;i++){const x=104+i*65;line([[x,98],[x-14,154]],3,'rgba(26,16,51,.45)')}
+  toon(R4(54,150,492,24,6),WD,{lw:6,ox:-4,oy:-3});
+  for(const[x,w]of[[96,128],[236,128],[376,128]])toon(R4(x,176,w,92,4),['#2E3F8F','#1E2A66','#5468C8'],{lw:5,ox:-4,oy:-4});
+  toon(R4(196,40,208,52,14),['#FFF4D6','#E8D0A0','#fff'],{lw:6,ox:-4,oy:-4});g.textAlign='center';g.textBaseline='middle';g.font='600 30px Mitr,sans-serif';g.fillStyle='#A8182E';g.fillText('กวักเรียกโชค',300,67);
+  // counter and cushion
+  toon(R4(64,560,472,112,10),WD,{lw:8,ox:-10,oy:-6,hl:[150,580,60,8]});toon(R4(46,536,508,32,8),WD,{lw:7,ox:-6,oy:-4});
+  for(const x of[200,300,400]){toon(E(x,616,20,28),['#FFC93C','#D98A0E','#FFF0A0'],{lw:4,ox:-2,oy:-2});g.save();g.lineWidth=2.5;g.strokeStyle='#D98A0E';E(x,616,12,19)();g.stroke();g.restore()}
+  toon(R4(110,500,380,44,20),RED,{lw:6,ox:-6,oy:-4,hl:[180,508,50,6]});for(const x of[118,482])toon(C(x,532,8),GOLDD,{lw:3,ox:-1,oy:-1});
+  neko2d(208,402,1.0,{col:'white'});nangkwak2d(408,418,.84);
+  bee(500,656,.26,{eyes:'happy',mouth:'smile',blush:1,hands:[[-110,-20],[96,-112]]});
+  return c}
 function drawPoeBooth(res){const c=drawSiamBooth(res,'poe');return c}
 /* result slips (same 408x680 footprint as the เซียมซี slip) */
 function slipBase(T,head,col){const c=document.createElement('canvas');c.width=816;c.height=1360;g=c.getContext('2d');g.scale(2,2);const W=408,H=680;
@@ -530,20 +632,21 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='12ad11d9c2';// stamped by tools/check.js before each deploy; every js/ file carries the same id
-const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree',pray:'pray'},booting={};
+const BUILD='e3b9f01f3b';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree',pray:'pray',daruma:'daruma',neko:'neko'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
 function loadScript(src,ready){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;
   s.onload=()=>{if(ready())return ok();if(window.__stale&&!reloadedFor(BUILD))return location.reload();s.remove();no(new Error(src))};
   s.onerror=()=>{s.remove();no(new Error(src))};document.head.appendChild(s)})}
 function loadEngine(){return engineP||(engineP=loadScript(THREE_URL,()=>!!window.THREE).then(()=>loadScript('js/engine.js',()=>typeof renderer!=='undefined')).catch(e=>{engineP=null;throw e}))}
-function loadBooth(m){const f=BOOTH_FILE[m];return booting[f]||(booting[f]=loadEngine().then(()=>loadScript('js/'+f+'.js',()=>!!BOOTH[m])).catch(e=>{delete booting[f];throw e}))}
+// a booth file builds its scene visible; a hover preload can finish while the player is already inside another booth, so hide the new booths unless one is being played (keeping the shared paint-cursor class as it was)
+function loadBooth(m){const f=BOOTH_FILE[m];return booting[f]||(booting[f]=loadEngine().then(()=>{const had=new Set(Object.keys(BOOTH));return loadScript('js/'+f+'.js',()=>!!BOOTH[m]).then(()=>{const app=$('#app').classList,rub=app.contains('rub');for(const[k,bb]of Object.entries(BOOTH))if(!had.has(k)&&k!==mode)bb.hide();app.toggle('rub',rub)})}).catch(e=>{delete booting[f];throw e}))}
 // reload at most once per build, so a server that still mixes versions shows the error instead of reloading forever
 function reloadedFor(id){try{if(sessionStorage.getItem('buzzReload')===id)return true;sessionStorage.setItem('buzzReload',id)}catch(e){}return false}
 function popIn(grp){grp.visible=true;grp.scale.set(0,0,0);gsap.to(grp.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'})}
 function buildHub(){
-  const res=1.3;$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));$('#bcR').prepend(drawTreeBooth(res));$('#bcW').prepend(drawPrayBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
+  const res=1.3;$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));$('#bcR').prepend(drawTreeBooth(res));$('#bcW').prepend(drawPrayBooth(res));$('#bcD').prepend(drawDarumaBooth(res));$('#bcN').prepend(drawNekoBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
   const hl=$('#hlights');let h='';const cols=['#FFE45C','#FF7AB8','#5AD7FF','#7CF06E','#FF9A4C'];
   for(const[y0,sag,n]of[[14,7,13],[22,6,11]])for(let i=0;i<n;i++){const t=i/(n-1),x=2+t*96,y=y0+Math.sin(t*Math.PI)*sag;h+=`<i style="left:${x}%;top:${y}%;--c:${cols[i%5]};animation-delay:${-(i*.37)%2}s"></i>`}
   hl.innerHTML=h;

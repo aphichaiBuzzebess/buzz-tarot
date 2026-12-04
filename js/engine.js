@@ -1,5 +1,5 @@
 /* Buzz Tarot · engine.js — three.js renderer, outlines, shared 3D pieces; loaded with the first booth (or when the hub is idle) */
-if(typeof BUILD==='undefined'||BUILD!=='12ad11d9c2'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='e3b9f01f3b'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
 const renderer=new THREE.WebGLRenderer({canvas:glC,antialias:false,alpha:true,powerPreference:'high-performance'});
 renderer.useLegacyLights=true;renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,100),CY=.45;
@@ -94,7 +94,9 @@ function leave(){
   gsap.to('#panel',{yPercent:130,duration:.3,onComplete(){gsap.set('#panel',{visibility:'hidden'})}});gsap.to('#pillars',{opacity:0,duration:.3});
   gsap.to('#curtain',{opacity:0,duration:.3,onComplete(){gsap.set('#curtain',{visibility:'hidden'})}});
   for(const bb of Object.values(BOOTH))bb.leave?.();
-  slipGrp.visible=false;slipGlow.visible=false;tipGlow.material.opacity=0;dealt=[];SFX.pop();showHub();
+  slipGrp.visible=false;slipGlow.visible=false;tipGlow.material.opacity=0;dealt=[];
+  // the hub does not render 3D, so wipe the booth's last frame: otherwise it shows through while the hub fades out into the next booth
+  renderer.setRenderTarget(null);renderer.clear();SFX.pop();showHub();
 }
 $('#back').addEventListener('click',e=>{e.stopPropagation();if(mode!=='hub'&&S!=='entering')goHub()});
 // HUD back and the browser/phone back gesture both return to the hub, in any state: entering a booth pushes one history entry
