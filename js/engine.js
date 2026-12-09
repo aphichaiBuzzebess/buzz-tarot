@@ -1,5 +1,5 @@
 /* Buzz Tarot · engine.js — three.js renderer, outlines, shared 3D pieces; loaded with the first booth (or when the hub is idle) */
-if(typeof BUILD==='undefined'||BUILD!=='b690c6cf72'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='2404e2bea9'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
 const renderer=new THREE.WebGLRenderer({canvas:glC,antialias:false,alpha:true,powerPreference:'high-performance'});
 renderer.useLegacyLights=true;renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,100),CY=.45;
@@ -52,7 +52,8 @@ function beeMascot(parent,pos,rotY,scale,side,outfit){
 const key=new THREE.DirectionalLight(0xffffff,1.05);key.position.set(-3,5,6);scene.add(key);
 const hemi=new THREE.HemisphereLight(0xffffff,0x3a2050,.55);scene.add(hemi);
 const fill=new THREE.DirectionalLight(0xffffff,.25);fill.position.set(4,1,3);scene.add(fill);
-const rtColor=new THREE.WebGLRenderTarget(2,2,{samples:LOWMEM?2:4});
+// no MSAA on desktop: the frame is drawn 1.5x oversized and averaged down, and the ink pass paints over every silhouette, so 4x MSAA only added ~45% to the GPU time
+const rtColor=new THREE.WebGLRenderTarget(2,2,{samples:LOWMEM?2:0});
 const rtNorm=new THREE.WebGLRenderTarget(2,2);rtNorm.depthTexture=new THREE.DepthTexture(2,2);rtNorm.depthTexture.type=THREE.UnsignedIntType;
 const rtEdge=new THREE.WebGLRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
 const normMat=new THREE.MeshNormalMaterial();
@@ -61,7 +62,10 @@ const edgeMat=new THREE.ShaderMaterial({vertexShader:VS,depthTest:false,depthWri
   fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D tColor,tNorm,tDepth;uniform vec2 texel;uniform float cn,cf,thick,thin;uniform vec3 ink;
   float ld(vec2 uv){float z=texture2D(tDepth,uv).x*2.-1.;return 2.*cn*cf/(cf+cn-z*(cf-cn));}
   void main(){vec4 c=texture2D(tColor,vUv);vec4 s0=texture2D(tNorm,vUv);float a0=s0.a;float sil=0.;
-   for(int i=0;i<12;i++){float an=float(i)*.5235988;vec2 d=vec2(cos(an),sin(an))*texel;sil=max(sil,abs(texture2D(tNorm,vUv+d*thick).a-a0));sil=max(sil,abs(texture2D(tNorm,vUv+d*thick*.55).a-a0));}
+   // 8 taps on the outer ring first; empty background (most of the screen) stops here, only pixels near an edge pay for the inner ring
+   for(int i=0;i<8;i++){float an=float(i)*.7853982+.2;vec2 d=vec2(cos(an),sin(an))*texel;sil=max(sil,abs(texture2D(tNorm,vUv+d*thick).a-a0));}
+   if(sil>0.){for(int i=0;i<8;i++){float an=float(i)*.7853982;vec2 d=vec2(cos(an),sin(an))*texel;sil=max(sil,abs(texture2D(tNorm,vUv+d*thick*.55).a-a0));}}
+   else if(a0<.5){gl_FragColor=c;return;}
    float e=0.;
    if(a0>.5){vec3 n0=s0.rgb*2.-1.;float d0=ld(vUv);
      for(int i=0;i<8;i++){float an=float(i)*.7853982;vec2 o=vec2(cos(an),sin(an))*texel*thin;vec4 s=texture2D(tNorm,vUv+o);

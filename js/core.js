@@ -634,7 +634,7 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='b690c6cf72';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BUILD='2404e2bea9';// stamped by tools/check.js before each deploy; every js/ file carries the same id
 const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree',pray:'pray',daruma:'daruma',neko:'neko'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
@@ -648,7 +648,8 @@ function loadBooth(m){const f=BOOTH_FILE[m];return booting[f]||(booting[f]=loadE
 function reloadedFor(id){try{if(sessionStorage.getItem('buzzReload')===id)return true;sessionStorage.setItem('buzzReload',id)}catch(e){}return false}
 function popIn(grp){grp.visible=true;grp.scale.set(0,0,0);gsap.to(grp.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'})}
 function buildHub(){
-  const res=1.3;$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));$('#bcR').prepend(drawTreeBooth(res));$('#bcW').prepend(drawPrayBooth(res));$('#bcD').prepend(drawDarumaBooth(res));$('#bcN').prepend(drawNekoBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
+  // booth art is drawn at roughly the size it is shown (max ~220 css px wide), not at a fixed 780px: ten oversized canvases cost startup time and video memory
+  const res=Math.min(1.3,Math.max(.62,.42*Math.min(devicePixelRatio||1,2)+.1));$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));$('#bcR').prepend(drawTreeBooth(res));$('#bcW').prepend(drawPrayBooth(res));$('#bcD').prepend(drawDarumaBooth(res));$('#bcN').prepend(drawNekoBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
   const hl=$('#hlights');let h='';const cols=['#FFE45C','#FF7AB8','#5AD7FF','#7CF06E','#FF9A4C'];
   for(const[y0,sag,n]of[[14,7,13],[22,6,11]])for(let i=0;i<n;i++){const t=i/(n-1),x=2+t*96,y=y0+Math.sin(t*Math.PI)*sag;h+=`<i style="left:${x}%;top:${y}%;--c:${cols[i%5]};animation-delay:${-(i*.37)%2}s"></i>`}
   hl.innerHTML=h;
@@ -693,9 +694,16 @@ addEventListener('keydown',e=>{const bb=BOOTH[mode];if(bb&&bb.keydown&&bb.keydow
 
 /* ================= Main loop ================= */
 let last=performance.now(),tm=0;
+/* ?perf=1 shows a small readout (fps, slowest frame, render size, quality step, GPU) so a slow machine can report real numbers */
+const PERF=/[?&]perf\b/.test(location.search);let pfN=0,pfMax=0,pfT=performance.now(),pfEl=null;
+function perfTick(now,raw){if(!pfEl){pfEl=document.createElement('div');pfEl.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99999;padding:6px 8px;background:rgba(0,0,0,.72);color:#9f9;font:11px/1.35 monospace;white-space:pre;pointer-events:none;border-radius:6px';document.body.appendChild(pfEl)}
+  pfN++;if(raw<.5&&raw>pfMax)pfMax=raw;if(now-pfT<500)return;
+  let gpu='?';try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');gpu=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'?'}catch(e){}
+  const q=typeof QUAL!=='undefined'?`step ${qual}/${QUAL.length-1}${QUAL[qual].lo?' lowfx':''}`:'hub (no 3D)';
+  pfEl.textContent=`${Math.round(pfN*1000/(now-pfT))} fps · slowest ${Math.round(pfMax*1000)} ms · ${mode}\n${q} · dpr ${dpr} · ${typeof rtColor!=='undefined'?rtColor.width+'x'+rtColor.height:'-'}\n${gpu.replace(/^ANGLE \(|\)$/g,'').slice(0,80)}`;pfN=0;pfMax=0;pfT=now}
 function frame(){
   const now=performance.now();if(now-last<12.5){requestAnimationFrame(frame);return}// at most ~80 frames a second: 120/144Hz screens would draw the 4-pass 3D frame twice as often for no visible gain
-  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;tm+=dt;
+  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;tm+=dt;if(PERF)perfTick(now,raw);
   if(mode==='hub'||typeof renderer==='undefined'){updFx(dt);drawFx();requestAnimationFrame(frame);return}
   qualTick(raw);
   cam.position.z=L.dist*(1-CFG.camPush*W.push);shadow.material.opacity=0;
@@ -712,7 +720,8 @@ function frame(){
   cam.layers.enableAll();renderer.setRenderTarget(rtColor);renderer.clear();renderer.render(scene,cam);
   cam.layers.set(0);scene.overrideMaterial=normMat;renderer.setRenderTarget(rtNorm);renderer.clear();renderer.render(scene,cam);scene.overrideMaterial=null;cam.layers.enableAll();
   edgeMat.uniforms.tColor.value=rtColor.texture;edgeMat.uniforms.tNorm.value=rtNorm.texture;edgeMat.uniforms.tDepth.value=rtNorm.depthTexture;edgeMat.uniforms.cn.value=cam.near;edgeMat.uniforms.cf.value=cam.far;
-  quad.material=edgeMat;renderer.setRenderTarget(rtEdge);renderer.render(quadS,quadC);quad.material=outMat;renderer.setRenderTarget(null);renderer.render(quadS,quadC);
+  quad.material=edgeMat;renderer.setRenderTarget(rtEdge);renderer.render(quadS,quadC);
+  quad.material=outMat;renderer.setRenderTarget(null);renderer.render(quadS,quadC);
   drawFx();requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{layout();BOOTH[mode]?.resize?.()});
