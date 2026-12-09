@@ -1,5 +1,5 @@
 /* Buzz Tarot · cookie.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='2404e2bea9'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7b5bb85848'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== คุกกี้เสี่ยงทาย: [tier, message] (original) ===== */
 const COOKIES=[
  [4,'วันนี้คือวันของคุณ สิ่งที่ตั้งใจจะสำเร็จเกินคาด'],[4,'โชคใหญ่กำลังเดินทางมา เปิดประตูรอรับไว้เลย'],[4,'มีข่าวดีที่ทำให้ยิ้มได้ทั้งวัน'],[4,'คนที่คุณคิดถึง ก็กำลังคิดถึงคุณอยู่เหมือนกัน'],[4,'ความพยายามที่ผ่านมากำลังจะออกดอกออกผล'],

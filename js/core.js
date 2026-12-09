@@ -383,6 +383,24 @@ function drawNekoBooth(res){const c=boothCanvas(res),WD=['#C98A4B','#94582A','#E
   neko2d(208,402,1.0,{col:'white'});nangkwak2d(408,418,.84);
   bee(500,656,.26,{eyes:'happy',mouth:'smile',blush:1,hands:[[-110,-20],[96,-112]]});
   return c}
+function drawGamesBooth(res){const c=boothCanvas(res),WD=['#C98A4B','#94582A','#E8B47C'],GR=['#4FAE50','#2F7A3A','#8ED88A'],RD=['#E8364A','#A8182E','#FF8A96'],GO=['#FFD23F','#D98A0E','#FFF0A0'];
+  g.fillStyle='rgba(10,4,24,.45)';g.beginPath();g.ellipse(300,712,250,30,0,0,TAU);g.fill();
+  for(const x of[78,522])rod([x,150],[x,640],16,'#94582A');
+  toon(R4(100,176,400,330,14),['#CDEFA0','#9ADB7A','#F2FFD0'],{lw:8,ox:-8,oy:-6});
+  g.save();R4(100,176,400,330,14)();g.clip();toon(E(180,520,200,110),['#7CC86C','#4FAE50','#A8E898'],{lw:6,ox:-4,oy:-4});toon(E(440,530,190,100),['#5FB258','#3F8A3C','#8ED88A'],{lw:6,ox:-4,oy:-4});
+  toon(C(430,238,30),GO,{lw:6,ox:-4,oy:-5});for(const[x,y,s]of[[190,230,1],[300,276,.7]]){toon(E(x,y,46*s,20*s),['#fff','#DDE6F5','#fff'],{lw:5,ox:-3,oy:-3})}
+  toon(C(236,300,22),RD,{lw:5,ox:-3,oy:-4});toon(E(236,280,12,5),GR,{lw:4,ox:-2,oy:-2});toon(E(330,350,16,32,.3),GO,{lw:5,ox:-3,oy:-3});toon(E(318,370,12,26,-.3),GR,{lw:4,ox:-2,oy:-2});
+  g.restore();
+  toon(POLY([[30,158],[570,158],[520,92],[80,92]]),GR,{lw:7,ox:-6,oy:-6});
+  for(let i=0;i<7;i++){const x=104+i*65;toon(POLY([[x,98],[x+32,98],[x+26,154],[x-6,154]]),i%2?['#FFF4D6','#E8D0A0','#fff']:GR,{lw:3,ox:-2,oy:-2})}
+  toon(R4(54,150,492,24,6),WD,{lw:6,ox:-4,oy:-3});
+  toon(R4(216,40,168,52,14),['#FFF4D6','#E8D0A0','#fff'],{lw:6,ox:-4,oy:-4});g.textAlign='center';g.textBaseline='middle';g.font='600 30px Mitr,sans-serif';g.fillStyle='#2F7A3A';g.fillText('ซุ้มเกม',300,67);
+  toon(R4(64,560,472,112,10),WD,{lw:8,ox:-10,oy:-6,hl:[150,580,60,8]});toon(R4(46,536,508,32,8),WD,{lw:7,ox:-6,oy:-4});
+  for(const[x,w]of[[110,100],[250,100],[390,100]]){toon(R4(x,582,w,70,6),['#B77C3A','#8A5A1E','#DDA463'],{lw:5,ox:-3,oy:-3})}
+  for(const x of[132,170,208])toon(C(x,574,17),RD,{lw:4,ox:-2,oy:-3});for(const x of[272,310,348])toon(E(x,574,13,24),GO,{lw:4,ox:-2,oy:-3});
+  for(const x of[412,450,488-6])toon(C(x,574,17),RD,{lw:4,ox:-2,oy:-3});
+  bee(500,656,.26,{eyes:'happy',mouth:'smile',blush:1,hands:[[-110,-20],[96,-112]]});
+  return c}
 function drawPoeBooth(res){const c=drawSiamBooth(res,'poe');return c}
 /* result slips (same 408x680 footprint as the เซียมซี slip) */
 function slipBase(T,head,col){const c=document.createElement('canvas');c.width=816;c.height=1360;g=c.getContext('2d');g.scale(2,2);const W=408,H=680;
@@ -623,7 +641,7 @@ function say(t,pop=true){bubbleOn=true;$('#bubT').textContent=t;const b=$('#bubb
 function hush(){bubbleOn=false;gsap.to('#bubble',{autoAlpha:0,duration:.2})}
 function flash(x,y,peak,dur){const f=$('#flash');f.style.setProperty('--fx',x+'px');f.style.setProperty('--fy',y+'px');gsap.killTweensOf(f);gsap.fromTo(f,{opacity:Math.min(CFG.flashMax,peak),scale:.6},{opacity:0,scale:1.4,duration:dur,ease:'power2.out'})}
 function onTap(e){SFX.init();const bb=BOOTH[mode];if(bb)bb.tap(e)}
-$('#app').addEventListener('pointerdown',e=>{if(e.target.closest('#hud,#panel,#deck,#ctrl button,#hub'))return;onTap(e)});
+$('#app').addEventListener('pointerdown',e=>{if(e.target.closest('#hud,#panel,#deck,#ctrl button,#hub,#gm'))return;onTap(e)});
 function lightPillars(k,n){pillarsOn=true;pillarCard=k;const org=$('#pillars .org');org.querySelectorAll('.beam').forEach(b=>b.remove());org.style.setProperty('--pc',LUCK[k.tier].light);if(dealt.length>1)n=Math.min(n,5);
   for(let i=0;i<n;i++){const b=document.createElement('div');b.className='beam';const ang=(i-(n-1)/2)*((dealt.length>1?44:70)/(n-1));b.style.transform=`rotate(${ang}deg)`;b.style.width=(i%2?54:76)+'px';org.prepend(b);
     loop(gsap.fromTo(b,{opacity:.55},{opacity:rnd(.8,1),duration:rnd(.25,.5),yoyo:true,repeat:-1,ease:'sine.inOut'}))}
@@ -634,8 +652,8 @@ $('#again').addEventListener('click',e=>{e.stopPropagation();BOOTH[mode]?.again(
 let mode='hub';
 /* booths live in their own files (js/<file>.js) and are fetched the first time someone enters them.
    Each registers BOOTH[mode] = {start, tap, again, readStates, hide, stop, leave, frame, layout, inhale, head, ...}; MAS[mode] = its mascot. */
-const BUILD='2404e2bea9';// stamped by tools/check.js before each deploy; every js/ file carries the same id
-const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree',pray:'pray',daruma:'daruma',neko:'neko'},booting={};
+const BUILD='7b5bb85848';// stamped by tools/check.js before each deploy; every js/ file carries the same id
+const BOOTH={},MAS={},BOOTH_FILE={tarot:'tarot',siam:'shrine',poe:'shrine',color:'color',cookie:'cookie',gacha:'gacha',tree:'tree',pray:'pray',daruma:'daruma',neko:'neko',games:'games'},booting={};
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';let engineP=null;
 // a js/ file from a newer deploy marks the tab stale (window.__stale) and we reload once instead of running mixed versions
 function loadScript(src,ready){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;
@@ -649,7 +667,7 @@ function reloadedFor(id){try{if(sessionStorage.getItem('buzzReload')===id)return
 function popIn(grp){grp.visible=true;grp.scale.set(0,0,0);gsap.to(grp.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1.1,.4)'})}
 function buildHub(){
   // booth art is drawn at roughly the size it is shown (max ~220 css px wide), not at a fixed 780px: ten oversized canvases cost startup time and video memory
-  const res=Math.min(1.3,Math.max(.62,.42*Math.min(devicePixelRatio||1,2)+.1));$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));$('#bcR').prepend(drawTreeBooth(res));$('#bcW').prepend(drawPrayBooth(res));$('#bcD').prepend(drawDarumaBooth(res));$('#bcN').prepend(drawNekoBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
+  const res=Math.min(1.3,Math.max(.62,.42*Math.min(devicePixelRatio||1,2)+.1));$('#bcT').prepend(drawTarotBooth(res));$('#bcS').prepend(drawSiamBooth(res));$('#bcP').prepend(drawPoeBooth(res));$('#bcC').prepend(drawColorBooth(res));$('#bcK').prepend(drawCookieBooth(res));$('#bcG').prepend(drawGachaBooth(res));$('#bcR').prepend(drawTreeBooth(res));$('#bcW').prepend(drawPrayBooth(res));$('#bcD').prepend(drawDarumaBooth(res));$('#bcN').prepend(drawNekoBooth(res));$('#bcM').prepend(drawGamesBooth(res));document.querySelectorAll('.bc .lant').forEach(c=>{const l=drawLantern(res*1.2);c.width=l.width;c.height=l.height;c.getContext('2d').drawImage(l,0,0)});
   const hl=$('#hlights');let h='';const cols=['#FFE45C','#FF7AB8','#5AD7FF','#7CF06E','#FF9A4C'];
   for(const[y0,sag,n]of[[14,7,13],[22,6,11]])for(let i=0;i<n;i++){const t=i/(n-1),x=2+t*96,y=y0+Math.sin(t*Math.PI)*sag;h+=`<i style="left:${x}%;top:${y}%;--c:${cols[i%5]};animation-delay:${-(i*.37)%2}s"></i>`}
   hl.innerHTML=h;
@@ -704,7 +722,7 @@ function perfTick(now,raw){if(!pfEl){pfEl=document.createElement('div');pfEl.sty
 function frame(){
   const now=performance.now();if(now-last<12.5){requestAnimationFrame(frame);return}// at most ~80 frames a second: 120/144Hz screens would draw the 4-pass 3D frame twice as often for no visible gain
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;tm+=dt;if(PERF)perfTick(now,raw);
-  if(mode==='hub'||typeof renderer==='undefined'){updFx(dt);drawFx();requestAnimationFrame(frame);return}
+  if(mode==='hub'||typeof renderer==='undefined'||BOOTH[mode]?.no3d){updFx(dt);drawFx();BOOTH[mode]?.frame?.(dt);requestAnimationFrame(frame);return}// booths on a 2D canvas (no3d) skip the 3D passes entirely
   qualTick(raw);
   cam.position.z=L.dist*(1-CFG.camPush*W.push);shadow.material.opacity=0;
   const bb=BOOTH[mode];if(bb&&bb.frame)bb.frame(dt);
