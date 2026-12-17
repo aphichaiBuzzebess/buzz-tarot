@@ -1,5 +1,5 @@
 /* Buzz Tarot · pray.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='7b5bb85848'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='03224d3875'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== ไหว้พระขอพร: pick a wish topic, light three incense sticks, bow three times, then receive a blessing slip.
    The Buddha is kept calm and dignified: all gold, serene face, always the highest object in the scene. Blessings are random, for encouragement and fun ===== */
 const PW_TOPICS=[['work','การงาน'],['money','การเงิน'],['love','ความรัก'],['health','สุขภาพ'],['study','การเรียน']];
