@@ -1,6 +1,6 @@
 /* Buzz Tarot · games.js — ซุ้มเกม (booth, loaded on first entry by loadBooth()): farm mini-games on a 2D canvas.
    The objects are the site's 3D toon models baked into sprites (gsBake), so the games look like the booths. Three timed games: catcher, shooter, pest smasher. */
-if(typeof BUILD==='undefined'||BUILD!=='b2b2bb46a0'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='4836fe71fd'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 // a limb: thin cylinder from a to b with a round joint at b
 function gsLimb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);mk(sph(r,8,6),mat,b,null,null,parent);return m}
@@ -199,7 +199,7 @@ function gmTitle(){gmBgDirty=true;const g=GM_GAMES.find(x=>x.k===gmCur);smash(g.
 function gmReady(){S='gmReady';gmItems=[];gmParts=[];gmFloats=[];gmF.pose='idle';gmLeft=GM_TIME[gmCur];gmPlayed=0;gmScore=0;gmLives=3;shScore=0;
   const lim=`<div>จับเวลา ${GM_TIME[gmCur]} วินาที เล่นให้ได้คะแนนสูงสุด</div>`;
   if(gmCur==='catch')gmPanel(`<b>ชาวไร่รับผลผลิต</b><div>ลากนิ้ว เลื่อนเมาส์ หรือกด ← → เพื่อเลื่อนน้องผึ้ง</div>${gmImgs(GM_GOOD)}<div>รับผลผลิตใส่กระบุง</div>${gmImgs(GM_BAD)}<div>หลบศัตรูพืช โดนแล้วเสียหัวใจ 1 ดวง</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`);
-  else if(gmCur==='kart'){ktSetup();gmPanel(`<b>ผึ้งซิ่ง</b><div>แข่ง 3 รอบกับผึ้งอีก 5 ตัว ชิงอันดับ 1 · เข้าโค้งต้องเลี้ยวเอง</div><div>${ktTouch()?'นิ้วซ้ายเลื่อนคันโยกเพื่อเลี้ยว นิ้วขวากดค้างตอนเลี้ยวเพื่อดริฟต์':'← → (A D) หรือแตะค้างซ้าย/ขวาเพื่อเลี้ยว · กด Shift ค้างตอนเลี้ยวเพื่อดริฟต์'} ปล่อยแล้วได้บูสต์</div><div>ชนกล่องรังผึ้งรับไอเทม แล้ว${ktTouch()?'ปัดคันโยกขึ้นใช้ไปหน้า ปัดลงใช้ไปหลัง':'กดเว้นวรรค (↑ ใช้ไปหน้า ↓ ไปหลัง)'}</div>${ktGuide()}<div>น้ำหวาน +5 · แผ่นเหลืองเร่งความเร็ว · หอยเชอรี่ทำให้หมุน</div>${lim}<div class="btns"><button class="btn ghost" data-a="net">เล่นกับเพื่อน</button><button class="btn" data-a="go">เล่นคนเดียว</button></div>`);const p=$('#gover');if(p.scrollHeight>p.clientHeight)p.classList.add('tight')}
+  else if(gmCur==='kart'){ktSetup();gmPanel(`<b>ผึ้งซิ่ง</b><div>แข่ง 3 รอบกับผึ้งอีก 5 ตัว ชิงอันดับ 1 · เข้าโค้งต้องเลี้ยวเอง</div><div>${ktTouch()?'กดปุ่ม ◀ ▶ มุมซ้ายล่างเพื่อเลี้ยว กดปุ่มดริฟต์ค้างตอนเลี้ยว':'← → (A D) หรือแตะค้างซ้าย/ขวาเพื่อเลี้ยว · กด Shift ค้างตอนเลี้ยวเพื่อดริฟต์'} ปล่อยแล้วได้บูสต์</div><div>ชนกล่องรังผึ้งรับไอเทม แล้ว${ktTouch()?'กดปุ่มไอเทมมุมขวาล่าง':'กดเว้นวรรค (↑ ใช้ไปหน้า ↓ ไปหลัง)'}</div>${ktGuide()}<div>น้ำหวาน +5 · แผ่นเหลืองเร่งความเร็ว · หอยเชอรี่ทำให้หมุน</div>${lim}<div class="btns"><button class="btn ghost" data-a="net">เล่นกับเพื่อน</button><button class="btn" data-a="go">เล่นคนเดียว</button></div>`);const p=$('#gover');if(p.scrollHeight>p.clientHeight)p.classList.add('tight')}
   else if(gmCur==='shoot'){shSetup();gmPanel(`<b>ยิงผลิตผล</b><div>เล็งด้วยเมาส์ นิ้ว หรือกด ← → แล้วแตะหรือกดเว้นวรรคเพื่อยิง</div>${gmImgs(SH_TYPES)}<div>ยิงให้ผลผลิตชนิดเดียวกันติดกัน 3 ลูกขึ้นไปเพื่อเก็บเกี่ยว ลูกที่หลุดลอยจะได้โบนัส</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}else if(gmCur==='smash'){smSetup();gmPanel(`<b>บี้ศัตรูพืช</b><div>แตะศัตรูพืชที่โผล่ออกมาจากหลุมก่อนมันหนีไป กำจัดได้ตัวละ 10 คะแนน</div>${gmImgs(GM_BAD)}<div>ห้ามตีผลผลิต! ตีผิดเสียตัวละ 5 คะแนน</div>${gmImgs(['tomato','corn','carrot'])}<div>บนคอมพิวเตอร์กดเลข 1–9 หรือ Q W E / A S D / Z X C ตามตำแหน่งหลุมได้</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}else if(gmCur==='run'){rnSetup();gmPanel(`<b>รันนี่</b><div>น้องผึ้งวิ่งไปข้างหน้า 3 เลน กด ← → หรือ A D เปลี่ยนเลน บนมือถือปัดซ้ายขวาหรือแตะครึ่งซ้าย/ขวาของจอ ถนนมีเนินขึ้นลง ขึ้นเนินช้าลง ลงเนินเร็วขึ้น</div>${gmImgs(RN_CROPS)}<div>วิ่งผ่านผลผลิตเพื่อเก็บ ได้ชิ้นละ 10 คะแนน เก็บต่อเนื่องทุก 5 ชิ้นคะแนนคูณเพิ่ม สูงสุด x3</div>${gmImgs(GM_BAD)}<div>หลบศัตรูพืช! โดนแล้วเสียหัวใจ 1 ดวง เสีย 15 คะแนน และคอมโบหาย ครบ 3 ดวงเกมจบ กด ↑ หรือเว้นวรรค (มือถือปัดขึ้น) เพื่อกระโดดข้ามศัตรูพืชและท่อนไม้ที่ขวางทั้งถนน</div><div>รถพ่วงฟาร์ม! วิ่งขึ้นทางลาดไม้ไปบนรถพ่วงได้ บนพื้นรถมีผลผลิตให้เก็บ แต่ถ้าชนฟางมัดหน้ารถพ่วงตรงๆ เสียหัวใจ 1 ดวงและถูกเด้งไปเลนข้าง</div><div>เก็บลูกปีกทอง น้องผึ้งจะบินสูงยาวๆ ไม่ชนอะไรเลย เก็บผลผลิตกลางอากาศได้ แล้วค่อยร่อนลง</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}else if(gmCur==='fly'){hfSetup();gmPanel(`<b>ผึ้งบินเก็บน้ำหวาน</b><div>แตะหน้าจอ คลิกเมาส์ หรือกดเว้นวรรค (หรือ ↑ / W) เพื่อกระพือปีกให้ผึ้งบินขึ้น ถ้าไม่แตะผึ้งจะตกลง</div>${gmImgs(['bfUp','honey'])}<div>เก็บหยดน้ำหวานได้หยดละ 10 คะแนน เก็บติดกัน 5 หยดคะแนนคูณขึ้น สูงสุด ×3 บินผ่านช่องกิ่งไม้ได้อีก 5 คะแนน</div><div>ชนกิ่งไม้หรือพื้นเสียหัวใจ 1 ดวง หัวใจหมดเกมจบ</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}else{mtSetup();gmPanel(`<b>จับคู่ผลผลิต</b><div>แตะผลผลิต 2 ช่องที่ติดกันเพื่อสลับ หรือลากนิ้วสลับ ให้ชนิดเดียวกันเรียงกัน 3 ชิ้นขึ้นไป</div>${gmImgs(SH_TYPES)}<div>เรียง 4 ชิ้นขึ้นไปจะได้ผลไม้พิเศษที่เรืองแสงกะพริบ ลองจับคู่หรือสลับมันดู แล้วจะรู้เอง เรียง 4-5 ชิ้นยังได้เวลาเพิ่ม 2-4 วินาที</div><div>บนคอมพิวเตอร์ใช้ลูกศรเลื่อน กดเว้นวรรคเลือก แล้วกดลูกศรเพื่อสลับ</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}}
 function gmBegin(){gmParts=[];gmFloats=[];gmShake=0;gmFlash=0;gmLeft=GM_TIME[gmCur];gmPlayed=0;gmF.pose='idle';gmF.poseT=0;
   if(gmCur==='catch'){gmItems=[];gmScore=0;gmLives=3;gmSpawnT=.4;gmInterval=70/60;gmSpeed=132;gmRamp=0;gmGot={tomato:0,corn:0};gmHit=0;gmMiss=0;gmF.x=gmF.tx=GM_W/2}
@@ -758,7 +758,7 @@ function ktBuild(){if(ktSegs)return;ktSegs=[];ktY0=0;const R=ktRoad;
   const pp=Math.floor((N-150)/8);for(let p=0;p<8;p++){const px=[-.4,0,.4][Math.floor(ktR()*3)],s0=100+p*pp+5;for(let q=0;q<3;q++)ktSegs[s0+q].pad=px}}
 let ktMe=0,ktWet=0,ktFinTm=0;
 function ktResetPk(keep){for(const s of ktSegs){if(!keep)s.pk=s.pk.filter(o=>!o.trap);for(const o of s.pk)if(!o.trap)o.t=false}if(!keep)ktTraps=[]}
-function ktSetup(){ktBuild();ktResetPk();ktSp=0;ktBoost=0;ktSpin=0;ktInv=0;ktDrD=0;ktDrT=0;ktSv=0;ktItem=null;ktHoney=0;ktHits=0;ktBoosts=0;ktCd=3;ktT=0;ktShield=0;ktFly=0;ktRain=0;ktShots=[];ktIcons();ktFin=false;ktFinT=0;ktLap=1;ktMsg=null;ktPtr={};ktStick=null;ktDrPtr={};ktDrD=0;ktYaw=0;ktHop=0;ktPaused=false;ktScore=0;ktRank=3;ktBumpT=0;
+function ktSetup(){ktBuild();ktResetPk();ktSp=0;ktBoost=0;ktSpin=0;ktInv=0;ktDrD=0;ktDrT=0;ktSv=0;ktItem=null;ktHoney=0;ktHits=0;ktBoosts=0;ktCd=3;ktT=0;ktShield=0;ktFly=0;ktRain=0;ktShots=[];ktIcons();ktFin=false;ktFinT=0;ktLap=1;ktMsg=null;ktPtr={};ktDrPtr={};ktDrD=0;ktYaw=0;ktHop=0;ktPaused=false;ktScore=0;ktRank=3;ktBumpT=0;
   ktWet=0;ktFinTm=0;const hum=ktLive()?ktNet.roster:[0];ktMe=ktLive()?ktNet.col:0;
   /* people start in the back two rows (solo keeps its old spot, third from the front), bees take the rest */
   const slot={};hum.forEach((k,i)=>slot[k]=2+i);const free=[0,1,2,3,4,5].filter(i=>!Object.values(slot).includes(i));
@@ -786,7 +786,7 @@ function ktIco(x,k){x.lineJoin='round';x.lineCap='round';x.strokeStyle=INK;x.lin
 function ktIcons(){for(const k of['shield','shot','storm','fly'])if(!gmSp['kt_'+k]){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.scale(1.28,1.28);ktIco(x,k);gmSp['kt_'+k]=c}}
 const ktGuide=()=>{ktIcons();return`<div class="ktab">${Object.keys(KT_IT).map(k=>`<div><img src="${gmIcon(ktIcoKey(k))}" alt=""><span>${KT_IT[k].n}</span></div>`).join('')}</div>`};
 const ktSay=(tx,t,col)=>{ktMsg={tx,t,max:t,col:col||'#FFE45C'}};
-const ktPDir=()=>{if(ktStick)return ktStick.v;let s=0;for(const k in ktPtr)s+=ktPtr[k];return Math.sign(s)};
+const ktPDir=()=>{let s=0;for(const k in ktPtr)s+=ktPtr[k];return Math.sign(s)};
 const ktRankNow=()=>1+ktRv.filter(r=>r.d>ktD).length;
 function ktCalc(why){ktMsg=null;if(why==='time'&&!ktFin)ktRank=1+ktRv.filter(r=>r.fin||r.d>ktD).length;
   const pl=[1000,700,480,300,160,60][ktRank-1];ktScore=(why==='time'&&!ktFin?Math.floor(pl/2):pl+Math.floor(Math.max(0,gmLeft))*3)+ktHoney*5;return ktScore}
@@ -802,45 +802,38 @@ function ktUse(dir=0){if(S!=='gmPlay'||ktPaused||ktCd>0||ktFin||!ktItem)return;c
   else if(it==='shot'){const back=dir<0,tr=back?ktRv.filter(r=>!r.fin&&r.d<ktD).sort((p,q)=>q.d-p.d)[0]:ahead.sort((p,q)=>p.d-q.d)[0],tg=tr?tr.col:-1,d0=ktD+(back?-250:150),z=ktZ(d0),q={id:ktMe+':'+(ktNet?++ktNet.seq:0),own:ktMe,d:d0,x:ktX,tg,sp:back?-KT_MAX*1.2:ktSp+KT_MAX*1.5,life:2.5,zi:Math.floor(z/KT_SEG),zp:(z%KT_SEG)/KT_SEG};ktShots.push(q);if(ktLive())ktSend({t:'shot',p:ktMe,id:q.id,d:q.d,x:q.x,tg,sp:q.sp});gmSfx('rise');ktSay(back?'ยิงข้าวโพดไปข้างหลัง!':'จรวดข้าวโพด!',.7,'#FFE45C')}
   else if(it==='storm'){ktStormBots(ktD);if(ktLive())ktSend({t:'storm',p:ktMe,d:ktD});ktRain=1.4;gmFlash=.5;gmSfx('boom');ktSay(ahead.length?'ฝนตกใส่ '+ahead.length+' คัน!':'ข้างหน้าไม่มีใคร',1.1,'#8FE3FF')}
   else{ktFly=3;ktSpin=0;ktDrT=0;ktDrD=0;ktBoosts++;gmSfx('rise');gmFlash=.3;ktSay('บินเลย!',.9,'#FFFFFF')}}
-/* มือถือ: ตอนแข่งขยายเต็มจอ (แนวนอนผืนผ้าใบกว้างขึ้น แนวตั้งสูงขึ้น) ซ้ายเป็นคันโยกเลี้ยว ปัดขึ้น/ลงใช้ไอเทม ขวากดค้างเพื่อดริฟต์ */
-let ktVW=GM_W,ktVH=GM_H,ktVS=0,ktHY=KT_HY,ktKY=KT_KY,ktFX=KT_CD*GM_W/2,ktFull=false,ktFsAsked=false,ktStick=null,ktDrPtr={},ktYaw=0,ktHop=0,ktPaused=false;
+/* มือถือ: ตอนแข่งขยายเต็มจอ (แนวนอนผืนผ้าใบกว้างขึ้น แนวตั้งสูงขึ้น) ปุ่ม ◀ ▶ ซ้ายล่าง ปุ่มไอเทมขวาล่าง และปุ่มดริฟต์เหนือไอเทม */
+let ktVW=GM_W,ktVH=GM_H,ktVS=0,ktHY=KT_HY,ktKY=KT_KY,ktFX=KT_CD*GM_W/2,ktFull=false,ktFsAsked=false,ktDrPtr={},ktYaw=0,ktHop=0,ktPaused=false;
 const ktTouch=()=>matchMedia('(pointer:coarse)').matches;
 const ktWantFull=()=>gmCur==='kart'&&gmView==='game'&&ktTouch()&&(S==='gmPlay'||S==='gmOver'||cssW>cssH);
 function ktFsAsk(){if(ktFsAsked||!ktTouch()||document.fullscreenElement)return;ktFsAsked=true;document.documentElement.requestFullscreen?.().catch(()=>{})}
 function ktFsEnd(){if(ktFsAsked&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});ktFsAsked=false}
 const ktDrHeld=()=>Object.keys(ktDrPtr).length>0||!!(gmKeys.Shift||gmKeys.x);
-function ktPad(){const land=ktVW>ktVH,W=ktVW,H=ktVH;return{sx:land?190:132,sy:H-(land?135:150),R:40,bx:W-(land?120:92),by:H-(land?120:135),br:62,ix:58,iy:112,ir:42,px:W-178,py:88,pr:26}}
+function ktPad(){const sm=ktVH<760&&ktVH>ktVW,r=sm?42:54,x=sm?[56,152]:[70,190],y=ktVH-r-36,ir=sm?50:62,dr=sm?46:54;return{r,x,y,ix:ktVW-80,ir,dr,dy:y-ir-dr-18,px:ktVW-178,py:88,pr:26}}
+/* พื้นที่กดกว้างกว่าตัวปุ่ม: ฝั่งขวาครึ่งล่างเป็นไอเทม เหนือขึ้นไปเป็นดริฟต์ */
+function ktPadAt(lx,ly){const p=ktPad();if(lx>p.ix-p.ir-34)return ly>(p.dy+p.dr+p.y-p.ir)/2?'item':ly>p.dy-p.dr-30?'drift':0;if(ly<p.y-p.r-40)return 0;if(lx<(p.x[0]+p.x[1])/2)return-1;return lx<p.x[1]+p.r+30?1:0}
 /* หยุดชั่วคราวได้เฉพาะเล่นคนเดียว ห้องเล่นกับเพื่อนต้องวิ่งตรงกันทุกเครื่อง */
-function ktPause(on){if(S!=='gmPlay'||ktLive()||ktFin)on=false;ktPaused=on;if(on){ktStick=null;ktDrPtr={};ktPtr={};for(const k in gmKeys)gmKeys[k]=false}}
-function ktPadDraw(c){const p=ktPad(),st=ktStick,ox=st?st.ox:p.sx,oy=st?st.oy:p.sy,v=st?st.v:0,ky=st?st.ky:0,hint=gmPlayed<9,held=ktDrHeld();
-  const txt=(t,x,y,sz)=>{c.font='600 '+sz+'px Mitr,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=5;c.strokeStyle=INK;c.fillStyle='#fff';c.strokeText(t,x,y);c.fillText(t,x,y)};
-  c.save();c.lineCap='round';
-  for(const[col,w]of[['rgba(26,16,51,.45)',10],['rgba(255,255,255,.85)',5]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(ox-108,oy);c.lineTo(ox-p.R-8,oy);c.moveTo(ox+p.R+8,oy);c.lineTo(ox+108,oy);c.stroke();c.beginPath();c.arc(ox,oy,p.R,0,TAU);c.stroke()}
-  c.fillStyle='rgba(20,10,40,.2)';c.beginPath();c.arc(ox,oy,p.R,0,TAU);c.fill();
-  c.fillStyle='rgba(255,246,214,.92)';c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.arc(ox+v*46,oy+ky*.4,25,0,TAU);c.fill();c.stroke();
-  for(const d of[-1,1]){const y=oy+d*(p.R+14),on=ky*d>30;c.fillStyle=on?'#FFD23F':'rgba(255,255,255,.9)';c.lineWidth=3;c.lineJoin='round';c.beginPath();c.moveTo(ox,y+d*17);c.lineTo(ox-22,y);c.lineTo(ox+22,y);c.closePath();c.stroke();c.fill()}
-  if(hint){txt('ใช้ไอเทมไปหน้า',ox,oy-p.R-42,18);txt('ใช้ไอเทมไปหลัง',ox,oy+p.R+54,18);txt('เลื่อนเพื่อเลี้ยว',ox,oy-6-p.R-68,16);txt('กดค้างเพื่อดริฟต์',p.bx,p.by-p.br-14,18)}
-  const by=p.by+(held?3:0);c.fillStyle='rgba(20,10,40,.3)';c.beginPath();c.arc(p.bx+2,p.by+6,p.br,0,TAU);c.fill();
-  c.fillStyle=held?'#FFD23F':'rgba(255,246,214,.7)';c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.arc(p.bx,by,p.br,0,TAU);c.fill();c.stroke();
-  c.font='700 30px Mitr,sans-serif';c.textAlign='center';c.fillStyle=INK;c.fillText('ดริฟต์',p.bx,by+10);
-  if(ktDrD){const t=Math.min(1,ktDrT/1.7);c.strokeStyle=ktDrT>=1.7?'#FF8A1F':ktDrT>=.9?'#FFE45C':'#7FD4FF';c.lineWidth=10;c.beginPath();c.arc(p.bx,by,p.br-9,-Math.PI/2,-Math.PI/2+TAU*Math.max(.03,t));c.stroke()}
-  const k=ktItem?1+.06*Math.sin(ktT*9):1;c.fillStyle='rgba(20,10,40,.3)';c.beginPath();c.arc(p.ix+2,p.iy+5,p.ir*k,0,TAU);c.fill();
-  c.fillStyle=ktItem?'#FFD23F':'rgba(255,246,214,.7)';c.strokeStyle=INK;c.lineWidth=5;c.beginPath();c.arc(p.ix,p.iy,p.ir*k,0,TAU);c.fill();c.stroke();
-  if(ktItem){const sz=p.ir*1.25;c.drawImage(gmSp[ktIcoKey(ktItem)],p.ix-sz/2,p.iy-sz/2,sz,sz)}
-  else{c.font='600 20px Mitr,sans-serif';c.fillStyle='rgba(26,16,51,.4)';c.fillText('ไอเทม',p.ix,p.iy+7)}
+function ktPause(on){if(S!=='gmPlay'||ktLive()||ktFin)on=false;ktPaused=on;if(on){ktDrPtr={};ktPtr={};for(const k in gmKeys)gmKeys[k]=false}}
+function ktPadDraw(c){const p=ktPad(),steer=Object.values(ktPtr),held=ktDrHeld();
+  const key=(x,y,r,fill,on)=>{c.fillStyle='rgba(20,10,40,.3)';c.beginPath();c.arc(x+2,y+6,r,0,TAU);c.fill();c.fillStyle=fill;c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.arc(x,y+(on?4:0),r,0,TAU);c.fill();c.stroke()};
+  c.save();c.textAlign='center';
+  [-1,1].forEach((d,i)=>{const on=steer.includes(d),x=p.x[i],y=p.y+(on?4:0),a=p.r*.42;key(x,p.y,p.r,on?'#FFD23F':'rgba(255,246,214,.82)',on);
+    c.fillStyle=INK;c.beginPath();c.moveTo(x+d*a,y);c.lineTo(x-d*a*.7,y-a);c.lineTo(x-d*a*.7,y+a);c.closePath();c.fill()});
+  key(p.ix,p.dy,p.dr,held?'#FFD23F':'rgba(255,246,214,.75)',held);c.font='700 28px Mitr,sans-serif';c.fillStyle=INK;c.fillText('ดริฟต์',p.ix,p.dy+(held?14:10));
+  if(ktDrD){const t=Math.min(1,ktDrT/1.7);c.strokeStyle=ktDrT>=1.7?'#FF8A1F':ktDrT>=.9?'#FFE45C':'#7FD4FF';c.lineWidth=9;c.beginPath();c.arc(p.ix,p.dy+(held?4:0),p.dr-8,-Math.PI/2,-Math.PI/2+TAU*Math.max(.03,t));c.stroke()}
+  const k=ktItem?1+.05*Math.sin(ktT*9):1;key(p.ix,p.y,p.ir*k,ktItem?'#FFD23F':'rgba(255,246,214,.5)',false);
+  if(ktItem){const sz=p.ir*1.2;c.drawImage(gmSp[ktIcoKey(ktItem)],p.ix-sz/2,p.y-sz/2,sz,sz)}
+  else{c.font='600 26px Mitr,sans-serif';c.fillStyle='rgba(26,16,51,.4)';c.fillText('ไอเทม',p.ix,p.y+9)}
   if(!ktLive()){c.fillStyle='rgba(255,246,214,.9)';c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.arc(p.px,p.py,p.pr,0,TAU);c.fill();c.stroke();c.fillStyle=INK;c.fillRect(p.px-10,p.py-11,7,22);c.fillRect(p.px+3,p.py-11,7,22)}
   c.restore()}
 function ktPtrAt(e){const r=gmCv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*ktVW,(e.clientY-r.top)/r.height*ktVH]}
 function ktPtrDown(e){const[lx,ly]=ktPtrAt(e);
   if(ktPaused){ktPause(false);return}
-  if(ktFull){const p=ktPad();if(!ktLive()&&Math.hypot(lx-p.px,ly-p.py)<p.pr+12)ktPause(true);else if(Math.hypot(lx-p.ix,ly-p.iy)<p.ir+14)ktUse();else if(lx>=ktVW/2)ktDrPtr[e.pointerId]=1;else if(ly>170&&!ktStick)ktStick={id:e.pointerId,ox:lx,oy:ly,v:0,ky:0,shot:false};return}
+  if(ktFull){const p=ktPad();if(!ktLive()&&Math.hypot(lx-p.px,ly-p.py)<p.pr+12){ktPause(true);return}
+    const b=ktPadAt(lx,ly);if(b==='item')ktUse();else if(b==='drift')ktDrPtr[e.pointerId]=1;else if(b)ktPtr[e.pointerId]=b;return}
   if(ktItem&&((lx>150&&lx<330&&ly>556)||(lx<96&&ly>54&&ly<140))){ktUse();return}ktPtr[e.pointerId]=lx<GM_W/2?-1:1}
-function ktPtrMove(e){const[lx,ly]=ktPtrAt(e),st=ktStick;
-  if(st&&st.id===e.pointerId){let dx=lx-st.ox;const dy=ly-st.oy;if(Math.abs(dx)>64){st.ox=lx-Math.sign(dx)*64;dx=Math.sign(dx)*64}
-    st.v=Math.abs(dx)<8?0:Math.max(-1,Math.min(1,(dx-Math.sign(dx)*8)/48));st.ky=Math.max(-44,Math.min(44,dy));
-    if(!st.shot&&Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.2){st.shot=true;ktUse(dy<0?1:-1)}else if(Math.abs(dy)<28)st.shot=false;return}
-  if(ktPtr[e.pointerId]!==undefined)ktPtr[e.pointerId]=lx<GM_W/2?-1:1}
-function ktPtrUp(e){delete ktPtr[e.pointerId];delete ktDrPtr[e.pointerId];if(ktStick&&ktStick.id===e.pointerId)ktStick=null}
+function ktPtrMove(e){if(ktPtr[e.pointerId]===undefined)return;const[lx]=ktPtrAt(e),p=ktPad();ktPtr[e.pointerId]=lx<(ktFull?(p.x[0]+p.x[1])/2:GM_W/2)?-1:1}
+function ktPtrUp(e){delete ktPtr[e.pointerId];delete ktDrPtr[e.pointerId]}
 function ktRival(r,dt,ref){const L=ktL,N=ktSegs.length;
   r.aiT-=dt;if(r.aiT<=0){r.aiT=rnd(.4,.9);if(Math.random()<.25)r.tx=[-.6,-.2,.2,.6][irnd(0,3)];
     for(let si=1;si<=6;si++)for(const o of ktSegs[(r.zi+si)%N].pk)if(o.k==='snail'&&!o.t&&Math.abs(o.x-r.tx)<.34)r.tx=Math.max(-.8,Math.min(.8,o.x>0?o.x-.55:o.x+.55))}

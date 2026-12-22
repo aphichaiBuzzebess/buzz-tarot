@@ -1,5 +1,5 @@
 /* Buzz Tarot · neko.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='b2b2bb46a0'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='4836fe71fd'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== กวักเรียกโชค: choose the lucky cat or นางกวัก, pick a colour (cat) or a topic (นางกวัก), tap fast so the figure beckons and coins pile up,
    then the luck tier. Cat colour meanings are told as folk belief; left/right paw meanings are not used (sources disagree).
    นางกวัก is shown gently and respectfully (calm face, no squash or jokes, no origin story stated as fact). Results are random, for fun ===== */
