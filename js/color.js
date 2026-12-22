@@ -1,5 +1,5 @@
 /* Buzz Tarot · color.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='7d195ed06c'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='b2b2bb46a0'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 const ROLES=[['บริวาร','เสน่ห์ · คนรอบข้าง'],['อายุ','สุขภาพ · อารมณ์ดี'],['เดช','การงาน · อำนาจ'],['ศรี','การเงิน · โชคลาภ'],['มูละ','ความมั่นคง · ทรัพย์สิน'],['อุตสาหะ','ความขยัน · ทำงานคล่อง'],['มนตรี','ผู้ใหญ่อุปถัมภ์'],['กาลกิณี','ควรเลี่ยง']];
 const DAYKEYS=['sun','mon','tue','wed','thu','fri','sat'];
 const BDAYS=[['sun','อา'],['mon','จ'],['tue','อ'],['wed','พ'],['rahu','พ(คืน)'],['thu','พฤ'],['fri','ศ'],['sat','ส']];
