@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Buzz Tarot · Admin</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/buzz-tarot-mark-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Mitr:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1A1033;--bg:#140C2B;--card:#231648;--line:#3a2a6b;--honey:#FFC83D;--txt:#F6EFFF;--mute:#a99bd1}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#2b1a5e,var(--bg));color:var(--txt);font-family:'Mitr',system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:'Lilita One','Mitr',sans-serif;font-weight:400;letter-spacing:.5px;margin:0;font-size:28px;color:var(--honey)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:var(--honey);color:var(--ink);font-weight:600}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button.sel{background:var(--honey);color:var(--ink)}
+.login{max-width:340px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.login h1{margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#150d30;color:var(--txt)}
+input:focus{outline:2px solid var(--honey);outline-offset:1px}
+.err{color:#ff8a8a;font-size:14px;min-height:20px;margin-top:10px}
+.login button{width:100%;margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.k b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:34px;color:var(--honey);line-height:1.1}
+.k span{font-size:13px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.panel h2{margin:0 0 10px;font-size:16px;font-weight:600}
+.range{display:flex;gap:8px;align-items:center}
+#chart{width:100%;height:240px;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:13px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form class="login" id="login" hidden>
+    <h1>Admin</h1>
+    <label for="u">ชื่อผู้ใช้</label><input id="u" autocomplete="username" required>
+    <label for="p">รหัสผ่าน</label><input id="p" type="password" autocomplete="current-password" required>
+    <div class="err" id="err" role="alert"></div>
+    <button type="submit" id="go">เข้าสู่ระบบ</button>
+  </form>
+
+  <div id="dash" hidden>
+    <div class="top">
+      <h1>Buzz Tarot · ผู้เข้าชม</h1>
+      <div class="range">
+        <button class="ghost" data-d="7">7 วัน</button>
+        <button class="ghost" data-d="30">30 วัน</button>
+        <button class="ghost" data-d="90">90 วัน</button>
+        <button class="ghost" id="out">ออกจากระบบ</button>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="k"><b id="kToday">–</b><span>คนเข้าวันนี้</span></div>
+      <div class="k"><b id="kVisitsToday">–</b><span>ครั้งที่เข้าวันนี้</span></div>
+      <div class="k"><b id="kSum">–</b><span>คนเข้ารวม (นับซ้ำข้ามวัน)</span></div>
+      <div class="k"><b id="kAvg">–</b><span>เฉลี่ยต่อวัน</span></div>
+    </div>
+    <div class="panel">
+      <h2>ผู้เข้าชมรายวัน</h2>
+      <canvas id="chart"></canvas>
+      <div class="legend"><span><i style="background:#FFC83D"></i>คน (ไม่ซ้ำในวัน)</span><span><i style="background:#8f6bff"></i>ครั้งที่เข้า</span></div>
+    </div>
+    <div class="panel">
+      <h2>ตารางรายวัน</h2>
+      <table><thead><tr><th>วัน</th><th>คน</th><th>ครั้งที่เข้า</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <div class="note">นับแบบไม่ระบุชื่อ: ใช้รหัสสุ่มในเบราว์เซอร์ ไม่เก็บ IP หรือข้อมูลส่วนตัว · วันนับตามเวลาไทย · คนที่ล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะนับเป็นคนใหม่</div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let days=30,data=null;
+async function api(path,opt){const r=await fetch(path,Object.assign({credentials:'same-origin'},opt));let j=null;try{j=await r.json()}catch{}return{r,j}}
+function show(dash){$('#dash').hidden=!dash;$('#login').hidden=dash}
+async function load(){
+  const {r,j}=await api('/api/stats?days='+days);
+  if(r.status<500&&!r.ok){show(false);return}
+  if(!r.ok){show(true);$('#rows').innerHTML='<tr><td colspan=3>โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง</td></tr>';return}
+  data=j;show(true);render();
+}
+function fmt(n){return n.toLocaleString('th-TH')}
+function render(){
+  const d=data.days,last=d[d.length-1];
+  $('#kToday').textContent=fmt(last.visitors);
+  $('#kVisitsToday').textContent=fmt(last.visits);
+  const sum=d.reduce((a,x)=>a+x.visitors,0);
+  $('#kSum').textContent=fmt(sum);
+  $('#kAvg').textContent=fmt(Math.round(sum/d.length));
+  document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('sel',+b.dataset.d===days));
+  $('#rows').innerHTML=d.slice().reverse().map(x=>`<tr><td>${x.day}</td><td>${fmt(x.visitors)}</td><td>${fmt(x.visits)}</td></tr>`).join('');
+  draw(d);
+}
+function draw(d){
+  const cv=$('#chart'),k=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*k;cv.height=H*k;const c=cv.getContext('2d');c.scale(k,k);c.clearRect(0,0,W,H);
+  const L=34,B=24,T=8,R=6,max=Math.max(4,...d.map(x=>x.visits)),step=Math.ceil(max/4),top=step*4;
+  c.font='11px Mitr,sans-serif';c.fillStyle='#a99bd1';c.strokeStyle='#3a2a6b';c.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=T+(H-T-B)*(1-i/4);c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.textAlign='right';c.fillText(i*step,L-6,y+4)}
+  const gw=(W-L-R)/d.length,bw=Math.max(2,Math.min(22,gw*.36));
+  d.forEach((x,i)=>{
+    const cx=L+gw*(i+.5);
+    [[x.visits,'#8f6bff',-bw-1],[x.visitors,'#FFC83D',1]].forEach(([v,col,dx])=>{
+      const h=(H-T-B)*v/top;c.fillStyle=col;c.fillRect(cx+(dx<0?dx:dx),H-B-h,bw,h)});
+    if(d.length<=14||(d.length-1-i)%Math.ceil(d.length/8)===0){c.fillStyle='#a99bd1';c.textAlign='center';c.fillText(x.day.slice(5),cx,H-8)}
+  });
+}
+$('#login').addEventListener('submit',async e=>{
+  e.preventDefault();$('#err').textContent='';$('#go').disabled=true;
+  const {r,j}=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('#u').value,password:$('#p').value})});
+  $('#go').disabled=false;
+  if(r.ok){$('#p').value='';load();return}
+  $('#err').textContent=r.status===429?'ลองผิดหลายครั้งเกินไป รอ 1 ชั่วโมงแล้วลองใหม่':r.status===503?'ระบบ admin ยังไม่ได้ตั้งค่า':'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+});
+$('#out').onclick=async()=>{await api('/api/logout',{method:'POST'});data=null;show(false)};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{days=+b.dataset.d;load()});
+addEventListener('resize',()=>data&&draw(data.days));
+load();
+</script>
+</body>
+</html>
