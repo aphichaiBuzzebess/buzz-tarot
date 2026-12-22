@@ -1,6 +1,6 @@
 /* Buzz Tarot · games.js — ซุ้มเกม (booth, loaded on first entry by loadBooth()): farm mini-games on a 2D canvas.
    The objects are the site's 3D toon models baked into sprites (gsBake), so the games look like the booths. Three timed games: catcher, shooter, pest smasher. */
-if(typeof BUILD==='undefined'||BUILD!=='35998397b1'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7037808d6a'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 // a limb: thin cylinder from a to b with a round joint at b
 function gsLimb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);mk(sph(r,8,6),mat,b,null,null,parent);return m}
@@ -173,7 +173,7 @@ function gmShadow(c,x,y,w,h,a){if(!gmBlobC){const b=gmBlobC=document.createEleme
 function gmVigBake(x){const g=x.createRadialGradient(GM_W*.64,GM_H*.28,GM_H*.22,GM_W/2,GM_H/2,GM_H*.8);g.addColorStop(0,'rgba(255,236,170,.12)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,10,50,.34)');x.fillStyle=g;x.fillRect(0,0,GM_W,GM_H)}
 const GM_W=480,GM_H=640,GM_FY=GM_H-78,GM_FS=170;
 const GM_GOOD=['tomato','corn'],GM_BAD=['grasshopper','snail','fish'];
-const GM_GAMES=[{k:'catch',th:'ชาวไร่รับผลผลิต',en:'HARVEST CATCH',ok:true},{k:'shoot',th:'ยิงผลิตผล',en:'FRUIT SHOOTER',ok:true},{k:'smash',th:'บี้ศัตรูพืช',en:'PEST SMASH',ok:true},{k:'match',th:'จับคู่ผลผลิต',en:'HARVEST MATCH',ok:true},{k:'run',th:'รันนี่',en:'RANNEE',ok:true},{k:'fly',th:'ผึ้งบินเก็บน้ำหวาน',en:'HONEY FLIGHT',ok:true},{k:'kart',th:'ผึ้งซิ่ง',en:'HONEY KART',ok:true}];
+const GM_GAMES=[{k:'catch',th:'ชาวไร่รับผลผลิต',en:'HARVEST CATCH',ok:true},{k:'shoot',th:'ยิงผลิตผล',en:'FRUIT SHOOTER',ok:true},{k:'smash',th:'บี้ศัตรูพืช',en:'PEST SMASH',ok:true},{k:'match',th:'จับคู่ผลผลิต',en:'HARVEST MATCH',ok:true},{k:'run',th:'รันนี่',en:'RANNEE',ok:true},{k:'fly',th:'ผึ้งบินเก็บน้ำหวาน',en:'HONEY FLIGHT',ok:true},{k:'kart',th:'ผึ้งซิ่ง',en:'HONEY KART',ok:true},{k:'pok',th:'ป๊อกเด้งไพ่ทาโรต์',en:'TAROT POK DENG',ok:true}];
 const GM_TIME={catch:60,shoot:90,smash:45,match:60,run:120,fly:60,kart:170};
 const GM_RANK={kart:[[600,'มือใหม่หัดซิ่ง'],[1200,'นักซิ่งฝีมือดี'],[1700,'เซียนสนามแข่ง'],[1e9,'ราชาผึ้งซิ่ง']],fly:[[300,'ผึ้งหัดบิน'],[700,'ผึ้งนักเก็บน้ำหวาน'],[1300,'ผึ้งนักบินฝีมือดี'],[1e9,'ราชินีน้ำหวาน']],catch:[[10,'ชาวไร่มือใหม่'],[25,'ชาวไร่ฝีมือดี'],[45,'ชาวไร่เทพ'],[1e9,'ราชาแห่งไร่']],shoot:[[300,'มือใหม่หัดยิง'],[800,'นักยิงผลผลิต'],[1600,'เซียนสวนผลไม้'],[1e9,'ราชาแห่งสวน']],smash:[[100,'มือใหม่หัดบี้'],[200,'นักกำจัดศัตรูพืช'],[300,'เซียนบี้'],[1e9,'ผู้พิทักษ์แปลงนา']],match:[[500,'มือใหม่หัดเก็บ'],[1200,'คนสวนฝีมือดี'],[2200,'เซียนเก็บเกี่ยว'],[1e9,'ราชาแห่งผลผลิต']],run:[[400,'นักวิ่งหน้าใหม่'],[900,'นักวิ่งคล่องแคล่ว'],[1600,'เซียนวิ่งหนี'],[1e9,'ราชาแห่งแปลงผัก']]};
 let gmEl=null,gmCv=null,gmG=null,gmK=1,gmSp=null,gmBg=null,gmBgDirty=true,gmIcons={};
@@ -190,15 +190,19 @@ const GM_BK={tomato:['tomato',160,2.4],corn:['corn',160,2.4],apple:['apple',160,
   farmer:['farmer',300,2.7],catch:['farmerCatch',300,2.7],oops:['farmerOops',300,2.7],rbIdle:['farmerBackIdle',300,2.7],rbCatch:['farmerBackCatch',300,2.7],rbOops:['farmerBackOops',300,2.7]};
 const GM_SET={catch:['farmer','catch','oops','tomato','corn','grasshopper','snail','fish'],shoot:['farmer','catch','oops','tomato','corn','apple','eggplant','carrot'],smash:['mallet','snail','grasshopper','fish','snailS','grasshopperS','fishS','tomato','corn','carrot'],
   match:['tomato','corn','apple','eggplant','carrot'],run:['rbIdle','rbCatch','rbOops','tomato','corn','carrot','grasshopper','snail','fish'],fly:['honey','bfUp','bfDn','bfYum','bfOops'],kart:['honey','snail']};
-const GM_CARD={catch:['🧺','รับผลผลิตใส่กระบุง หลบศัตรูพืช'],shoot:['🎯','ยิงผลผลิตให้ติดกัน 3 ลูก'],smash:['🔨','ตีศัตรูพืชที่โผล่จากหลุม'],match:['🧩','สลับผลไม้ เรียง 3 ชิ้นขึ้นไป'],run:['🏃','วิ่งขึ้นเนิน เก็บผลผลิต กระโดดข้ามสิ่งกีดขวาง'],fly:['🐝','แตะให้ผึ้งบิน เก็บน้ำหวาน หลบกิ่งไม้'],kart:['🏎️','ซิ่งรถแข่งผึ้ง 3 รอบ ชิงอันดับ 1']};
+const GM_CARD={pok:['🃏','จั่วไพ่ทาโรต์ลุ้นป๊อกกับเพื่อน'],catch:['🧺','รับผลผลิตใส่กระบุง หลบศัตรูพืช'],shoot:['🎯','ยิงผลผลิตให้ติดกัน 3 ลูก'],smash:['🔨','ตีศัตรูพืชที่โผล่จากหลุม'],match:['🧩','สลับผลไม้ เรียง 3 ชิ้นขึ้นไป'],run:['🏃','วิ่งขึ้นเนิน เก็บผลผลิต กระโดดข้ามสิ่งกีดขวาง'],fly:['🐝','แตะให้ผึ้งบิน เก็บน้ำหวาน หลบกิ่งไม้'],kart:['🏎️','ซิ่งรถแข่งผึ้ง 3 รอบ ชิงอันดับ 1']};
 let gmView='lobby';
 function gmBake(g){if(!gmSp)gmSp={};for(const k of GM_SET[g]||[]){if(!gmSp[k]){const[n,sz,ex]=GM_BK[k];gmSp[k]=gsBake(n,{size:sz,extent:ex})[0]}}
   if(g==='kart')KT_COL.forEach((_,i)=>{if(!gmSp['ktK'+i])gmSp['ktK'+i]=ktKartSprites(i)})}
 function gmFree(){gmSp={};gmIcons={};for(const k in gmLay)delete gmLay[k];gmGen++;gmBg=null;gmBgDirty=true;gmParts=[];gmFloats=[];gmItems=[]}
-function gmLobby(){if(!gmEl)return;ktLeave();ktFsEnd();S='gmLobby';gmView='lobby';gmFree();for(const k in gmKeys)gmKeys[k]=false;
-  $('#globby').innerHTML=GM_GAMES.filter(g=>g.ok).map(g=>{const c=GM_CARD[g.k],b=gmBests[g.k];return`<button class="gcard" data-g="${g.k}"><i>${c[0]}</i><b>${g.th}</b><span>${c[1]}</span><small>${b?'สถิติ '+b:'ยังไม่เคยเล่น'}</small></button>`}).join('');
+function gmLobby(){if(!gmEl)return;gmPdClose();ktLeave();ktFsEnd();S='gmLobby';gmView='lobby';gmFree();for(const k in gmKeys)gmKeys[k]=false;
+  $('#globby').innerHTML=GM_GAMES.filter(g=>g.ok).map(g=>{const c=GM_CARD[g.k],b=gmBests[g.k];return`<button class="gcard" data-g="${g.k}"><i>${c[0]}</i><b>${g.th}</b><span>${c[1]}</span><small>${g.k==='pok'?'คนเดียว หรือ 2-6 คน':b?'สถิติ '+b:'ยังไม่เคยเล่น'}</small></button>`}).join('');
   $('#globby').style.display='grid';$('#gpick').style.display='none';$('#gbox').style.display='none';$('#gover').style.display='none';smash('FARM GAMES','เลือกเกมที่อยากเล่น');gmFit()}
-function gmOpen(k){gmCur=k;gmView='game';$('#globby').style.display='none';$('#gpick').style.display='flex';$('#gbox').style.display='block';gmBake(k);gmTitle();gmFit();gmReady()}
+function gmPdOpen(){S='gmPd';$('#gbox').style.display='none';gmTitle();gmFit();
+  const still=()=>gmCur==='pok'&&gmView==='game'&&mode==='games';
+  loadScript('js/pokdeng.js',()=>!!window.PD).then(()=>{if(still())window.PD.open(gmEl,ktLoadPeer)},()=>{if(still()){toast('เปิดเกมไม่สำเร็จ ลองใหม่อีกครั้ง');gmLobby()}})}
+const gmPdClose=()=>{if(window.PD)window.PD.close()};
+function gmOpen(k){gmCur=k;gmView='game';$('#globby').style.display='none';$('#gpick').style.display='flex';$('#gbox').style.display='block';if(k==='pok')return gmPdOpen();gmBake(k);gmTitle();gmFit();gmReady()}
 function gmIcon(k){return gmIcons[k]||(gmIcons[k]=gmSp[k].toDataURL())}
 function gmPanel(html){const p=$('#gover');p.classList.remove('tight');p.innerHTML=html;p.style.display='flex'}
 const gmImgs=a=>`<div class="ico">${a.map(k=>`<img src="${gmIcon(k)}" alt="">`).join('')}</div>`;
@@ -1375,11 +1379,11 @@ function gmInit(){if(gmEl)return;gmEl=document.createElement('div');gmEl.id='gm'
     if(gmCur==='shoot'){if(S==='gmPlay')shAim(e)}else if(gmCur==='catch'){gmF.tx=px(e);gmF.ptr=true}});
   $('#gover').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();SFX.init();SFX.pop();const a=b.dataset.a;if(gmCur==='kart'&&(a==='go'||a==='nstart'))ktFsAsk();if(a==='back')gmLobby();else if(a==='go')gmBegin();else ktNetClick(a)});
   addEventListener('keyup',e=>{gmKeys[gmKey(e)]=false});addEventListener('blur',()=>{for(const k in gmKeys)gmKeys[k]=false})}
-function gmHide(){ktLeave();ktFsEnd();ktFull=false;if(gmEl)gmEl.classList.remove('ktfull');document.body.classList.remove('gmOn');if(gmEl)gmEl.style.display='none';for(const k in gmKeys)gmKeys[k]=false;gmView='lobby';gmFree()}
+function gmHide(){gmPdClose();ktLeave();ktFsEnd();ktFull=false;if(gmEl)gmEl.classList.remove('ktfull');document.body.classList.remove('gmOn');if(gmEl)gmEl.style.display='none';for(const k in gmKeys)gmKeys[k]=false;gmView='lobby';gmFree()}
 BOOTH.games={no3d:true,readStates:['gmOver'],layout(){if(gmEl&&mode==='games')gmFit()},
   start(){document.body.classList.add('gmOn');gmInit();setCSS({main:'#4FAE50',light:'#E8FFB8',bg1:'#0E2A1A',bg2:'#2F7A3A'});gsap.set('#titleWrap',{autoAlpha:1,y:0});hush();gmLobby()},
   tap(){if(!ktNet&&(S==='gmReady'||S==='gmOver'))gmBegin()},again(){},
-  keydown(e){if(S==='gmLobby')return false;if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')ktNetClick('njoin');return true}const k=gmKey(e);if(S==='gmRoom')return true;if(gmCur==='smash'&&S==='gmPlay'){let i=SM_KEYS.indexOf(k);if(i<0)i=SM_KEYS2.indexOf(k);if(i>=0){smHit(i);e.preventDefault();return true}}
+  keydown(e){if(S==='gmLobby')return false;if(gmCur==='pok')return!!window.PD&&window.PD.key(e);if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')ktNetClick('njoin');return true}const k=gmKey(e);if(S==='gmRoom')return true;if(gmCur==='smash'&&S==='gmPlay'){let i=SM_KEYS.indexOf(k);if(i<0)i=SM_KEYS2.indexOf(k);if(i>=0){smHit(i);e.preventDefault();return true}}
     if(gmCur==='run'&&S==='gmPlay'&&(k==='ArrowLeft'||k==='ArrowRight'||k==='a'||k==='d')){e.preventDefault();if(!e.repeat)rnMove(k==='ArrowLeft'||k==='a'?-1:1);return true}
     if(gmCur==='run'&&S==='gmPlay'&&(k==='ArrowUp'||k==='w'||k===' ')){e.preventDefault();if(!e.repeat)rnJump();return true}
     if(gmCur==='fly'&&S==='gmPlay'&&(k===' '||k==='Enter'||k==='ArrowUp'||k==='w')){e.preventDefault();if(!e.repeat)hfFlap();return true}
@@ -1389,6 +1393,6 @@ BOOTH.games={no3d:true,readStates:['gmOver'],layout(){if(gmEl&&mode==='games')gm
     if(gmCur==='match'&&S==='gmPlay'&&mtKey(e,k))return true;
     if(k==='ArrowLeft'||k==='ArrowRight'||k==='a'||k==='d'){gmKeys[k]=true;e.preventDefault();return true}
     if(k==='Enter'||k===' '){if(S==='gmReady'||S==='gmOver'){if(!ktNet)gmBegin()}else if(S==='gmPlay'&&gmCur==='shoot'){e.preventDefault();shFire()}return true}return false},
-  resize(){if(mode==='games')gmFit()},
+  resize(){if(mode!=='games')return;gmFit();if(gmCur==='pok'&&window.PD)window.PD.fit()},
   hide:gmHide,leave:gmHide,stop(){},
-  frame(dt){if(S==='gmLobby')return;if(S==='gmPlay'&&!(gmCur==='kart'&&ktPaused)){gmLeft-=dt;gmPlayed+=dt;if(gmCur==='catch')gmUpdate(dt);else if(gmCur==='shoot')shUpdate(dt);else if(gmCur==='smash')smUpdate(dt);else if(gmCur==='run')rnUpdate(dt);else if(gmCur==='fly')hfUpdate(dt);else if(gmCur==='kart')ktUpdate(dt);else mtUpdate(dt);if(S==='gmPlay'&&gmLeft<=0){gmLeft=0;gmFinish('time')}}if(gmCur==='kart'&&ktLive())ktNetTick(dt);if(ktWantFull()!==ktFull)gmFit();gmDraw(dt)}};
+  frame(dt){if(S==='gmLobby'||gmCur==='pok')return;if(S==='gmPlay'&&!(gmCur==='kart'&&ktPaused)){gmLeft-=dt;gmPlayed+=dt;if(gmCur==='catch')gmUpdate(dt);else if(gmCur==='shoot')shUpdate(dt);else if(gmCur==='smash')smUpdate(dt);else if(gmCur==='run')rnUpdate(dt);else if(gmCur==='fly')hfUpdate(dt);else if(gmCur==='kart')ktUpdate(dt);else mtUpdate(dt);if(S==='gmPlay'&&gmLeft<=0){gmLeft=0;gmFinish('time')}}if(gmCur==='kart'&&ktLive())ktNetTick(dt);if(ktWantFull()!==ktFull)gmFit();gmDraw(dt)}};
