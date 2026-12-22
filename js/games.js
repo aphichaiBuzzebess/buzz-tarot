@@ -1,6 +1,6 @@
 /* Buzz Tarot · games.js — ซุ้มเกม (booth, loaded on first entry by loadBooth()): farm mini-games on a 2D canvas.
    The objects are the site's 3D toon models baked into sprites (gsBake), so the games look like the booths. Three timed games: catcher, shooter, pest smasher. */
-if(typeof BUILD==='undefined'||BUILD!=='fe22121bb3'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='88bec33f5a'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 // a limb: thin cylinder from a to b with a round joint at b
 function gsLimb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);mk(sph(r,8,6),mat,b,null,null,parent);return m}
@@ -187,7 +187,7 @@ const GM_CARD={catch:['🧺','รับผลผลิตใส่กระบ�
 let gmView='lobby';
 function gmBake(g){if(!gmSp)gmSp={};for(const k of GM_SET[g]||[]){if(!gmSp[k]){const[n,sz,ex]=GM_BK[k];gmSp[k]=gsBake(n,{size:sz,extent:ex})[0]}}}
 function gmFree(){gmSp={};gmIcons={};for(const k in gmLay)delete gmLay[k];gmGen++;gmBg=null;gmBgDirty=true;gmParts=[];gmFloats=[];gmItems=[]}
-function gmLobby(){if(!gmEl)return;S='gmLobby';gmView='lobby';gmFree();for(const k in gmKeys)gmKeys[k]=false;
+function gmLobby(){if(!gmEl)return;ktLeave();S='gmLobby';gmView='lobby';gmFree();for(const k in gmKeys)gmKeys[k]=false;
   $('#globby').innerHTML=GM_GAMES.filter(g=>g.ok).map(g=>{const c=GM_CARD[g.k],b=gmBests[g.k];return`<button class="gcard" data-g="${g.k}"><i>${c[0]}</i><b>${g.th}</b><span>${c[1]}</span><small>${b?'สถิติ '+b:'ยังไม่เคยเล่น'}</small></button>`}).join('');
   $('#globby').style.display='grid';$('#gpick').style.display='none';$('#gbox').style.display='none';$('#gover').style.display='none';smash('FARM GAMES','เลือกเกมที่อยากเล่น');gmFit()}
 function gmOpen(k){gmCur=k;gmView='game';$('#globby').style.display='none';$('#gpick').style.display='flex';$('#gbox').style.display='block';gmBake(k);gmTitle();gmFit();gmReady()}
@@ -199,7 +199,7 @@ function gmTitle(){gmBgDirty=true;const g=GM_GAMES.find(x=>x.k===gmCur);smash(g.
 function gmReady(){S='gmReady';gmItems=[];gmParts=[];gmFloats=[];gmF.pose='idle';gmLeft=GM_TIME[gmCur];gmPlayed=0;gmScore=0;gmLives=3;shScore=0;
   const lim=`<div>จับเวลา ${GM_TIME[gmCur]} วินาที เล่นให้ได้คะแนนสูงสุด</div>`;
   if(gmCur==='catch')gmPanel(`<b>ชาวไร่รับผลผลิต</b><div>ลากนิ้ว เลื่อนเมาส์ หรือกด ← → เพื่อเลื่อนน้องผึ้ง</div>${gmImgs(GM_GOOD)}<div>รับผลผลิตใส่กระบุง</div>${gmImgs(GM_BAD)}<div>หลบศัตรูพืช โดนแล้วเสียหัวใจ 1 ดวง</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`);
-  else if(gmCur==='kart'){ktSetup();gmPanel(`<b>ผึ้งซิ่ง</b><div>แข่ง 3 รอบกับผึ้งอีก 5 ตัว ชิงอันดับ 1</div><div>แตะค้างซ้าย/ขวาของจอเพื่อเลี้ยว หรือ ← → (A D) เลี้ยวค้างแล้วปล่อยได้ดริฟต์บูสต์</div><div>ชนกล่องรังผึ้งรับไอเทม แล้วแตะช่องไอเทมหรือกดเว้นวรรค</div>${ktGuide()}<div>น้ำหวาน +5 · แผ่นเหลืองเร่งความเร็ว · หอยเชอรี่ทำให้หมุน</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`);const p=$('#gover');if(p.scrollHeight>p.clientHeight)p.classList.add('tight')}
+  else if(gmCur==='kart'){ktSetup();gmPanel(`<b>ผึ้งซิ่ง</b><div>แข่ง 3 รอบกับผึ้งอีก 5 ตัว ชิงอันดับ 1</div><div>แตะค้างซ้าย/ขวาของจอเพื่อเลี้ยว หรือ ← → (A D) เลี้ยวค้างแล้วปล่อยได้ดริฟต์บูสต์</div><div>ชนกล่องรังผึ้งรับไอเทม แล้วแตะช่องไอเทมหรือกดเว้นวรรค</div>${ktGuide()}<div>น้ำหวาน +5 · แผ่นเหลืองเร่งความเร็ว · หอยเชอรี่ทำให้หมุน</div>${lim}<div class="btns"><button class="btn ghost" data-a="net">เล่นกับเพื่อน</button><button class="btn" data-a="go">เล่นคนเดียว</button></div>`);const p=$('#gover');if(p.scrollHeight>p.clientHeight)p.classList.add('tight')}
   else if(gmCur==='shoot'){shSetup();gmPanel(`<b>ยิงผลิตผล</b><div>เล็งด้วยเมาส์ นิ้ว หรือกด ← → แล้วแตะหรือกดเว้นวรรคเพื่อยิง</div>${gmImgs(SH_TYPES)}<div>ยิงให้ผลผลิตชนิดเดียวกันติดกัน 3 ลูกขึ้นไปเพื่อเก็บเกี่ยว ลูกที่หลุดลอยจะได้โบนัส</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}else if(gmCur==='smash'){smSetup();gmPanel(`<b>บี้ศัตรูพืช</b><div>แตะศัตรูพืชที่โผล่ออกมาจากหลุมก่อนมันหนีไป กำจัดได้ตัวละ 10 คะแนน</div>${gmImgs(GM_BAD)}<div>ห้ามตีผลผลิต! ตีผิดเสียตัวละ 5 คะแนน</div>${gmImgs(['tomato','corn','carrot'])}<div>บนคอมพิวเตอร์กดเลข 1–9 หรือ Q W E / A S D / Z X C ตามตำแหน่งหลุมได้</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}else if(gmCur==='run'){rnSetup();gmPanel(`<b>รันนี่</b><div>น้องผึ้งวิ่งไปข้างหน้า 3 เลน กด ← → หรือ A D เปลี่ยนเลน บนมือถือปัดซ้ายขวาหรือแตะครึ่งซ้าย/ขวาของจอ ถนนมีเนินขึ้นลง ขึ้นเนินช้าลง ลงเนินเร็วขึ้น</div>${gmImgs(RN_CROPS)}<div>วิ่งผ่านผลผลิตเพื่อเก็บ ได้ชิ้นละ 10 คะแนน เก็บต่อเนื่องทุก 5 ชิ้นคะแนนคูณเพิ่ม สูงสุด x3</div>${gmImgs(GM_BAD)}<div>หลบศัตรูพืช! โดนแล้วเสียหัวใจ 1 ดวง เสีย 15 คะแนน และคอมโบหาย ครบ 3 ดวงเกมจบ กด ↑ หรือเว้นวรรค (มือถือปัดขึ้น) เพื่อกระโดดข้ามศัตรูพืชและท่อนไม้ที่ขวางทั้งถนน</div><div>รถพ่วงฟาร์ม! วิ่งขึ้นทางลาดไม้ไปบนรถพ่วงได้ บนพื้นรถมีผลผลิตให้เก็บ แต่ถ้าชนฟางมัดหน้ารถพ่วงตรงๆ เสียหัวใจ 1 ดวงและถูกเด้งไปเลนข้าง</div><div>เก็บลูกปีกทอง น้องผึ้งจะบินสูงยาวๆ ไม่ชนอะไรเลย เก็บผลผลิตกลางอากาศได้ แล้วค่อยร่อนลง</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}else if(gmCur==='fly'){hfSetup();gmPanel(`<b>ผึ้งบินเก็บน้ำหวาน</b><div>แตะหน้าจอ คลิกเมาส์ หรือกดเว้นวรรค (หรือ ↑ / W) เพื่อกระพือปีกให้ผึ้งบินขึ้น ถ้าไม่แตะผึ้งจะตกลง</div>${gmImgs(['bfUp','honey'])}<div>เก็บหยดน้ำหวานได้หยดละ 10 คะแนน เก็บติดกัน 5 หยดคะแนนคูณขึ้น สูงสุด ×3 บินผ่านช่องกิ่งไม้ได้อีก 5 คะแนน</div><div>ชนกิ่งไม้หรือพื้นเสียหัวใจ 1 ดวง หัวใจหมดเกมจบ</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}else{mtSetup();gmPanel(`<b>จับคู่ผลผลิต</b><div>แตะผลผลิต 2 ช่องที่ติดกันเพื่อสลับ หรือลากนิ้วสลับ ให้ชนิดเดียวกันเรียงกัน 3 ชิ้นขึ้นไป</div>${gmImgs(SH_TYPES)}<div>เรียง 4 ชิ้นขึ้นไปจะได้ผลไม้พิเศษที่เรืองแสงกะพริบ ลองจับคู่หรือสลับมันดู แล้วจะรู้เอง เรียง 4-5 ชิ้นยังได้เวลาเพิ่ม 2-4 วินาที</div><div>บนคอมพิวเตอร์ใช้ลูกศรเลื่อน กดเว้นวรรคเลือก แล้วกดลูกศรเพื่อสลับ</div>${lim}<div class="btns one"><button class="btn" data-a="go">เริ่มเล่น</button></div>`)}}
 function gmBegin(){gmParts=[];gmFloats=[];gmShake=0;gmFlash=0;gmLeft=GM_TIME[gmCur];gmPlayed=0;gmF.pose='idle';gmF.poseT=0;
   if(gmCur==='catch'){gmItems=[];gmScore=0;gmLives=3;gmSpawnT=.4;gmInterval=70/60;gmSpeed=132;gmRamp=0;gmGot={tomato:0,corn:0};gmHit=0;gmMiss=0;gmF.x=gmF.tx=GM_W/2}
@@ -215,6 +215,7 @@ function gmFinish(why){if(S!=='gmPlay')return;S='gmOver';const g=gmCur;let score
   if(g==='shoot'&&why==='win'){bonus=Math.round(gmLeft)*5;score+=bonus;shScore=score}
   const isNew=score>gmBests[g]&&score>0;if(isNew){gmBests[g]=score;try{localStorage.setItem({catch:'buzzCatchBest',shoot:'buzzShootBest',smash:'buzzSmashBest',match:'buzzMatchBest',run:'buzzRanNeeBest',fly:'buzzHoneyFlightBest',kart:'buzzHoneyKartBest'}[g],score)}catch(e){}}
   gmSfx('rise');
+  if(g==='kart'&&ktLive()){ktNet.sig='';ktResults();return}
   let title,chips;
   if(g==='catch'){title=why==='time'?'หมดเวลา!':'หัวใจหมดแล้ว';
     chips=[['มะเขือเทศ',gmGot.tomato,'tomato'],['ข้าวโพด',gmGot.corn,'corn'],['โดนศัตรูพืช',gmHit,'grasshopper'],['ผลผลิตตกพื้น',gmMiss,null]]}
@@ -734,9 +735,16 @@ function ktBuild(){if(ktSegs)return;ktSegs=[];ktY0=0;const R=ktRoad;
     if(g%4!==3)for(const bx of[-.5,0,.5])ktPut({k:'box',z:(s0+15)*KT_SEG,x:bx,ph:ktR()*6})}
   const ps=Math.floor((N-110)/14);for(let k=0;k<14;k++)ktPut({k:'snail',z:(75+k*ps+Math.floor(ktR()*8)+ktR())*KT_SEG,x:(ktR()-.5)*1.1,ph:ktR()*6});
   const pp=Math.floor((N-150)/8);for(let p=0;p<8;p++){const px=[-.4,0,.4][Math.floor(ktR()*3)],s0=100+p*pp+5;for(let q=0;q<3;q++)ktSegs[s0+q].pad=px}}
-function ktResetPk(){for(const s of ktSegs){s.pk=s.pk.filter(o=>!o.trap);for(const o of s.pk)o.t=false}ktTraps=[]}
-function ktSetup(){ktBuild();ktResetPk();ktD=280;ktX=-.4;ktSp=0;ktBoost=0;ktSpin=0;ktInv=0;ktDrD=0;ktDrT=0;ktSv=0;ktItem=null;ktHoney=0;ktHits=0;ktBoosts=0;ktCd=3;ktT=0;ktShield=0;ktFly=0;ktRain=0;ktShots=[];ktIcons();ktFin=false;ktFinT=0;ktLap=1;ktMsg=null;ktBg=[0,0,0];ktPtr={};ktScore=0;ktRank=3;ktBumpT=0;
-  ktRv=[[560,-.4],[560,.4],[280,.4],[0,-.4],[0,.4]].map((g,i)=>({d:g[0],x:g[1],tx:g[1],sp:0,f:rnd(.9,.985),col:i+1,boost:0,spin:0,aiT:rnd(0,.5),itT:rnd(7,13),fin:false,wet:0,zi:0,zp:0,z:0}))}
+let ktMe=0,ktWet=0,ktFinTm=0;
+function ktResetPk(keep){for(const s of ktSegs){if(!keep)s.pk=s.pk.filter(o=>!o.trap);for(const o of s.pk)if(!o.trap)o.t=false}if(!keep)ktTraps=[]}
+function ktSetup(){ktBuild();ktResetPk();ktSp=0;ktBoost=0;ktSpin=0;ktInv=0;ktDrD=0;ktDrT=0;ktSv=0;ktItem=null;ktHoney=0;ktHits=0;ktBoosts=0;ktCd=3;ktT=0;ktShield=0;ktFly=0;ktRain=0;ktShots=[];ktIcons();ktFin=false;ktFinT=0;ktLap=1;ktMsg=null;ktBg=[0,0,0];ktPtr={};ktScore=0;ktRank=3;ktBumpT=0;
+  ktWet=0;ktFinTm=0;const hum=ktLive()?ktNet.roster:[0];ktMe=ktLive()?ktNet.col:0;
+  /* people start in the back two rows (solo keeps its old spot, third from the front), bees take the rest */
+  const slot={};hum.forEach((k,i)=>slot[k]=2+i);const free=[0,1,2,3,4,5].filter(i=>!Object.values(slot).includes(i));
+  [ktD,ktX]=KT_GRID[slot[ktMe]];
+  ktRv=[0,1,2,3,4,5].filter(k=>k!==ktMe).map(k=>{const human=hum.includes(k),g=KT_GRID[human?slot[k]:free.shift()];
+    return{d:g[0],td:g[0],x:g[1],tx:g[1],sp:0,f:rnd(.9,.985),col:k,human,remote:human||(ktLive()&&!ktNet.host),age:0,boost:0,spin:0,shield:0,fly:0,aiT:rnd(0,.5),itT:rnd(7,13),fin:false,tm:0,wet:0,zi:0,zp:0,z:0}});ktPlace()}
+function ktPlace(){for(const r of ktRv){const z=ktZ(r.d);r.z=z;r.zi=Math.floor(z/KT_SEG);r.zp=(z%KT_SEG)/KT_SEG}}
 /* items: names, button labels and the odds by place (leaders get defence, back markers get catch-up) */
 const KT_IT={boost:{n:'น้ำหวานเร่ง',b:'ใช้น้ำหวาน'},trap:{n:'กับดักหอย',b:'วางกับดัก'},shield:{n:'เกราะรวงผึ้ง',b:'กางเกราะ'},shot:{n:'จรวดข้าวโพด',b:'ยิงข้าวโพด'},storm:{n:'เมฆฝน',b:'เรียกฝน'},fly:{n:'ปีกผึ้ง',b:'กางปีกบิน'}};
 const KT_ODDS=[{boost:3,trap:4,shield:3},{boost:3,trap:2,shield:2,shot:3,storm:1},{boost:2,shield:1,shot:2,storm:2,fly:3}];
@@ -761,39 +769,54 @@ const ktPDir=()=>{let s=0;for(const k in ktPtr)s+=ktPtr[k];return Math.sign(s)};
 const ktRankNow=()=>1+ktRv.filter(r=>r.d>ktD).length;
 function ktCalc(why){ktMsg=null;if(why==='time'&&!ktFin)ktRank=1+ktRv.filter(r=>r.fin||r.d>ktD).length;
   const pl=[1000,700,480,300,160,60][ktRank-1];ktScore=(why==='time'&&!ktFin?Math.floor(pl/2):pl+Math.floor(Math.max(0,gmLeft))*3)+ktHoney*5;return ktScore}
-function ktDrop(z,x){z=((z%ktL)+ktL)%ktL;const o={k:'snail',trap:true,z,x,t:false,ph:rnd(0,6),life:0},s=ktSegs[Math.floor(z/KT_SEG)];s.pk.push(o);ktTraps.push([o,s])}
+function ktDrop(z,x,id){z=((z%ktL)+ktL)%ktL;const o={k:'snail',trap:true,z,x,t:false,ph:rnd(0,6),life:0,id:id||ktMe+':'+(ktNet?++ktNet.seq:0)},s=ktSegs[Math.floor(z/KT_SEG)];s.pk.push(o);ktTraps.push([o,s]);return o}
+function ktLay(z,x){const o=ktDrop(z,x);if(ktLive())ktSend({t:'trap',p:ktMe,id:o.id,z:o.z,x:o.x})}
+function ktUsed(o){o.t=true;if(ktLive())ktSend({t:'gone',id:o.id})}
+function ktStormBots(d){for(const r of ktRv)if(!r.remote&&!r.fin&&r.d>d){r.wet=3;r.spin=Math.max(r.spin,.6);r.boost=0}}
 function ktUse(){if(S!=='gmPlay'||ktCd>0||ktFin||!ktItem)return;const it=ktItem,ahead=ktRv.filter(r=>!r.fin&&r.d>ktD);ktItem=null;
   if(it==='boost'){ktBoost=Math.max(ktBoost,1.9);ktBoosts++;gmSfx('rise');gmFlash=.25;ktSay('น้ำหวานเร่งสปีด!',.9,'#FFD23F')}
-  else if(it==='trap'){ktDrop(ktZ(ktD)-320,ktX);gmSfx('tick');ktSay('วางกับดักแล้ว',.8,'#FFFFFF')}
+  else if(it==='trap'){ktLay(ktZ(ktD)-320,ktX);gmSfx('tick');ktSay('วางกับดักแล้ว',.8,'#FFFFFF')}
   else if(it==='shield'){ktShield=6;gmSfx('rise');ktSay('เกราะรวงผึ้ง!',.9,'#FFD23F')}
-  else if(it==='shot'){const tg=ahead.sort((p,q)=>p.d-q.d)[0]||null,z=ktZ(ktD+150);ktShots.push({d:ktD+150,x:ktX,tg,sp:ktSp+KT_MAX*1.5,life:2.5,zi:Math.floor(z/KT_SEG),zp:(z%KT_SEG)/KT_SEG});gmSfx('rise');ktSay('จรวดข้าวโพด!',.7,'#FFE45C')}
-  else if(it==='storm'){for(const r of ahead){r.wet=3;r.spin=Math.max(r.spin,.6);r.boost=0}ktRain=1.4;gmFlash=.5;gmSfx('boom');ktSay(ahead.length?'ฝนตกใส่ '+ahead.length+' คัน!':'ข้างหน้าไม่มีใคร',1.1,'#8FE3FF')}
+  else if(it==='shot'){const tr=ahead.sort((p,q)=>p.d-q.d)[0],tg=tr?tr.col:-1,z=ktZ(ktD+150),q={id:ktMe+':'+(ktNet?++ktNet.seq:0),own:ktMe,d:ktD+150,x:ktX,tg,sp:ktSp+KT_MAX*1.5,life:2.5,zi:Math.floor(z/KT_SEG),zp:(z%KT_SEG)/KT_SEG};ktShots.push(q);if(ktLive())ktSend({t:'shot',p:ktMe,id:q.id,d:q.d,x:q.x,tg,sp:q.sp});gmSfx('rise');ktSay('จรวดข้าวโพด!',.7,'#FFE45C')}
+  else if(it==='storm'){ktStormBots(ktD);if(ktLive())ktSend({t:'storm',p:ktMe,d:ktD});ktRain=1.4;gmFlash=.5;gmSfx('boom');ktSay(ahead.length?'ฝนตกใส่ '+ahead.length+' คัน!':'ข้างหน้าไม่มีใคร',1.1,'#8FE3FF')}
   else{ktFly=3;ktSpin=0;ktDrT=0;ktBoosts++;gmSfx('rise');gmFlash=.3;ktSay('บินเลย!',.9,'#FFFFFF')}}
 function ktPtrAt(e){const r=gmCv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*GM_W,(e.clientY-r.top)/r.height*GM_H]}
-function ktPtrDown(e){const[lx,ly]=ktPtrAt(e);if(ktItem&&((lx>150&&lx<330&&ly>556)||(lx>384&&ly>54&&ly<140))){ktUse();return}ktPtr[e.pointerId]=lx<GM_W/2?-1:1}
+function ktPtrDown(e){const[lx,ly]=ktPtrAt(e);if(ktItem&&((lx>150&&lx<330&&ly>556)||(lx<96&&ly>54&&ly<140))){ktUse();return}ktPtr[e.pointerId]=lx<GM_W/2?-1:1}
 function ktPtrMove(e){if(ktPtr[e.pointerId]===undefined)return;const[lx]=ktPtrAt(e);ktPtr[e.pointerId]=lx<GM_W/2?-1:1}
 function ktPtrUp(e){delete ktPtr[e.pointerId]}
-function ktRival(r,dt){const L=ktL,N=ktSegs.length;
+function ktRival(r,dt,ref){const L=ktL,N=ktSegs.length;
   r.aiT-=dt;if(r.aiT<=0){r.aiT=rnd(.4,.9);if(Math.random()<.25)r.tx=[-.6,-.2,.2,.6][irnd(0,3)];
     for(let si=1;si<=6;si++)for(const o of ktSegs[(r.zi+si)%N].pk)if(o.k==='snail'&&!o.t&&Math.abs(o.x-r.tx)<.34)r.tx=Math.max(-.8,Math.min(.8,o.x>0?o.x-.55:o.x+.55))}
   r.x+=(r.tx-r.x)*Math.min(1,dt*1.8);r.x=Math.max(-.85,Math.min(.85,r.x));
-  r.itT-=dt;if(r.itT<=0&&!r.fin){r.itT=rnd(8,15);if(Math.random()<.5)r.boost=1.4;else if(ktD<r.d+5000)ktDrop(r.z-320,r.x)}
+  r.itT-=dt;if(r.itT<=0&&!r.fin){r.itT=rnd(8,15);if(Math.random()<.5)r.boost=1.4;else if(ref<r.d+5000)ktLay(r.z-320,r.x)}
   if(r.boost>0)r.boost-=dt;if(r.spin>0)r.spin-=dt;if(r.wet>0)r.wet-=dt;
-  const gap=r.d-ktD,rub=1-Math.max(-1,Math.min(1,gap/(L*.22)))*.065,cv=1-Math.min(.1,Math.abs(ktSegs[r.zi%N].c)*.015);
+  const gap=r.d-ref,rub=1-Math.max(-1,Math.min(1,gap/(L*.22)))*.065,cv=1-Math.min(.1,Math.abs(ktSegs[r.zi%N].c)*.015);
   let tsp=KT_MAX*r.f*rub*cv*(r.boost>0?1.3:1)*(r.spin>0?.3:1)*(r.wet>0?.6:1);if(r.fin)tsp=KT_MAX*.6;
-  r.sp+=(tsp-r.sp)*Math.min(1,dt*1.7);r.d+=r.sp*dt;if(!r.fin&&r.d>=ktDT)r.fin=true;
-  for(let si=0;si<=1;si++)for(const o of ktSegs[(r.zi+si)%N].pk){if(o.k!=='snail'||o.t||r.spin>0)continue;if(Math.abs(ktDz(o.z,r.z))<150&&Math.abs(o.x-r.x)<.3){r.spin=.9;r.sp*=.4;if(o.trap)o.t=true}}}
+  r.sp+=(tsp-r.sp)*Math.min(1,dt*1.7);r.d+=r.sp*dt;if(!r.fin&&r.d>=ktDT){r.fin=true;r.tm=ktT}
+  for(let si=0;si<=1;si++)for(const o of ktSegs[(r.zi+si)%N].pk){if(o.k!=='snail'||o.t||r.spin>0)continue;if(Math.abs(ktDz(o.z,r.z))<150&&Math.abs(o.x-r.x)<.3){r.spin=.9;r.sp*=.4;if(o.trap)ktUsed(o)}}}
+/* bees run here; anyone on another phone glides toward the last position it sent */
+function ktMoveRivals(dt){const ref=Math.max(ktD,...ktRv.filter(r=>r.human).map(r=>r.d));
+  for(const r of ktRv){if(!r.remote){ktRival(r,dt,ktLive()?ref:ktD);continue}
+    r.age+=dt;if(r.age<.5){r.td+=r.sp*dt;r.d+=r.sp*dt}const e=r.td-r.d;r.d+=Math.abs(e)>3000?e:e*Math.min(1,dt*6);r.x+=(r.tx-r.x)*Math.min(1,dt*10)}}
+function ktShotStep(dt){for(let i=ktShots.length-1;i>=0;i--){const q=ktShots[i],d0=q.d;q.life-=dt;q.d+=q.sp*dt;
+    const tx=q.tg===ktMe?ktX:ktRv.find(r=>r.col===q.tg)?.x;if(tx!==undefined)q.x+=(tx-q.x)*Math.min(1,dt*5);
+    /* the rocket is locked on its target: that one is hit on reaching it, others only if they are in the way */
+    const hit=ktRv.find(r=>r.col!==q.own&&!(r.fly>0)&&r.d>=d0-150&&r.d<=q.d+150&&(r.col===q.tg||Math.abs(r.x-q.x)<.34));
+    if(hit){q.life=0;if(!hit.remote){hit.spin=1.4;hit.sp*=.25;hit.boost=0}gmSfx('land');if(q.own===ktMe&&!hit.human)ktSay('โดนเต็มๆ!',.9,'#8CFF70')}
+    else if(q.own!==ktMe&&S==='gmPlay'&&!ktFin&&ktFly<=0&&ktD>=d0-150&&ktD<=q.d+150&&(q.tg===ktMe||Math.abs(ktX-q.x)<.34)){q.life=0;
+      if(ktShield>0){gmBurst(GM_W/2,480,'#FFE45C',10);gmSfx('pop')}else{ktSpin=1.4;ktSp*=.25;ktBoost=0;ktHits++;gmShake=.8;gmFlash=.7;gmSfx('land');ktSay((KT_NM[q.own]||'เพื่อน')+'ยิงโดน!',1,'#FF8C8C');ktSend({t:'ouch',by:q.own})}}
+    if(q.life<=0)ktShots.splice(i,1);else{const z2=ktZ(q.d);q.zi=Math.floor(z2/KT_SEG);q.zp=(z2%KT_SEG)/KT_SEG}}}
 function ktUpdate(dt){dt=Math.min(dt,.05);ktT+=dt;const L=ktL,N=ktSegs.length,SEG=KT_SEG,W=GM_W;
   if(ktMsg){ktMsg.t-=dt;if(ktMsg.t<=0)ktMsg=null}
-  for(const r of ktRv){const z=ktZ(r.d);r.z=z;r.zi=Math.floor(z/SEG);r.zp=(z%SEG)/SEG}
+  ktPlace();
   if(ktCd>0){const p=Math.ceil(ktCd);ktCd-=dt;if(Math.ceil(ktCd)!==p&&ktCd>0)gmSfx('tick');if(ktCd<=0){ktCd=0;ktSay('ไป!',1,'#8CFF70');gmSfx('rise')}return}
   const z=ktZ(ktD),sg=ktSegs[Math.floor(z/SEG)];
   const raw=ktFin?0:Math.max(-1,Math.min(1,(gmKeys.ArrowRight||gmKeys.d?1:0)-(gmKeys.ArrowLeft||gmKeys.a?1:0)+ktPDir()));
   ktSv+=(raw-ktSv)*Math.min(1,dt*9);
-  ktShield=Math.max(0,ktShield-dt);ktFly=Math.max(0,ktFly-dt);ktRain=Math.max(0,ktRain-dt);
+  ktShield=Math.max(0,ktShield-dt);ktWet=Math.max(0,ktWet-dt);ktFly=Math.max(0,ktFly-dt);ktRain=Math.max(0,ktRain-dt);
   const fl=ktFly>0,off=Math.abs(ktX)>1.02&&!fl,spn=ktSpin>0;
   ktSpin=Math.max(0,ktSpin-dt);ktInv=Math.max(0,ktInv-dt);ktBoost=Math.max(0,ktBoost-dt);
-  let top=KT_MAX*(fl?1.55:ktBoost>0?1.38:1)*(off?.5:1);if(ktFin)top=KT_MAX*.55;
+  let top=KT_MAX*(fl?1.55:ktBoost>0?1.38:1)*(off?.5:1)*(ktWet>0&&!fl?.6:1);if(ktFin)top=KT_MAX*.55;
   if(ktSp<top)ktSp=Math.min(top,ktSp+KT_MAX*(fl||ktBoost>0?2.4:.58)*(spn?.25:1)*dt);else ktSp=Math.max(top,ktSp-KT_MAX*(off?1.6:.9)*dt);
   const sp=ktSp/KT_MAX;
   if(!spn)ktX+=ktSv*dt*2.4*Math.min(1,sp*1.5);
@@ -813,24 +836,113 @@ function ktUpdate(dt){dt=Math.min(dt,.05);ktT+=dt;const L=ktL,N=ktSegs.length,SE
     for(const o of s.pk){if(o.t||Math.abs(ktDz(o.z,zn))>110+ktSp*dt||Math.abs(o.x-ktX)>(o.k==='honey'?.3:.27)||(fl&&o.k!=='honey'))continue;
       if(o.k==='honey'){o.t=true;ktHoney++;gmBurst(W/2,430,'#FFC933',6);gmFloats.push({x:W/2+rnd(-30,30),y:420,t:0,tx:'+5'});gmSfx('pop')}
       else if(o.k==='box'){if(ktItem)continue;o.t=true;ktItem=ktRoll();gmBurst(W/2,430,'#FFE45C',12);gmSfx('rise')}
-      else if(ktShield>0){o.t=true;gmBurst(W/2,480,'#FFE45C',10);gmSfx('pop')}
-      else if(ktInv<=0&&ktSpin<=0&&!ktFin){ktSpin=.9;ktInv=2.2;ktSp*=.35;ktHits++;gmShake=.8;gmFlash=.7;gmBurst(W/2,480,'#8B5A2B',10);ktSay('ชนศัตรูพืช!',1,'#FF8C8C');gmSfx('land');if(o.trap)o.t=true}}}
-  for(const r of ktRv)ktRival(r,dt);
-  for(const r of ktRv){const dz=r.d-ktD;if(!fl&&Math.abs(dz)<340&&Math.abs(r.x-ktX)<.36){const sd=ktX>=r.x?1:-1;
+      else if(ktShield>0){if(o.trap)ktUsed(o);else o.t=true;gmBurst(W/2,480,'#FFE45C',10);gmSfx('pop')}
+      else if(ktInv<=0&&ktSpin<=0&&!ktFin){ktSpin=.9;ktInv=2.2;ktSp*=.35;ktHits++;gmShake=.8;gmFlash=.7;gmBurst(W/2,480,'#8B5A2B',10);ktSay('ชนศัตรูพืช!',1,'#FF8C8C');gmSfx('land');if(o.trap)ktUsed(o)}}}
+  ktMoveRivals(dt);
+  for(const r of ktRv){const dz=r.d-ktD;if(!fl&&!(r.fly>0)&&!(r.human&&r.fin)&&Math.abs(dz)<340&&Math.abs(r.x-ktX)<.36){const sd=ktX>=r.x?1:-1;
+    if(r.shield>0&&ktShield<=0&&ktSpin<=0&&ktInv<=0&&!ktFin){ktSpin=.7;ktInv=1.6;ktSp*=.6;gmSfx('pop')}
     if(ktShield>0){r.x-=sd*dt*2;if(r.spin<=0){r.spin=.7;r.sp*=.6;gmBurst(W/2,470,'#FFE45C',8);gmSfx('pop')}continue}
     if(dz>0&&ktSp>r.sp)ktSp=Math.max(r.sp*.95,ktSp*(1-dt*4));
     ktX+=sd*dt*1.4;r.x-=sd*dt;if(ktBumpT<=0){ktBumpT=.35;gmSfx('tick');gmShake=Math.max(gmShake,.25)}}}
   ktBumpT-=dt;
-  for(let i=ktShots.length-1;i>=0;i--){const q=ktShots[i],d0=q.d;q.life-=dt;q.d+=q.sp*dt;if(q.tg)q.x+=(q.tg.x-q.x)*Math.min(1,dt*5);
-    const hit=ktRv.find(r=>r.d>=d0-150&&r.d<=q.d+150&&Math.abs(r.x-q.x)<.34);
-    if(hit){hit.spin=1.4;hit.sp*=.25;hit.boost=0;q.life=0;gmSfx('land');ktSay('โดนเต็มๆ!',.9,'#8CFF70')}
-    if(q.life<=0)ktShots.splice(i,1);else{const z2=ktZ(q.d);q.zi=Math.floor(z2/SEG);q.zp=(z2%SEG)/SEG}}
+  ktShotStep(dt);
   for(let i=ktTraps.length-1;i>=0;i--){const[o,s]=ktTraps[i];o.life+=dt;if(o.t||o.life>30){const j=s.pk.indexOf(o);if(j>=0)s.pk.splice(j,1);ktTraps.splice(i,1)}}
   ktBg[0]+=sg.c*sp*dt*4;ktBg[1]+=sg.c*sp*dt*9;ktBg[2]+=sg.c*sp*dt*18;
   const lp=Math.max(1,Math.min(KT_LAPS,Math.floor((ktD-KT_PRE)/L)+1));
-  if(lp>ktLap){ktLap=lp;ktResetPk();ktSay(lp===KT_LAPS?'รอบสุดท้าย!':'รอบที่ '+lp,1.6,lp===KT_LAPS?'#FF9C5A':'#FFE45C');gmSfx('rise')}
-  if(!ktFin&&ktD>=ktDT){ktFin=true;ktFinT=0;ktRank=1+ktRv.filter(r=>r.fin).length;ktSay('เข้าเส้นชัย! อันดับ '+ktRank,2.4,ktRank<=3?'#FFE45C':'#FFFFFF');gmSfx('rise');gmFlash=.4}
+  if(lp>ktLap){ktLap=lp;ktResetPk(ktLive());ktSay(lp===KT_LAPS?'รอบสุดท้าย!':'รอบที่ '+lp,1.6,lp===KT_LAPS?'#FF9C5A':'#FFE45C');gmSfx('rise')}
+  if(!ktFin&&ktD>=ktDT){ktFin=true;ktFinT=0;ktFinTm=ktT;ktRank=1+ktRv.filter(r=>r.fin&&r.tm<=ktT).length;ktSay('เข้าเส้นชัย! อันดับ '+ktRank,2.4,ktRank<=3?'#FFE45C':'#FFFFFF');gmSfx('rise');gmFlash=.4}
   if(ktFin){ktFinT+=dt;if(ktFinT>2.6)gmFinish('done')}}
+/* ---- ผึ้งซิ่ง ห้องสด 2-4 คน: players connect straight to each other (PeerJS, WebRTC); the room owner relays and drives the CPU bees.
+   Each phone is the judge of its own kart (position, hits, items). Peer data is untrusted: only numbers are read, names come from colours. ---- */
+const KT_NM=['ผึ้งเหลือง','ผึ้งฟ้า','ผึ้งแดง','ผึ้งม่วง','ผึ้งเขียว','ผึ้งชมพู'],KT_GRID=[[560,-.4],[560,.4],[280,-.4],[280,.4],[0,-.4],[0,.4]],KT_PID='bzkart1-';
+const KT_PEERJS='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js',KT_PEERSRI='sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==';
+let ktNet=null,ktPeerLoad=null;
+const ktLive=()=>!!(ktNet&&ktNet.racing);
+const ktNum=(v,a,b)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):0;
+function ktLoadPeer(){return ktPeerLoad||(ktPeerLoad=new Promise((ok,no)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src=KT_PEERJS;s.integrity=KT_PEERSRI;s.crossOrigin='anonymous';s.onload=()=>ok();s.onerror=()=>{ktPeerLoad=null;s.remove();no()};document.head.appendChild(s)}))}
+function ktNetPanel(html){S='gmRoom';gmPanel(html);const p=$('#gover');if(p.scrollHeight>p.clientHeight)p.classList.add('tight')}
+function ktNetMenu(msg){ktNetPanel(`<b>เล่นกับเพื่อน</b><div>แข่งพร้อมกันได้ 2-4 คน ช่องที่ว่างมีผึ้งคอมพิวเตอร์ลงแข่งแทน</div>${msg?`<div class="rank">${msg}</div>`:''}<div class="btns one"><button class="btn" data-a="nhost">สร้างห้อง</button></div><div>หรือใส่รหัสห้องของเพื่อน</div><input id="ktcode" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-label="รหัสห้อง 4 ตัว"><div class="btns"><button class="btn ghost" data-a="nback">กลับ</button><button class="btn" data-a="njoin">เข้าห้อง</button></div>`)}
+function ktNetWait(t){ktNetPanel(`<b>${t}</b><div class="btns one"><button class="btn ghost" data-a="nleave">ยกเลิก</button></div>`)}
+function ktRoom(){const n=ktNet;if(!n)return;const rows=n.cols.map(k=>`<div><i style="background:${KT_COL[k][0]}"></i>${KT_NM[k]}${k===n.col?' (คุณ)':''}${k===0?' · เจ้าของห้อง':''}</div>`).join('');
+  ktNetPanel(`<b>ห้อง ${n.code}</b><div>บอกรหัสนี้ให้เพื่อน แล้วให้กด เล่นกับเพื่อน › เข้าห้อง</div><div class="kplayers">${rows}</div>${n.host?`<div>${n.cols.length<2?'รอเพื่อนเข้าห้อง…':'พร้อมแล้ว '+n.cols.length+' คน'}</div>`:'<div>รอเจ้าของห้องกดเริ่ม…</div>'}<div class="btns${n.host?'':' one'}"><button class="btn ghost" data-a="nleave">ออกจากห้อง</button>${n.host?`<button class="btn" data-a="nstart"${n.cols.length<2?' disabled':''}>เริ่มแข่ง</button>`:''}</div>`)}
+function ktLeave(){const n=ktNet;if(!n)return;ktSend({t:n.host?'end':'bye'});ktNet=null;ktMe=0;clearInterval(n.hb);clearTimeout(n.to);
+  const off=()=>{try{n.peer&&n.peer.destroy()}catch(e){}};if(n.ready)setTimeout(off,250);else off()}/* the short wait lets the goodbye go out */
+function ktFail(msg){ktLeave();ktSetup();ktNetMenu(msg)}
+/* one heartbeat for both sides: say hello every 2 s, drop whoever has been silent for 20 s */
+function ktBeat(n){n.hb=setInterval(()=>{if(ktNet!==n)return;const now=Date.now();for(const c of n.host?[...n.conns.values()]:[n.conn]){if(!c)continue;if(now-c.seen>20000)ktDropConn(n,c);else if(c.open)c.send({t:'hb'})}},2000)}
+function ktDropConn(n,c){if(ktNet!==n)return;
+  if(!n.host){if(c===n.conn)ktFail('เจ้าของห้องออกแล้ว');return}
+  if(n.conns.get(c.col)!==c)return;n.conns.delete(c.col);n.cols=n.cols.filter(k=>k!==c.col);try{c.close()}catch(e){}
+  ktSend({t:'left',p:c.col});ktGone(c.col);ktSend({t:'room',cols:n.cols});if(S==='gmRoom')ktRoom()}
+function ktGone(col){const i=ktRv.findIndex(r=>r.col===col&&r.human);if(i>=0){ktRv.splice(i,1);if(S==='gmPlay')ktSay(KT_NM[col]+' ออกแล้ว',1.4,'#FFFFFF')}}
+function ktNewPeer(n,id){const p=id?new Peer(id):new Peer();n.peer=p;p.on('disconnected',()=>{if(ktNet===n&&!p.destroyed)try{p.reconnect()}catch(e){}});return p}
+function ktHost(tries=0){ktLeave();const n=ktNet={host:true,col:0,cols:[0],conns:new Map(),code:String(irnd(1000,9999)),racing:false,seq:0,meT:0,botT:0};ktNetWait('กำลังสร้างห้อง…');
+  ktLoadPeer().then(()=>{if(ktNet!==n)return;const p=ktNewPeer(n,KT_PID+n.code);
+    p.on('open',()=>{if(ktNet!==n||n.ready)return;n.ready=true;clearTimeout(n.to);ktBeat(n);ktRoom()});
+    p.on('connection',c=>{c.on('open',()=>{if(ktNet!==n)return;const col=[1,2,3].find(k=>!n.conns.has(k));if(col===undefined){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
+        c.col=col;c.seen=Date.now();n.conns.set(col,c);n.cols=[0,...n.conns.keys()].sort();
+        c.on('data',m=>{if(ktNet!==n||!m||n.conns.get(col)!==c)return;c.seen=Date.now();
+          if(m.t==='hello'){if(m.b!==BUILD){c.send({t:'old'});setTimeout(()=>ktDropConn(n,c),500);return}c.send({t:'welcome',you:col,cols:n.cols});ktSend({t:'room',cols:n.cols},c);if(S==='gmRoom')ktRoom();return}
+          if(m.t==='bye'){ktDropConn(n,c);return}
+          if(['me','trap','gone','shot','storm','ouch'].includes(m.t)){m.p=col;ktSend(m,c);ktApply(m)}});
+        c.on('close',()=>ktDropConn(n,c))})});
+    p.on('error',e=>{if(ktNet!==n||n.ready)return;if(e.type==='unavailable-id'&&tries<4)ktHost(tries+1);else ktFail('สร้างห้องไม่สำเร็จ ลองใหม่อีกครั้ง')});
+    n.to=setTimeout(()=>{if(ktNet===n&&!n.ready)ktFail('ต่อเน็ตไม่สำเร็จ ลองใหม่อีกครั้ง')},15000)
+  }).catch(()=>{if(ktNet===n)ktFail('โหลดระบบห้องไม่สำเร็จ เช็กอินเทอร์เน็ต')})}
+function ktJoin(code){if(!/^\d{4}$/.test(code))return ktNetMenu('ใส่รหัสให้ครบ 4 ตัว');ktLeave();const n=ktNet={host:false,col:1,cols:[],code,racing:false,seq:0,meT:0,botT:0};ktNetWait('กำลังเข้าห้อง '+code+'…');
+  ktLoadPeer().then(()=>{if(ktNet!==n)return;const p=ktNewPeer(n);
+    p.on('open',()=>{if(ktNet!==n||n.conn)return;const c=n.conn=p.connect(KT_PID+code,{reliable:true,serialization:'json'});
+      c.on('open',()=>{if(ktNet!==n)return;c.seen=Date.now();c.send({t:'hello',b:BUILD});ktBeat(n)});
+      c.on('data',m=>{if(ktNet!==n||!m)return;c.seen=Date.now();ktGuestMsg(n,m)});
+      c.on('close',()=>ktDropConn(n,c))});
+    p.on('error',e=>{if(ktNet!==n||n.ready)return;ktFail(e.type==='peer-unavailable'?'ไม่พบห้อง '+code:'เข้าห้องไม่สำเร็จ ลองใหม่อีกครั้ง')});
+    n.to=setTimeout(()=>{if(ktNet===n&&!n.ready)ktFail('เชื่อมกับห้องไม่ได้ ลองเปลี่ยนเน็ตแล้วเข้าใหม่')},20000)
+  }).catch(()=>{if(ktNet===n)ktFail('โหลดระบบห้องไม่สำเร็จ เช็กอินเทอร์เน็ต')})}
+const ktCols=a=>Array.isArray(a)?[0,1,2,3].filter(k=>a.includes(k)):[];
+function ktGuestMsg(n,m){
+  if(m.t==='welcome'){n.ready=true;clearTimeout(n.to);n.col=[1,2,3].includes(m.you)?m.you:1;n.cols=ktCols(m.cols);ktRoom()}
+  else if(m.t==='room'){n.cols=ktCols(m.cols);if(S==='gmRoom'&&n.ready)ktRoom()}
+  else if(m.t==='end')ktFail('เจ้าของห้องออกแล้ว');
+  else if(m.t==='full')ktFail('ห้องนี้เต็มแล้ว (4 คน)');
+  else if(m.t==='old')ktFail('เกมคนละรุ่น รีเฟรชหน้าทั้งสองเครื่องก่อน');
+  else if(m.t==='start'){const cols=ktCols(m.cols);if(cols.includes(n.col))ktStart(cols)}
+  else if(m.t==='left'){if([1,2,3].includes(m.p))ktGone(m.p)}
+  else ktApply(m)}
+function ktStart(cols){ktNet.roster=cols;ktNet.racing=true;ktNet.sig='';if(document.activeElement)document.activeElement.blur();gmBegin()}
+/* host: to every guest (but `skip`); guest: to the host */
+function ktSend(m,skip){const n=ktNet;if(!n)return;for(const c of n.host?n.conns.values():[n.conn])if(c&&c!==skip&&c.open)c.send(m)}
+function ktApply(m){if(!ktLive())return;const n=ktNet;
+  if(m.t==='me'){const r=ktRv.find(r=>r.human&&r.col===m.p);if(r&&Array.isArray(m.s))ktSet(r,m.s)}
+  else if(m.t==='bots'&&!n.host&&Array.isArray(m.a))for(const b of m.a){const r=Array.isArray(b)&&ktRv.find(r=>!r.human&&r.col===b[0]);if(r)ktSet(r,b.slice(1))}
+  else if(m.t==='trap'){if(typeof m.id==='string'&&ktTraps.length<60)ktDrop(ktNum(m.z,0,ktL-1),ktNum(m.x,-1.5,1.5),m.id.slice(0,12))}
+  else if(m.t==='gone'){for(const[o]of ktTraps)if(o.id===m.id)o.t=true}
+  else if(m.t==='shot'){if(ktShots.length<12){const d=ktNum(m.d,0,ktDT*2),z=ktZ(d);ktShots.push({id:String(m.id).slice(0,12),own:m.p,d,x:ktNum(m.x,-1.5,1.5),tg:ktNum(m.tg,-1,5),sp:ktNum(m.sp,0,KT_MAX*4),life:2.5,zi:Math.floor(z/KT_SEG),zp:(z%KT_SEG)/KT_SEG})}}
+  else if(m.t==='storm'){const d=ktNum(m.d,0,ktDT*2);if(n.host)ktStormBots(d);
+    if(S==='gmPlay'&&!ktFin&&ktCd<=0&&ktD>d){if(ktShield>0){gmBurst(GM_W/2,470,'#8FE3FF',14);ktSay('เกราะกันฝนไว้ได้!',1,'#FFD23F');gmSfx('pop')}else{ktWet=3;ktSpin=Math.max(ktSpin,.6);ktBoost=0;ktRain=1.4;gmFlash=.5;gmSfx('boom');ktSay((KT_NM[m.p]||'เพื่อน')+'เรียกฝนใส่!',1.2,'#8FE3FF')}}}
+  else if(m.t==='ouch'&&m.by===n.col&&S==='gmPlay')ktSay('โดนเต็มๆ!',.9,'#8CFF70')}
+function ktSet(r,s){r.td=ktNum(s[0],0,ktDT*2);r.tx=ktNum(s[1],-1.5,1.5);r.sp=ktNum(s[2],0,KT_MAX*2);r.spin=ktNum(s[3],0,2);r.boost=ktNum(s[4],0,9);r.shield=ktNum(s[5],0,9);r.fly=ktNum(s[6],0,3);r.wet=ktNum(s[7],0,3);r.fin=!!s[8];r.tm=ktNum(s[9],0,999);r.age=0}
+const ktPack=(d,x,sp,spin,boost,shield,fly,wet,fin,tm)=>[Math.round(d),+x.toFixed(2),Math.round(sp),+spin.toFixed(2),+boost.toFixed(2),+shield.toFixed(2),+fly.toFixed(2),+wet.toFixed(2),fin?1:0,+(tm||0).toFixed(2)];
+/* called every frame while a room race is on, also after this player has finished, so the bees of the others keep moving */
+function ktNetTick(dt){const n=ktNet;dt=Math.min(dt,.05);
+  if(S!=='gmPlay'){ktT+=dt;if(ktMsg){ktMsg.t-=dt;if(ktMsg.t<=0)ktMsg=null}
+    ktD+=KT_MAX*.55*dt;ktSp=KT_MAX*.55;ktX+=(0-ktX)*Math.min(1,dt*1.5);ktBoost=ktShield=ktFly=ktWet=ktSpin=ktRain=0;
+    ktPlace();ktMoveRivals(dt);ktShotStep(dt)}
+  n.meT-=dt;if(n.meT<=0){n.meT=1/15;ktSend({t:'me',p:n.col,s:ktPack(ktD,ktX,ktSp,ktSpin,ktBoost,ktShield,ktFly,ktWet,ktFin,ktFinTm)})}
+  if(n.host){n.botT-=dt;if(n.botT<=0){n.botT=1/12;ktSend({t:'bots',a:ktRv.filter(r=>!r.human).map(r=>[r.col,...ktPack(r.d,r.x,r.sp,r.spin,r.boost,0,0,r.wet,r.fin,r.tm)])})}}
+  if(S==='gmOver')ktResults()}
+function ktStandings(){const a=[{col:ktMe,me:true,fin:ktFin,tm:ktFinTm,d:ktFin?ktDT:ktD},...ktRv];return a.sort((p,q)=>p.fin&&q.fin?p.tm-q.tm:p.fin?-1:q.fin?1:q.d-p.d)}
+function ktResults(){const n=ktNet,a=ktStandings(),busy=a.some(r=>(r.me||r.human)&&!r.fin&&!r.me),sig=a.map(r=>r.col+(r.fin?'f':'r')).join()+ktScore;if(sig===n.sig)return;n.sig=sig;
+  const my=a.findIndex(r=>r.me)+1;
+  gmPanel(`<b>${!ktFin?'หมดเวลา!':my===1?'ชนะเลิศ!':'อันดับ '+my}</b><div class="kboard">${a.map((r,i)=>`<div class="${r.me?'me':''}"><em>${i+1}</em><i style="background:${KT_COL[r.col][0]}"></i><span>${KT_NM[r.col]}${r.me?' (คุณ)':r.human?' · เพื่อน':''}</span><b>${r.fin?(r.tm-3).toFixed(1)+' วิ':'กำลังแข่ง'}</b></div>`).join('')}</div><div>คะแนนของคุณ ${ktScore}</div>${n.host&&busy?'<div>เพื่อนบางคนยังแข่งไม่จบ</div>':''}<div class="btns"><button class="btn ghost" data-a="nleave">ออกจากห้อง</button><button class="btn" data-a="nroom">กลับเข้าห้อง</button></div>`);
+  const p=$('#gover');if(p.scrollHeight>p.clientHeight)p.classList.add('tight')}
+function ktNetClick(a){const n=ktNet;
+  if(a==='net')ktNetMenu();
+  else if(a==='nback'){ktLeave();gmReady()}
+  else if(a==='nhost')ktHost();
+  else if(a==='njoin'){const i=$('#ktcode');ktJoin(i?i.value.trim():'')}
+  else if(a==='nleave'){ktLeave();ktSetup();ktNetMenu()}
+  else if(a==='nroom')ktRoom();
+  else if(a==='nstart'&&n&&n.host&&n.cols.length>1){const cols=[...n.cols];ktSend({t:'start',cols});ktStart(cols)}}
 /* ---- baked art (cartoon outline like the other games, lit from the top right) ---- */
 function ktRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
 const ktShd=(x,cx,y,rx)=>{x.fillStyle='rgba(24,12,44,.28)';x.beginPath();x.ellipse(cx-rx*.18,y,rx,rx*.14,0,0,TAU);x.fill()};
@@ -935,9 +1047,34 @@ function ktHillBake(x){const W=GM_W,H=96,hy=px=>H-40-18*(Math.sin(px/W*TAU*2+1)*
 function ktTreeBake(x){const W=GM_W,H=52;x.fillStyle='#4C9F4F';x.fillRect(0,32,W,H-32);
   for(let i=0;i<=27;i++){const cx=i*W/27,r=13+((i*7)%27%6),cy=34-(i%3)*3;x.fillStyle='#4C9F4F';x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill();x.fillStyle='#6DBE5F';x.beginPath();x.arc(cx+r*.3,cy-r*.3,r*.55,0,TAU);x.fill()}}
 function ktHazeBake(x){const g=x.createLinearGradient(0,0,0,120);g.addColorStop(0,'rgba(255,241,196,0)');g.addColorStop(.15,'rgba(255,241,196,.72)');g.addColorStop(1,'rgba(255,241,196,0)');x.fillStyle=g;x.fillRect(0,0,GM_W,120)}
+/* แผนที่สนาม: วงปิดที่โค้งซ้ายขวาตามทางจริง มุมขวาบน */
+const KT_MX=406,KT_MY=126,KT_MR=62;
+let ktMapPt=null;
+function ktMapBuild(){const N=ktSegs.length,sum=ktSegs.reduce((a,s)=>a+s.c,0),P=[];let x=0,y=0,cum=0;
+  for(let i=0;i<N;i++){cum+=ktSegs[i].c;const h=Math.PI+TAU*i/N+.018*(cum-sum*i/N);P.push([x,y]);x+=Math.cos(h);y+=Math.sin(h)}
+  P.forEach((p,i)=>{p[0]-=x*i/N;p[1]-=y*i/N});
+  const mid=k=>{const v=P.map(p=>p[k]);return(Math.min(...v)+Math.max(...v))/2},cx=mid(0),cy=mid(1),far=Math.max(...P.map(p=>Math.hypot(p[0]-cx,p[1]-cy)));
+  ktMapPt=P.map(p=>[(p[0]-cx)/far*(KT_MR-13),(p[1]-cy)/far*(KT_MR-13)])}
+function ktMapBake(c){const m=KT_MR+6,N=ktMapPt.length;c.lineJoin=c.lineCap='round';
+  c.fillStyle='rgba(20,10,40,.32)';c.beginPath();c.arc(m+2,m+4,KT_MR,0,TAU);c.fill();
+  c.fillStyle='#D6F0AA';c.beginPath();c.arc(m,m,KT_MR,0,TAU);c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+  const path=(a,b)=>{c.beginPath();for(let i=a;i<=b;i+=4){const p=ktMapPt[i%N];i===a?c.moveTo(m+p[0],m+p[1]):c.lineTo(m+p[0],m+p[1])}};
+  /* สีข้างทางบอกโซน: ทุ่งหญ้า ทานตะวัน สวนดอกไม้ */
+  c.lineWidth=18;c.lineCap='butt';['#9FD873','#FFDD55','#FFA9CC'].forEach((col,z)=>{const a=ktSegs.findIndex(s=>s.zn===z),n=ktSegs.filter(s=>s.zn===z).length;if(a<0)return;c.strokeStyle=col;path(a,a+n);c.stroke()});
+  c.lineCap='round';path(0,N);c.closePath();c.lineWidth=10;c.strokeStyle=INK;c.stroke();c.lineWidth=6;c.strokeStyle='#8C89A6';c.stroke();
+  const p=ktMapPt[0],q=ktMapPt[6];c.save();c.translate(m+p[0],m+p[1]);c.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));
+  c.fillStyle=INK;c.fillRect(-5,-9,10,18);c.fillStyle='#fff';for(let i=0;i<4;i++)c.fillRect(i%2?0:-4,-8+i*4,4,4);c.restore()}
+function ktMapDraw(c){if(!ktMapPt)ktMapBuild();const m=KT_MR+6,N=ktMapPt.length;
+  c.drawImage(gmCache('ktMap',m*2,m*2,ktMapBake),KT_MX-m,KT_MY-m,m*2,m*2);
+  const dot=(d,col,r,ring)=>{const p=ktMapPt[Math.floor(ktZ(d)/KT_SEG)%N],X=KT_MX+p[0],Y=KT_MY+p[1];c.fillStyle=col;c.beginPath();c.arc(X,Y,r,0,TAU);c.fill();c.lineWidth=2;c.strokeStyle=ring;c.stroke()};
+  for(const r of ktRv)dot(r.d,KT_COL[r.col][0],r.human?5.5:4.5,r.human?'#fff':INK);
+  const p=ktMapPt[Math.floor(ktZ(ktD)/KT_SEG)%N];c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2.5;c.beginPath();c.arc(KT_MX+p[0],KT_MY+p[1],10+Math.sin(ktT*6)*1.5,0,TAU);c.stroke();
+  dot(ktD,KT_COL[ktMe][0],6.5,INK)}
 function ktRaysBake(x){x.fillStyle='rgba(255,250,210,.07)';for(let i=0;i<5;i++){const a1=(104+i*15)*Math.PI/180,a2=a1+.1;x.beginPath();x.moveTo(372,92);x.lineTo(372+Math.cos(a1)*900,92+Math.sin(a1)*900);x.lineTo(372+Math.cos(a2)*900,92+Math.sin(a2)*900);x.closePath();x.fill()}}
 function ktPoly(c,col,a,b,d,e,f,g,h,i){c.fillStyle=col;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.lineTo(f,g);c.lineTo(h,i);c.closePath();c.fill()}
 function ktImg(c,im,dx,dy,dw,dh,clip){if(dw<2||dx>GM_W||dx+dw<0)return;if(dy+dh>clip){const v=clip-dy;if(v<=1)return;c.drawImage(im,0,0,im.width,im.height*v/dh,dx,dy,dw,v)}else c.drawImage(im,dx,dy,dw,dh)}
+function ktWings(c,cx,py,dw,dh){const fp=Math.sin(ktT*34)*.3,ww=dw*.95;for(const sd of[-1,1]){c.save();c.translate(cx+sd*dw*.3,py-dh*.62);c.rotate(sd*(-.28+fp));c.fillStyle='rgba(255,255,255,.88)';c.strokeStyle=INK;c.lineWidth=3.5;c.beginPath();c.ellipse(sd*ww*.34,0,ww*.36,ww*.15,0,0,TAU);c.fill();c.stroke();c.strokeStyle='#9CC9F0';c.lineWidth=2.5;c.beginPath();for(const vy of[-.07,0,.07]){c.moveTo(sd*ww*.05,0);c.quadraticCurveTo(sd*ww*.3,ww*vy*.6,sd*ww*.58,ww*vy)}c.stroke();c.restore()}}
+function ktBubble(c,cx,cy,r0){const R=r0*(1+.03*Math.sin(ktT*9));c.save();c.lineJoin='round';c.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;c[i?'lineTo':'moveTo'](cx+Math.cos(a)*R,cy+Math.sin(a)*R*.86)}c.closePath();c.fillStyle='rgba(255,214,70,.32)';c.fill();c.lineWidth=7;c.strokeStyle='rgba(255,196,30,.95)';c.stroke();c.lineWidth=2;c.strokeStyle='rgba(255,252,225,.95)';c.stroke();c.restore()}
 function ktDraw(c){ktFrame++;const W=GM_W,H=GM_H,HY=KT_HY,L=ktL,SEG=KT_SEG,N=ktSegs.length,hw=W/2;
   const pz=ktZ(ktD),ps=ktSegs[Math.floor(pz/SEG)],py=ps.y1+(ps.y2-ps.y1)*((pz%SEG)/SEG),camY=KT_CH+py,camX=ktX*KT_RW;
   let camZ=pz-KT_PZ;if(camZ<0)camZ+=L;
@@ -980,9 +1117,12 @@ function ktDraw(c){ktFrame++;const W=GM_W,H=GM_H,HY=KT_HY,L=ktL,SEG=KT_SEG,N=ktS
       else{const dw=440*k*hw;if(dw<3)continue;gmShadow(c,X-dw*.1,Y,dw*.9,dw*.24,.42);c.save();c.translate(X,Y);c.rotate(Math.sin(ktT*5+o.ph)*.06);ktImg(c,gmSp.snail,-dw/2,-dw*.92,dw,dw,s.clip+Y);c.restore()}}
     for(const r of ktRv){if(r.zi!==s.i)continue;const pc=r.zp,k=s.k1+(s.k2-s.k1)*pc,X=s.sx+(s.sx2-s.sx)*pc+k*r.x*KT_RW*hw,Y=s.sy+(s.sy2-s.sy)*pc,dw=KT_CW*k*hw;if(dw<4)continue;const dh=dw*.875;if(Y-dh*.4>s.clip)continue;
       gmShadow(c,X-dw*.1,Y-dh*.02,dw*1.05,dw*.24,.45);
-      c.save();c.translate(X,Y-dh/2);c.rotate((r.spin>0?(1-r.spin/.9)*TAU*1.5:0)+(r.tx-r.x)*.12);c.drawImage(gmCache('ktK'+r.col,128,112,ktKartBake(r.col)),-dw/2,-dh/2,dw,dh);c.restore();
+      const up=r.fly>0?dh*.5*Math.max(0,Math.min(1,r.fly*3,(3-r.fly)*4)):0;if(r.fly>0)ktWings(c,X,Y-up,dw,dh);
+      c.save();c.translate(X,Y-dh/2-up);c.rotate((r.spin>0?(1-r.spin/.9)*TAU*1.5:0)+(r.tx-r.x)*.12);c.drawImage(gmCache('ktK'+r.col,128,112,ktKartBake(r.col)),-dw/2,-dh/2,dw,dh);c.restore();
       if(r.boost>0){const fs=dw*.28*(1+.25*Math.sin(ktT*50));for(const fx of[-.2,.2])c.drawImage(gmCache('ktFl',64,64,ktFlameSp),X+fx*dw-fs/2,Y-dh*.05-fs/2,fs,fs)}
-      if(r.wet>0){const cw=dw*.62;c.drawImage(gmSp.kt_storm,X-cw/2,Y-dh-cw*.8,cw,cw)}}
+      if(r.wet>0){const cw=dw*.62;c.drawImage(gmSp.kt_storm,X-cw/2,Y-dh-cw*.8,cw,cw)}
+      if(r.shield>0)ktBubble(c,X,Y-dh*.5,dw*.64);
+      if(r.human&&dw>22){c.font='600 '+Math.round(Math.max(13,Math.min(20,dw*.16)))+'px Mitr,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=5;c.strokeStyle=INK;c.fillStyle=KT_COL[r.col][2];const ny=Y-dh-(r.fly>0?dh*.5:6);c.strokeText(KT_NM[r.col],X,ny);c.fillText(KT_NM[r.col],X,ny)}}
     for(const q of ktShots){if(q.zi!==s.i)continue;const k=s.k1+(s.k2-s.k1)*q.zp,X=s.sx+(s.sx2-s.sx)*q.zp+k*q.x*KT_RW*hw,Y=s.sy+(s.sy2-s.sy)*q.zp,dw=300*k*hw;if(dw<3)continue;gmShadow(c,X-dw*.1,Y,dw*.8,dw*.2,.35);ktImg(c,gmSp.kt_shot,X-dw/2,Y-dw*1.15,dw,dw,s.clip)}
     if(s.i===1){const w=s.sw,px=s.sx,sy=s.sy;if(w>8){const pw=Math.max(3,w*.1),hh=w*1.15;c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=Math.max(1.5,w*.03);
       for(const sd of[-1,1]){const X=px+sd*w*1.2;c.fillStyle='#B77C3A';c.beginPath();c.rect(X-pw/2,sy-hh,pw,hh);c.fill();c.stroke()}
@@ -995,21 +1135,20 @@ function ktDraw(c){ktFrame++;const W=GM_W,H=GM_H,HY=KT_HY,L=ktL,SEG=KT_SEG,N=ktS
   {const dw=KT_CW*(KT_CD/KT_PZ)*hw,dh=dw*.875,off=Math.abs(ktX)>1.02,bob=Math.sin(ktT*40)*1.3*(ktSp/KT_MAX)+(off?Math.sin(ktT*75)*2.4:0),ky=KT_KY+bob;
     const lift=ktFly>0?84*Math.max(0,Math.min(1,ktFly*3,(3-ktFly)*4)):0,py=ky-lift;
     gmShadow(c,hw-14,ky+3,dw*(1.08-lift/260),dw*.24*(1-lift/220),.5);
-    if(ktFly>0){const fp=Math.sin(ktT*34)*.3,ww=dw*.95;for(const sd of[-1,1]){c.save();c.translate(hw+sd*dw*.3,py-dh*.62);c.rotate(sd*(-.28+fp));c.fillStyle='rgba(255,255,255,.88)';c.strokeStyle=INK;c.lineWidth=3.5;c.beginPath();c.ellipse(sd*ww*.34,0,ww*.36,ww*.15,0,0,TAU);c.fill();c.stroke();c.strokeStyle='#9CC9F0';c.lineWidth=2.5;c.beginPath();for(const vy of[-.07,0,.07]){c.moveTo(sd*ww*.05,0);c.quadraticCurveTo(sd*ww*.3,ww*vy*.6,sd*ww*.58,ww*vy)}c.stroke();c.restore()}}
-    if(!(ktInv>0&&ktSpin<=0&&Math.floor(ktInv*14)%2)){c.save();c.translate(hw+ktSv*6,py-dh/2);c.rotate(ktSv*.07+(ktSpin>0?(1-ktSpin/.9)*TAU*2:0));c.drawImage(gmCache('ktK0',128,112,ktKartBake(0)),-dw/2,-dh/2,dw,dh);c.restore()}
+    if(ktFly>0)ktWings(c,hw,py,dw,dh);
+    if(!(ktInv>0&&ktSpin<=0&&Math.floor(ktInv*14)%2)){c.save();c.translate(hw+ktSv*6,py-dh/2);c.rotate(ktSv*.07+(ktSpin>0?(1-ktSpin/.9)*TAU*2:0));c.drawImage(gmCache('ktK'+ktMe,128,112,ktKartBake(ktMe)),-dw/2,-dh/2,dw,dh);c.restore()}
     if(ktBoost>0||ktFly>0){const fs=dw*.3*(1+.25*Math.sin(ktT*60));for(const fx of[-.2,.2])c.drawImage(gmCache('ktFl',64,64,ktFlameSp),hw+fx*dw-fs/2,py-dh*.05-fs/2,fs,fs)}
-    if(ktShield>0&&(ktShield>1.5||Math.floor(ktShield*8)%2)){const cy=py-dh*.5,R=dw*.64*(1+.03*Math.sin(ktT*9));c.save();c.lineJoin='round';c.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;c[i?'lineTo':'moveTo'](hw+Math.cos(a)*R,cy+Math.sin(a)*R*.86)}c.closePath();c.fillStyle='rgba(255,214,70,.32)';c.fill();c.lineWidth=7;c.strokeStyle='rgba(255,196,30,.95)';c.stroke();c.lineWidth=2;c.strokeStyle='rgba(255,252,225,.95)';c.stroke();c.restore()}}
+    if(ktShield>0&&(ktShield>1.5||Math.floor(ktShield*8)%2))ktBubble(c,hw,py-dh*.5,dw*.64);
+    if(ktWet>0){const cw=dw*.62;c.drawImage(gmSp.kt_storm,hw-cw/2,py-dh-cw*.8,cw,cw)}}
   if((ktBoost>0||ktFly>0)&&S==='gmPlay'){c.strokeStyle='rgba(255,255,255,.38)';c.lineWidth=2;c.beginPath();for(let i=0;i<12;i++){const a=i*.5236+Math.sin(ktT*30+i*3)*.08,r0=170+((i*37+ktT*900)%160);c.moveTo(hw+Math.cos(a)*r0*1.2,330+Math.sin(a)*r0*.9);c.lineTo(hw+Math.cos(a)*(r0+70)*1.2,330+Math.sin(a)*(r0+70)*.9)}c.stroke()}
   c.fillStyle='rgba(255,246,190,.7)';for(let i=0;i<14;i++){const X=((i*83+ktT*(9+i*2.7))%(W+40))-20,Y=170+((i*59)%400)+Math.sin(ktT*.8+i)*14;c.beginPath();c.arc(X,Y,1.3+(i%3)*.6,0,TAU);c.fill()}
   if(ps.zn===2){c.fillStyle='rgba(255,170,205,.85)';for(let i=0;i<16;i++){const X=((i*47+ktT*(22+(i%4)*8)+Math.sin(ktT+i)*20)%(W+60))-30,Y=((i*71+ktT*(48+(i%3)*14))%(H+40))-20;c.save();c.translate(X,Y);c.rotate(ktT*2+i);c.beginPath();c.ellipse(0,0,4,2.3,0,0,TAU);c.fill();c.restore()}}
   c.drawImage(gmCache('ktRays',W,H,ktRaysBake),0,0);
   if(ktRain>0){const a=Math.min(1,ktRain*2);c.fillStyle='rgba(45,70,130,'+.24*a+')';c.fillRect(0,0,W,H);c.strokeStyle='rgba(205,230,255,'+.7*a+')';c.lineWidth=2;c.beginPath();for(let i=0;i<46;i++){const X=(i*97+ktT*60)%(W+40)-20,Y=(i*137+ktT*900)%(H+40)-20;c.moveTo(X,Y);c.lineTo(X-5,Y+18)}c.stroke()}
-  /* HUD: race progress bar, item slot, messages */
+  /* HUD: track map, item slot, messages */
   c.textAlign='center';c.lineJoin='round';
-  {c.fillStyle='rgba(20,10,40,.4)';ktRR(c,14,64,366,9,4);c.fill();c.fillStyle='rgba(255,244,214,.9)';ktRR(c,14,62,366,9,4);c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
-    const dot=(d,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(17+360*Math.min(1,Math.max(0,d/ktDT)),66.5,r,0,TAU);c.fill();c.lineWidth=2;c.stroke()};
-    for(const r of ktRv)dot(r.d,KT_COL[r.col][0],4);dot(ktD,'#FFD23F',6)}
-  {const bx=394,by=60;ktRR(c,bx+2,by+4,72,68,14);c.fillStyle='rgba(20,10,40,.32)';c.fill();ktRR(c,bx,by,72,68,14);c.fillStyle=ktItem?'#FFF4D6':'rgba(255,244,214,.55)';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+  ktMapDraw(c);
+  {const bx=14,by=60;ktRR(c,bx+2,by+4,72,68,14);c.fillStyle='rgba(20,10,40,.32)';c.fill();ktRR(c,bx,by,72,68,14);c.fillStyle=ktItem?'#FFF4D6':'rgba(255,244,214,.55)';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
     if(ktItem){const p=1+.08*Math.sin(ktT*8),sz=46*p;c.drawImage(gmSp[ktIcoKey(ktItem)],bx+36-sz/2,by+34-sz/2,sz,sz)}
     else{c.font='600 26px Mitr,sans-serif';c.fillStyle='rgba(26,16,51,.3)';c.fillText('ไอเทม',bx+36,by+42)}}
   c.font='500 17px Mitr,sans-serif';c.lineWidth=5;c.strokeStyle='#FFF4D6';c.fillStyle=INK;
@@ -1051,7 +1190,7 @@ function gmDraw(dt){if(!gmEl||gmEl.style.display==='none')return;const c=gmG,k=g
   else if(gmCur==='smash'){gmPill(c,'กำจัด '+(smKill.snail+smKill.grasshopper+smKill.fish),12,'l');gmPill(c,'คะแนน '+smScore,GM_W-12,'r')}
   else if(gmCur==='run'){for(let i=0;i<3;i++)gmHeart(c,28+i*34,28,1,i<rnLives);gmPill(c,'คะแนน '+rnScore,GM_W-12,'r')}
   else if(gmCur==='fly'){for(let i=0;i<3;i++)gmHeart(c,28+i*34,28,1,i<hfLives);gmPill(c,'คะแนน '+hfScore,GM_W-12,'r')}
-  else if(gmCur==='kart'){gmPill(c,'รอบ '+ktLap+'/'+KT_LAPS,12,'l');gmPill(c,'อันดับ '+(ktFin?ktRank:ktRankNow())+'/6',GM_W-12,'r')}
+  else if(gmCur==='kart'){gmPill(c,'รอบ '+ktLap+'/'+KT_LAPS,12,'l');gmPill(c,'อันดับ '+(ktFin?ktRank:ktRankNow())+'/'+(ktRv.length+1),GM_W-12,'r')}
   else{gmPill(c,'จับคู่ '+mtMatches,12,'l');gmPill(c,'คะแนน '+mtScore,GM_W-12,'r')}
   gmPill(c,'เหลือ '+gmTime(gmLeft),GM_W/2+(gmCur==='catch'||gmCur==='run'||gmCur==='fly'||gmCur==='kart'?-4:gmCur==='shoot'?6:10),'c',S==='gmPlay'&&gmLeft<=10&&Math.floor(gmLeft*2)%2===0)}
 function gmFit(){if(!gmEl)return;gmEl.style.display='flex';const tw=$('#titleWrap').getBoundingClientRect(),top=Math.max(96,Math.round(tw.bottom)+4);gmEl.style.top=top+'px';if(gmView==='lobby')return;
@@ -1073,20 +1212,20 @@ function gmInit(){if(gmEl)return;gmEl=document.createElement('div');gmEl.id='gm'
   gmCv.addEventListener('pointerup',e=>{ktPtrUp(e);mtDown=null;if(rnDn){if(!rnDn.done&&S==='gmPlay'){const r=gmCv.getBoundingClientRect();rnMove(e.clientX-r.left<r.width/2?-1:1)}rnDn=null}});gmCv.addEventListener('pointercancel',e=>{ktPtrUp(e);mtDown=null;rnDn=null});
   gmCv.addEventListener('pointermove',e=>{if(gmCur==='kart'){if(S==='gmPlay')ktPtrMove(e);return}if(gmCur==='run'){if(rnDn&&!rnDn.done&&S==='gmPlay'){const dx=e.clientX-rnDn.x,dy=e.clientY-rnDn.y;if(dy<-28&&-dy>Math.abs(dx)){rnJump();rnDn.done=true}else if(Math.abs(dx)>28){rnMove(dx>0?1:-1);rnDn.done=true}}return}if(gmCur==='match'){mtDrag(e);return}if(e.pointerType!=='mouse'&&!e.buttons)return;
     if(gmCur==='shoot'){if(S==='gmPlay')shAim(e)}else if(gmCur==='catch'){gmF.tx=px(e);gmF.ptr=true}});
-  $('#gover').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();SFX.init();SFX.pop();if(b.dataset.a==='back')gmLobby();else gmBegin()});
+  $('#gover').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();SFX.init();SFX.pop();const a=b.dataset.a;if(a==='back')gmLobby();else if(a==='go')gmBegin();else ktNetClick(a)});
   addEventListener('keyup',e=>{gmKeys[gmKey(e)]=false});addEventListener('blur',()=>{for(const k in gmKeys)gmKeys[k]=false})}
-function gmHide(){document.body.classList.remove('gmOn');if(gmEl)gmEl.style.display='none';for(const k in gmKeys)gmKeys[k]=false;gmView='lobby';gmFree()}
+function gmHide(){ktLeave();document.body.classList.remove('gmOn');if(gmEl)gmEl.style.display='none';for(const k in gmKeys)gmKeys[k]=false;gmView='lobby';gmFree()}
 BOOTH.games={no3d:true,readStates:['gmOver'],layout(){if(gmEl&&mode==='games')gmFit()},
   start(){document.body.classList.add('gmOn');gmInit();setCSS({main:'#4FAE50',light:'#E8FFB8',bg1:'#0E2A1A',bg2:'#2F7A3A'});gsap.set('#titleWrap',{autoAlpha:1,y:0});hush();gmLobby()},
-  tap(){if(S==='gmReady'||S==='gmOver')gmBegin()},again(){},
-  keydown(e){if(S==='gmLobby')return false;const k=gmKey(e);if(gmCur==='smash'&&S==='gmPlay'){let i=SM_KEYS.indexOf(k);if(i<0)i=SM_KEYS2.indexOf(k);if(i>=0){smHit(i);e.preventDefault();return true}}
+  tap(){if(!ktNet&&(S==='gmReady'||S==='gmOver'))gmBegin()},again(){},
+  keydown(e){if(S==='gmLobby')return false;if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')ktNetClick('njoin');return true}const k=gmKey(e);if(S==='gmRoom')return true;if(gmCur==='smash'&&S==='gmPlay'){let i=SM_KEYS.indexOf(k);if(i<0)i=SM_KEYS2.indexOf(k);if(i>=0){smHit(i);e.preventDefault();return true}}
     if(gmCur==='run'&&S==='gmPlay'&&(k==='ArrowLeft'||k==='ArrowRight'||k==='a'||k==='d')){e.preventDefault();if(!e.repeat)rnMove(k==='ArrowLeft'||k==='a'?-1:1);return true}
     if(gmCur==='run'&&S==='gmPlay'&&(k==='ArrowUp'||k==='w'||k===' ')){e.preventDefault();if(!e.repeat)rnJump();return true}
     if(gmCur==='fly'&&S==='gmPlay'&&(k===' '||k==='Enter'||k==='ArrowUp'||k==='w')){e.preventDefault();if(!e.repeat)hfFlap();return true}
     if(gmCur==='kart'&&S==='gmPlay'&&(k===' '||k==='Enter'||k==='ArrowUp'||k==='w')){e.preventDefault();if(!e.repeat)ktUse();return true}
     if(gmCur==='match'&&S==='gmPlay'&&mtKey(e,k))return true;
     if(k==='ArrowLeft'||k==='ArrowRight'||k==='a'||k==='d'){gmKeys[k]=true;e.preventDefault();return true}
-    if(k==='Enter'||k===' '){if(S==='gmReady'||S==='gmOver')gmBegin();else if(S==='gmPlay'&&gmCur==='shoot'){e.preventDefault();shFire()}return true}return false},
+    if(k==='Enter'||k===' '){if(S==='gmReady'||S==='gmOver'){if(!ktNet)gmBegin()}else if(S==='gmPlay'&&gmCur==='shoot'){e.preventDefault();shFire()}return true}return false},
   resize(){if(mode==='games')gmFit()},
   hide:gmHide,leave:gmHide,stop(){},
-  frame(dt){if(S==='gmLobby')return;if(S==='gmPlay'){gmLeft-=dt;gmPlayed+=dt;if(gmCur==='catch')gmUpdate(dt);else if(gmCur==='shoot')shUpdate(dt);else if(gmCur==='smash')smUpdate(dt);else if(gmCur==='run')rnUpdate(dt);else if(gmCur==='fly')hfUpdate(dt);else if(gmCur==='kart')ktUpdate(dt);else mtUpdate(dt);if(S==='gmPlay'&&gmLeft<=0){gmLeft=0;gmFinish('time')}}gmDraw(dt)}};
+  frame(dt){if(S==='gmLobby')return;if(S==='gmPlay'){gmLeft-=dt;gmPlayed+=dt;if(gmCur==='catch')gmUpdate(dt);else if(gmCur==='shoot')shUpdate(dt);else if(gmCur==='smash')smUpdate(dt);else if(gmCur==='run')rnUpdate(dt);else if(gmCur==='fly')hfUpdate(dt);else if(gmCur==='kart')ktUpdate(dt);else mtUpdate(dt);if(S==='gmPlay'&&gmLeft<=0){gmLeft=0;gmFinish('time')}}if(gmCur==='kart'&&ktLive())ktNetTick(dt);gmDraw(dt)}};
