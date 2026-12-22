@@ -3,7 +3,7 @@
    Faces are drawn here as SVG; J, Q, K borrow the art of The Fool, The Empress, The Emperor. In-game coins only.
    One side is the authority (solo: this phone; room: the owner's phone). It deals and settles, and sends every player a view
    with the other hands hidden. Friends connect through the same PeerJS rooms as the kart race. */
-if(typeof BUILD==='undefined'||BUILD!=='7ed97f1fef'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='c2528b1de5'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 function pokDengGame(){
   const SUIT_COL=['#C2410C','#1D4ED8','#6D28D9','#A66F00'],SUIT_TH=['ไม้เท้า','ถ้วย','ดาบ','เหรียญ'];
   /* wand with a honey gem, goblet, sword, star coin — each in a 24x24 box */

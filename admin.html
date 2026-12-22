@@ -91,6 +91,13 @@ input:focus{border-color:#3a3a40;outline:none}
 .login button{width:100%;margin-top:12px;padding:12px;font-family:var(--sans);font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;background:var(--txt);color:#0B0B0C;border-color:var(--txt);border-radius:8px}
 .login button:hover{background:#fff}
 
+.code{margin-bottom:10px}
+.code .head{color:var(--dim)}
+.code .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.code .row b{font-family:var(--mono);font-weight:400;font-size:20px;letter-spacing:.1em;margin-left:6px}
+.code input{width:220px;max-width:100%;margin-left:auto}
+.code .hint{font-size:12px;color:var(--dim);margin-top:10px}
+@media (max-width:560px){.code input{width:100%;margin-left:0}}
 @media (max-width:820px){
   .tiles{grid-template-columns:repeat(2,1fr)}
   .strip{padding:0 16px}.wrap{padding:16px 16px 48px}
@@ -127,6 +134,16 @@ input:focus{border-color:#3a3a40;outline:none}
         <button id="out">Sign out</button>
       </div>
     </div>
+
+    <form class="panel code" id="codeForm">
+      <div class="head chrome"><span>Pok Deng // entry code</span></div>
+      <div class="row">
+        <div>รหัสตอนนี้ <b id="codeNow">–</b></div>
+        <input id="codeNew" inputmode="numeric" pattern="\d{4,8}" maxlength="8" placeholder="รหัสใหม่ 4-8 ตัวเลข" aria-label="รหัสใหม่" autocomplete="off" required>
+        <button type="submit" id="codeSave">บันทึกรหัส</button>
+      </div>
+      <div class="hint" id="codeMsg" role="status">เปลี่ยนรหัสแล้ว ทุกเครื่องต้องใส่รหัสใหม่ตอนเข้าเกมครั้งถัดไป</div>
+    </form>
 
     <div class="tiles">
       <div class="tile"><div class="lab chrome">Visitors today</div><b id="kToday">–</b><div class="sub" id="sToday">คนเข้าวันนี้</div></div>
@@ -166,8 +183,20 @@ async function load(){
   if(b)b.disabled=false;
   if(r.status<500&&!r.ok){show(false);return}
   if(!r.ok){show(true);$('#rows').innerHTML='<tr><td colspan=5>โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง</td></tr>';return}
-  data=j;show(true);render();
+  data=j;show(true);render();loadCode();
 }
+async function loadCode(){
+  const {r,j}=await api('/api/pdcode');
+  $('#codeNow').textContent=!r.ok?'โหลดไม่สำเร็จ':j.code||'ยังไม่ได้ตั้ง';
+}
+$('#codeForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#codeSave').disabled=true;
+  const {r,j}=await api('/api/pdcode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({set:$('#codeNew').value})});
+  $('#codeSave').disabled=false;
+  if(r.status===401){show(false);return}
+  $('#codeMsg').textContent=r.ok?'บันทึกแล้ว':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง';
+  if(r.ok){$('#codeNew').value='';$('#codeNow').textContent=j.code}
+});
 function fmt(n){return n.toLocaleString('en-US')}
 function dn(day){return new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}).toUpperCase()}
 function delta(a,b){

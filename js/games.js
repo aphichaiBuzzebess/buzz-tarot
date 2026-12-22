@@ -1,6 +1,6 @@
 /* Buzz Tarot · games.js — ซุ้มเกม (booth, loaded on first entry by loadBooth()): farm mini-games on a 2D canvas.
    The objects are the site's 3D toon models baked into sprites (gsBake), so the games look like the booths. Three timed games: catcher, shooter, pest smasher. */
-if(typeof BUILD==='undefined'||BUILD!=='7ed97f1fef'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='c2528b1de5'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 // a limb: thin cylinder from a to b with a round joint at b
 function gsLimb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);mk(sph(r,8,6),mat,b,null,null,parent);return m}
@@ -195,8 +195,27 @@ let gmView='lobby';
 function gmBake(g){if(!gmSp)gmSp={};for(const k of GM_SET[g]||[]){if(!gmSp[k]){const[n,sz,ex]=GM_BK[k];gmSp[k]=gsBake(n,{size:sz,extent:ex})[0]}}
   if(g==='kart')KT_COL.forEach((_,i)=>{if(!gmSp['ktK'+i])gmSp['ktK'+i]=ktKartSprites(i)})}
 function gmFree(){gmSp={};gmIcons={};for(const k in gmLay)delete gmLay[k];gmGen++;gmBg=null;gmBgDirty=true;gmParts=[];gmFloats=[];gmItems=[]}
+/* ป๊อกเด้งซ่อนจากเมนูจนกว่าจะใส่รหัสถูก (ตั้งรหัสที่ /admin) เครื่องที่ผ่านแล้วเก็บตั๋วไว้ใช้จนกว่ารหัสจะเปลี่ยน */
+const GM_PASS='buzz-pd-pass';let gmPok=false,gmPassSeq=0;
+const gmCardHtml=g=>{const c=GM_CARD[g.k],b=gmBests[g.k];return`<button class="gcard" data-g="${g.k}"><i>${c[0]}</i><b>${g.th}</b><span>${c[1]}</span><small>${g.k==='pok'?'คนเดียว หรือ 2-6 คน':b?'สถิติ '+b:'ยังไม่เคยเล่น'}</small></button>`};
+function gmTicket(v){try{if(v===undefined)return localStorage.getItem(GM_PASS);localStorage.setItem(GM_PASS,v)}catch(e){return null}}
+function gmPassShow(msg){const box=$('#globby'),card=box.querySelector('[data-g="pok"]');let f=$('#gpass');
+  if(gmPok){if(f)f.remove();if(!card)box.insertAdjacentHTML('beforeend',gmCardHtml(GM_GAMES.find(g=>g.k==='pok')));return}
+  if(card)card.remove();
+  if(!f){box.insertAdjacentHTML('afterbegin','<form id="gpass"><label for="gpassIn">มีรหัส? ใส่เพื่อเปิดเกมพิเศษ</label><div><input id="gpassIn" inputmode="numeric" maxlength="8" placeholder="รหัส" autocomplete="off"><button class="btn" type="submit">ยืนยัน</button></div><small role="status"></small></form>');f=$('#gpass')}
+  if(msg!==undefined)f.querySelector('small').textContent=msg}
+async function gmPassCheck(body){
+  const n=++gmPassSeq,typed=body.code!==undefined;let r=null,j={};
+  try{r=await fetch('/api/pdcode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json()}catch(e){}
+  if(n!==gmPassSeq)return;
+  if(r&&r.ok&&j.token){const fresh=!gmPok;gmPok=true;gmTicket(j.token);gmPassShow();if(typed&&fresh){toast('เปิดเกมป๊อกเด้งแล้ว');$('#globby [data-g="pok"]').scrollIntoView({block:'nearest'})}return}
+  /* ตรวจตั๋วเก่าไม่ได้เพราะเน็ต ให้คงหน้าเดิมไว้ */
+  if(!typed&&j.error!=='changed'&&j.error!=='not_set')return;
+  gmPok=false;
+  gmPassShow({bad_code:'รหัสไม่ถูกต้อง',changed:'รหัสถูกเปลี่ยนแล้ว ใส่รหัสใหม่',too_many:'ลองผิดหลายครั้งเกินไป รอ 1 ชั่วโมงแล้วลองใหม่',not_set:typed?'ยังไม่ได้ตั้งรหัส แจ้งผู้ดูแลก่อน':''}[j.error]??'ตรวจรหัสไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่')}
 function gmLobby(){if(!gmEl)return;gmPdClose();ktLeave();ktFsEnd();S='gmLobby';gmView='lobby';gmFree();for(const k in gmKeys)gmKeys[k]=false;
-  $('#globby').innerHTML=GM_GAMES.filter(g=>g.ok).map(g=>{const c=GM_CARD[g.k],b=gmBests[g.k];return`<button class="gcard" data-g="${g.k}"><i>${c[0]}</i><b>${g.th}</b><span>${c[1]}</span><small>${g.k==='pok'?'คนเดียว หรือ 2-6 คน':b?'สถิติ '+b:'ยังไม่เคยเล่น'}</small></button>`}).join('');
+  $('#globby').innerHTML=GM_GAMES.filter(g=>g.ok&&(g.k!=='pok'||gmPok)).map(gmCardHtml).join('');
+  gmPassShow();const tk=gmTicket();if(tk)gmPassCheck({token:tk});
   $('#globby').style.display='grid';$('#gpick').style.display='none';$('#gbox').style.display='none';$('#gover').style.display='none';smash('FARM GAMES','เลือกเกมที่อยากเล่น');gmFit()}
 function gmPdOpen(){S='gmPd';$('#gbox').style.display='none';gmTitle();gmFit();
   const still=()=>gmCur==='pok'&&gmView==='game'&&mode==='games';
@@ -1366,6 +1385,7 @@ function gmInit(){if(gmEl)return;gmEl=document.createElement('div');gmEl.id='gm'
   gmEl.innerHTML='<div id="globby"></div><div class="seg" id="gpick"><button data-g="lobby">‹ เลือกเกมอื่น</button></div><div id="gbox"><canvas id="gcv"></canvas><button id="ktx" aria-label="ออกจากเกม">✕</button><div id="gover"></div></div>';$('#app').appendChild(gmEl);gmCv=$('#gcv');gmG=gmCv.getContext('2d');
   $('#ktx').addEventListener('click',e=>{e.stopPropagation();SFX.pop();gmLobby()});$('#ktx').addEventListener('pointerdown',e=>e.stopPropagation());
   $('#gpick').addEventListener('click',e=>{if(!e.target.closest('button'))return;e.stopPropagation();SFX.init();SFX.pop();gmLobby()});
+  $('#globby').addEventListener('submit',e=>{e.preventDefault();SFX.init();const v=$('#gpassIn').value.trim();if(!/^\d{4,8}$/.test(v))return gmPassShow('รหัสเป็นตัวเลข 4-8 หลัก');gmPassShow('กำลังตรวจรหัส…');gmPassCheck({code:v})});
   $('#globby').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(!b||b.classList.contains('ld'))return;e.stopPropagation();SFX.init();SFX.pop();b.classList.add('ld');b.querySelector('small').textContent='กำลังเตรียมเกม…';setTimeout(()=>gmOpen(b.dataset.g),60)});
   const px=e=>{const r=gmCv.getBoundingClientRect();return(e.clientX-r.left)/r.width*GM_W};
   gmCv.addEventListener('pointerdown',e=>{e.stopPropagation();SFX.init();
@@ -1389,7 +1409,7 @@ function gmHide(){gmPdClose();ktLeave();ktFsEnd();ktFull=false;if(gmEl)gmEl.clas
 BOOTH.games={no3d:true,readStates:['gmOver'],layout(){if(gmEl&&mode==='games')gmFit()},
   start(){document.body.classList.add('gmOn');gmInit();setCSS({main:'#4FAE50',light:'#E8FFB8',bg1:'#0E2A1A',bg2:'#2F7A3A'});gsap.set('#titleWrap',{autoAlpha:1,y:0});hush();gmLobby()},
   tap(){if(!ktNet&&(S==='gmReady'||S==='gmOver'))gmBegin()},again(){},
-  keydown(e){if(S==='gmLobby')return false;if(gmCur==='pok')return!!window.PD&&window.PD.key(e);if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')ktNetClick('njoin');return true}const k=gmKey(e);if(S==='gmRoom')return true;if(gmCur==='smash'&&S==='gmPlay'){let i=SM_KEYS.indexOf(k);if(i<0)i=SM_KEYS2.indexOf(k);if(i>=0){smHit(i);e.preventDefault();return true}}
+  keydown(e){if(S==='gmLobby')return!!(e.target.closest&&e.target.closest('#gpass'));/* ให้ Enter ในช่องรหัสส่งฟอร์มได้ */if(gmCur==='pok')return!!window.PD&&window.PD.key(e);if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')ktNetClick('njoin');return true}const k=gmKey(e);if(S==='gmRoom')return true;if(gmCur==='smash'&&S==='gmPlay'){let i=SM_KEYS.indexOf(k);if(i<0)i=SM_KEYS2.indexOf(k);if(i>=0){smHit(i);e.preventDefault();return true}}
     if(gmCur==='run'&&S==='gmPlay'&&(k==='ArrowLeft'||k==='ArrowRight'||k==='a'||k==='d')){e.preventDefault();if(!e.repeat)rnMove(k==='ArrowLeft'||k==='a'?-1:1);return true}
     if(gmCur==='run'&&S==='gmPlay'&&(k==='ArrowUp'||k==='w'||k===' ')){e.preventDefault();if(!e.repeat)rnJump();return true}
     if(gmCur==='fly'&&S==='gmPlay'&&(k===' '||k==='Enter'||k==='ArrowUp'||k==='w')){e.preventDefault();if(!e.repeat)hfFlap();return true}

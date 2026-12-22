@@ -209,7 +209,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #gpick{flex-wrap:wrap;justify-content:center}
 #gpick button{padding:6px 14px;min-height:34px}
 #globby{display:none;grid-template-columns:repeat(2,1fr);gap:12px;width:min(440px,92vw);padding:4px 0 24px;max-height:calc(100vh - 150px);overflow:auto}
-#globby .gcard:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
+#globby .gcard:last-of-type:nth-of-type(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
+#gpass{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font:600 14px/1.3 var(--ft)}
+#gpass div{display:flex;align-items:center;justify-content:center;gap:8px}
+#gpass input{width:150px;min-width:0;text-align:center;font:22px/1 var(--ff);letter-spacing:4px;padding:7px;border-radius:14px;border:4px solid var(--ink);color:var(--ink);background:#FFF4D6;user-select:text;-webkit-user-select:text}
+#gpass .btn{width:auto;min-height:40px;padding:6px 18px;font-size:16px;margin:0}
+#gpass small{min-height:18px;font-size:13px;color:#FFE45C}
 .gcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:20px;border:4px solid var(--ink);cursor:pointer;color:var(--ink);text-align:center;background:linear-gradient(180deg,#fff6c2 0%,#ffcf3a 45%,#f39a12 100%);box-shadow:inset 3px 3px 0 rgba(255,255,255,.9),inset -3px -4px 0 rgba(150,70,0,.45),0 6px 0 var(--ink);transition:transform .1s}
 .gcard:active,.gcard.ld{transform:translateY(4px);box-shadow:inset 3px 3px 0 rgba(255,255,255,.9),inset -3px -4px 0 rgba(150,70,0,.45),0 2px 0 var(--ink)}
 .gcard i{display:grid;place-items:center;width:58px;height:58px;margin-bottom:2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf0,#ffe9a0);border:3px solid var(--ink);box-shadow:inset -3px -3px 0 rgba(150,70,0,.25);font:normal 30px/1 var(--ft)}.gcard b{font:600 17px/1.15 var(--ft);min-height:1.15em}.gcard span{font:400 13px/1.25 var(--ft);opacity:.85;min-height:2.5em;display:flex;align-items:center;text-wrap:balance}.gcard small{font:600 12px/1 var(--ft);margin-top:auto;padding:3px 9px;border-radius:99px;background:rgba(26,16,51,.16)}
