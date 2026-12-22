@@ -1,6 +1,6 @@
 /* Buzz Tarot · games.js — ซุ้มเกม (booth, loaded on first entry by loadBooth()): farm mini-games on a 2D canvas.
    The objects are the site's 3D toon models baked into sprites (gsBake), so the games look like the booths. Three timed games: catcher, shooter, pest smasher. */
-if(typeof BUILD==='undefined'||BUILD!=='d48121581e'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7ed97f1fef'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 // a limb: thin cylinder from a to b with a round joint at b
 function gsLimb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);mk(sph(r,8,6),mat,b,null,null,parent);return m}
@@ -863,6 +863,8 @@ function ktPtrDown(e){const[lx,ly]=ktPtrAt(e);
   if(ktItem&&((lx>150&&lx<330&&ly>556)||(lx<96&&ly>54&&ly<140))){ktUse();return}ktPtr[e.pointerId]=lx<GM_W/2?-1:1}
 function ktPtrMove(e){if(ktPtr[e.pointerId]===undefined)return;const[lx]=ktPtrAt(e),p=ktPad();ktPtr[e.pointerId]=lx<(ktFull?(p.x[0]+p.x[1])/2:GM_W/2)?-1:1}
 function ktPtrUp(e){delete ktPtr[e.pointerId];delete ktDrPtr[e.pointerId]}
+/* มือถือบางครั้งไม่ส่งสัญญาณยกนิ้ว (แจ้งเตือนเด้ง สลับแอป จอเปลี่ยนขนาด) ปุ่มจะค้าง จึงล้างเมื่อรู้ว่าไม่มีนิ้วแตะอยู่แล้ว */
+function ktPtrDrop(){ktPtr={};ktDrPtr={}}
 function ktRival(r,dt,ref){const L=ktL,N=ktSegs.length;
   r.aiT-=dt;if(r.aiT<=0){r.aiT=rnd(.4,.9);if(Math.random()<.25)r.tx=[-.6,-.2,.2,.6][irnd(0,3)];
     for(let si=1;si<=6;si++)for(const o of ktSegs[(r.zi+si)%N].pk)if(o.k==='snail'&&!o.t&&Math.abs(o.x-r.tx)<.34)r.tx=Math.max(-.8,Math.min(.8,o.x>0?o.x-.55:o.x+.55))}
@@ -1367,7 +1369,7 @@ function gmInit(){if(gmEl)return;gmEl=document.createElement('div');gmEl.id='gm'
   $('#globby').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(!b||b.classList.contains('ld'))return;e.stopPropagation();SFX.init();SFX.pop();b.classList.add('ld');b.querySelector('small').textContent='กำลังเตรียมเกม…';setTimeout(()=>gmOpen(b.dataset.g),60)});
   const px=e=>{const r=gmCv.getBoundingClientRect();return(e.clientX-r.left)/r.width*GM_W};
   gmCv.addEventListener('pointerdown',e=>{e.stopPropagation();SFX.init();
-    if(gmCur==='kart'){if(S==='gmPlay')ktPtrDown(e);try{gmCv.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(gmCur==='kart'){if(e.isPrimary&&e.pointerType!=='mouse')ktPtrDrop();if(S==='gmPlay')ktPtrDown(e);try{gmCv.setPointerCapture(e.pointerId)}catch(_){}return}
     if(gmCur==='shoot'){if(S==='gmPlay'){shAim(e);shFire()}return}
     if(gmCur==='smash'){if(S==='gmPlay'){const r=gmCv.getBoundingClientRect();smTap((e.clientX-r.left)/r.width*GM_W,(e.clientY-r.top)/r.height*GM_H)}return}
     if(gmCur==='fly'){hfFlap();return}
@@ -1378,7 +1380,11 @@ function gmInit(){if(gmEl)return;gmEl=document.createElement('div');gmEl.id='gm'
   gmCv.addEventListener('pointermove',e=>{if(gmCur==='kart'){if(S==='gmPlay')ktPtrMove(e);return}if(gmCur==='run'){if(rnDn&&!rnDn.done&&S==='gmPlay'){const dx=e.clientX-rnDn.x,dy=e.clientY-rnDn.y;if(dy<-28&&-dy>Math.abs(dx)){rnJump();rnDn.done=true}else if(Math.abs(dx)>28){rnMove(dx>0?1:-1);rnDn.done=true}}return}if(gmCur==='match'){mtDrag(e);return}if(e.pointerType!=='mouse'&&!e.buttons)return;
     if(gmCur==='shoot'){if(S==='gmPlay')shAim(e)}else if(gmCur==='catch'){gmF.tx=px(e);gmF.ptr=true}});
   $('#gover').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();SFX.init();SFX.pop();const a=b.dataset.a;if(gmCur==='kart'&&(a==='go'||a==='nstart'))ktFsAsk();if(a==='back')gmLobby();else if(a==='go')gmBegin();else ktNetClick(a)});
-  addEventListener('keyup',e=>{gmKeys[gmKey(e)]=false});addEventListener('blur',()=>{for(const k in gmKeys)gmKeys[k]=false})}
+  gmCv.addEventListener('lostpointercapture',ktPtrUp);
+  const lift=e=>{if(!e.touches.length)ktPtrDrop()};addEventListener('touchend',lift,{capture:true,passive:true});addEventListener('touchcancel',lift,{capture:true,passive:true});
+  const letGo=()=>{ktPtrDrop();for(const k in gmKeys)gmKeys[k]=false};addEventListener('blur',letGo);addEventListener('pagehide',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()});
+  addEventListener('keydown',e=>{if(!e.shiftKey)gmKeys.Shift=false},true);
+  addEventListener('keyup',e=>{gmKeys[gmKey(e)]=false;if(!e.shiftKey)gmKeys.Shift=false;if(e.code==='KeyX')gmKeys.x=false})}
 function gmHide(){gmPdClose();ktLeave();ktFsEnd();ktFull=false;if(gmEl)gmEl.classList.remove('ktfull');document.body.classList.remove('gmOn');if(gmEl)gmEl.style.display='none';for(const k in gmKeys)gmKeys[k]=false;gmView='lobby';gmFree()}
 BOOTH.games={no3d:true,readStates:['gmOver'],layout(){if(gmEl&&mode==='games')gmFit()},
   start(){document.body.classList.add('gmOn');gmInit();setCSS({main:'#4FAE50',light:'#E8FFB8',bg1:'#0E2A1A',bg2:'#2F7A3A'});gsap.set('#titleWrap',{autoAlpha:1,y:0});hush();gmLobby()},

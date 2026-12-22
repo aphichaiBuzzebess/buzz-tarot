@@ -3,7 +3,7 @@
    Faces are drawn here as SVG; J, Q, K borrow the art of The Fool, The Empress, The Emperor. In-game coins only.
    One side is the authority (solo: this phone; room: the owner's phone). It deals and settles, and sends every player a view
    with the other hands hidden. Friends connect through the same PeerJS rooms as the kart race. */
-if(typeof BUILD==='undefined'||BUILD!=='d48121581e'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='7ed97f1fef'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 function pokDengGame(){
   const SUIT_COL=['#C2410C','#1D4ED8','#6D28D9','#A66F00'],SUIT_TH=['ไม้เท้า','ถ้วย','ดาบ','เหรียญ'];
   /* wand with a honey gem, goblet, sword, star coin — each in a 24x24 box */
@@ -14,10 +14,10 @@ function pokDengGame(){
   const ART=['00-the-fool','03-the-empress','04-the-emperor'];
   const RANK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
   const NAME=['ผึ้งเหลือง','ผึ้งชมพู','ผึ้งฟ้า','ผึ้งเขียว','ผึ้งม่วง','ผึ้งส้ม'],COL=['#FFC21A','#FF7EB6','#5EC8FF','#6FD66A','#B794FF','#FF9A4D'];
-  const SEATS=6,BETS=[10,50,100],START=1000,PID='buzz-pd-',WAIT={bet:20,draw:15,dealer:15,show:12};
+  const SEATS=6,BETS=[10,50,100],START=1000,PID='buzz-pd-',WAIT={bet:20,cut:12,draw:15,dealer:15,show:12};
   /* how long the deal round is on show, a bee's hand stays up before the card comes, and the card is looked at */
-  const DEAL=4500,SAY=1100,GOT=900;
-  const PHASES=['wait','bet','deal','draw','dealer','show'];
+  const SHUFFLE=2900,DEAL=4500,SAY=1100,GOT=900,CUT=1300;
+  const PHASES=['wait','shuffle','bet','cut','deal','draw','dealer','show'];
 
   /* ---- rules ---- */
   const pip=c=>{const r=c%13;return r<9?r+1:0};
@@ -31,12 +31,17 @@ function pokDengGame(){
     if(rk.every(r=>r>=10))return{cls:2,key:0,mult:3,name:'สามเหลือง'};
     return{cls:1,key:pts,mult:flush?3:1,name:label}}
   const cmp=(a,b)=>Math.sign(a.cls-b.cls||a.key-b.key);
-  function shuffled(){const d=[...Array(52).keys()],u=new Uint32Array(52);crypto.getRandomValues(u);for(let i=51;i>0;i--){const j=u[i]%(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
+  /* ตัวสุ่มเข้ารหัสของเบราว์เซอร์ ค่าที่เกินรอบเต็มทิ้งแล้วสุ่มใหม่ ไพ่ทุกใบจึงมีโอกาสเท่ากันพอดี */
+  function below(n){const u=new Uint32Array(1),lim=4294967296-4294967296%n;do crypto.getRandomValues(u);while(u[0]>=lim);return u[0]%n}
+  function shuffled(){const d=[...Array(52).keys()];for(let i=51;i>0;i--){const j=below(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
 
   /* ---- the authority ---- */
-  let G=null,net=null,view=null,me=0,root=null,el=null,loadPeer=null,timer=0,els=[],peeked=new Set(),seenRound=-1,actsKey='',soundKey='';
-  const newSeat=bot=>({bot:!!bot,coins:START,hand:[],bet:0,act:'',done:false,in:false,delta:null,at:0,topped:false});
-  const newGame=()=>({phase:'wait',seats:Array(SEATS).fill(null),dealer:-1,round:0,turn:-1,at:0,deck:[],end:0});
+  let G=null,net=null,view=null,me=0,root=null,el=null,loadPeer=null,timer=0,els=[],peeked=new Set(),seenRound=-1,actsKey='',soundKey='',fxSeen=0;
+  const newSeat=bot=>({bot:!!bot,coins:START,hand:[],bet:0,act:'',done:false,in:false,delta:null,at:0,mixed:false,cid:''});
+  const newGame=()=>({phase:'wait',seats:Array(SEATS).fill(null),dealer:-1,round:0,turn:-1,at:0,deck:[],end:0,cutter:-1,fx:null,fxn:0,ledger:new Map()});
+  /* เหรียญหมดคือตกรอบ ไม่มีการเติม เกมจบเมื่อเหลือคนมีเหรียญคนเดียว (เล่นกับคอม: จบทันทีที่เราหมด) */
+  const alive=s=>s.coins>=BETS[0];
+  const over=()=>{const t=taken();return t.length>1&&(t.filter(i=>alive(G.seats[i])).length<2||!net&&!alive(G.seats[0]))};
   const taken=()=>G.seats.map((s,i)=>s?i:-1).filter(i=>i>=0);
   const players=()=>taken().filter(i=>i!==G.dealer&&G.seats[i].in);
   const isPok=s=>s.hand.length===2&&rate(s.hand).cls===6;
@@ -44,13 +49,25 @@ function pokDengGame(){
   function setPhase(p){G.phase=p;G.turn=-1;G.end=net&&WAIT[p]?Date.now()+WAIT[p]*1000:0;for(const s of G.seats)if(s)s.at=think()}
   function startRound(first){
     const t=taken();if(t.length<2){setPhase('wait');return change()}
-    G.dealer=first!==undefined&&G.seats[first]?first:t.find(i=>i>G.dealer)??t[0];G.round++;
-    for(const i of t){const s=G.seats[i];s.topped=s.coins<BETS[0];if(s.topped)s.coins=500;Object.assign(s,{hand:[],bet:0,act:'',done:i===G.dealer,in:true,delta:null})}
-    setPhase('bet');change()}
+    for(const i of t){const x=G.seats[i];Object.assign(x,{hand:[],bet:0,act:'',done:false,in:alive(x),mixed:false,delta:null})}
+    G.cutter=-1;G.fx=null;
+    if(over()){setPhase('show');G.end=0;return change()}
+    const live=t.filter(i=>G.seats[i].in);
+    G.dealer=first!==undefined&&live.includes(first)?first:live.find(i=>i>G.dealer)??live[0];G.round++;G.seats[G.dealer].done=true;
+    /* shuffled as the round opens and shown to the table; bets, a cut or another shuffle come after */
+    G.deck=shuffled();setPhase('shuffle');G.at=Date.now()+SHUFFLE;change()}
+  function openBets(){setPhase('bet');
+    /* against the computer the bees wait a little when I deal, so I have time to ask for a cut or a shuffle */
+    if(!net&&!G.seats[G.dealer].bot)for(const i of players()){const x=G.seats[i];if(x.bot)x.at=Date.now()+3500+Math.random()*1500}
+    change()}
+  function restart(){if(!net)return solo();G.ledger.clear();for(const i of taken())G.seats[i].coins=START;G.dealer=-1;startRound(0)}
+  const effect=(k,by)=>{G.fx={k,by,n:++G.fxn}};
+  function cutOrDeal(){const c=G.seats[G.cutter];if(!c||!c.in)return deal();setPhase('cut');G.turn=G.cutter;change()}
   const inOrder=()=>taken().filter(i=>G.seats[i].in).sort((a,b)=>((a-G.dealer+SEATS-1)%SEATS)-((b-G.dealer+SEATS-1)%SEATS));
   /* round 1: two cards each, time to look */
   function deal(){
-    G.deck=shuffled();for(let k=0;k<2;k++)for(const i of inOrder())G.seats[i].hand.push(G.deck.pop());
+    for(const x of G.seats)if(x)x.act='';
+    for(let k=0;k<2;k++)for(const i of inOrder())G.seats[i].hand.push(G.deck.pop());
     setPhase('deal');G.at=Date.now()+DEAL;change()}
   /* round 2: each seat in turn asks for a card or stays, the dealer last */
   function drawRound(){
@@ -62,22 +79,35 @@ function pokDengGame(){
     let i=inOrder().find(i=>i!==G.dealer&&!G.seats[i].done);
     if(i===undefined){if(p.every(i=>isPok(G.seats[i])))return settle();i=G.dealer}
     setPhase(i===G.dealer?'dealer':'draw');G.turn=i;change()}
+  /* losers pay the dealer first, then the dealer pays winners from the left; nobody pays more than they hold */
   function settle(){
-    const d=G.seats[G.dealer],dr=rate(d.hand);d.delta=0;
-    for(const i of players()){const s=G.seats[i],r=rate(s.hand),c=cmp(r,dr);s.delta=c>0?s.bet*r.mult:c<0?-s.bet*dr.mult:0;s.coins+=s.delta;d.coins-=s.delta;d.delta-=s.delta}
-    setPhase('show');change()}
+    const d=G.seats[G.dealer],dr=rate(d.hand),res=inOrder().filter(i=>i!==G.dealer).map(i=>{const x=G.seats[i],r=rate(x.hand);return{x,c:cmp(r,dr),mult:r.mult}});
+    d.delta=0;
+    const move=(x,n)=>{x.delta=n;x.coins+=n;d.coins-=n;d.delta-=n};
+    for(const{x,c}of res)if(c<=0)move(x,c?-Math.min(x.coins,x.bet*dr.mult):0);
+    for(const{x,c,mult}of res)if(c>0)move(x,Math.min(d.coins,x.bet*mult));
+    setPhase('show');if(over())G.end=0;change()}
   /* move on as soon as nobody is still deciding */
   function advance(){
     if(G.phase==='bet'){const p=players();if(!p.length){setPhase('wait');return change()}
-      if(p.every(i=>G.seats[i].done))return deal()}
+      if(p.every(i=>G.seats[i].done))return cutOrDeal()}
+    else if(G.phase==='shuffle'){if(!players().length){setPhase('wait');return change()}}
+    else if(G.phase==='cut'){if(!players().length){setPhase('wait');return change()}
+      if(!G.seats[G.turn])return deal()}
     else if(G.phase==='deal'||G.phase==='draw'||G.phase==='dealer'){
       if(!players().length){setPhase('wait');return change()}
       if(G.phase!=='deal'&&!G.seats[G.turn])return nextTurn()}
     change()}
   function act(i,a,v){
-    const s=G.seats[i];if(!s||!s.in||s.done)return;
-    if(a==='bet'){if(G.phase!=='bet'||i===G.dealer||!BETS.includes(v))return;s.bet=v;s.done=true;return advance()}
-    if(a!=='draw'&&a!=='stand'||G.turn!==i||s.act)return;
+    const s=G.seats[i];if(!s||!s.in)return;
+    /* anyone at the table may ask before the deal: one cut a round, one shuffle each */
+    if(a==='cut'){if(G.phase!=='bet'||G.cutter>=0)return;G.cutter=i;return change()}
+    if(a==='mix'){if(G.phase!=='bet'||s.mixed)return;s.mixed=true;G.deck=shuffled();effect('mix',i);return change()}
+    if(a==='cutat'){if(G.phase!=='cut'||G.turn!==i||s.act||!Number.isInteger(v)||v<1||v>51)return;
+      G.deck=[...G.deck.slice(v),...G.deck.slice(0,v)];s.act='cut';G.end=0;G.at=Date.now()+CUT;effect('cut',i);return change()}
+    if(s.done)return;
+    if(a==='bet'){if(G.phase!=='bet'||i===G.dealer||!BETS.includes(v)||v>s.coins)return;s.bet=v;s.done=true;return advance()}
+    if(a!=='draw'&&a!=='stand'||G.phase!=='draw'&&G.phase!=='dealer'||G.turn!==i||s.act)return;
     /* say it first, so the table sees who is asking; the card follows in step() */
     s.act=a;G.end=0;G.at=Date.now()+SAY;change()}
   function answer(){
@@ -88,17 +118,21 @@ function pokDengGame(){
   function step(){
     if(G&&(!net||net.host)){const now=Date.now(),late=G.end&&now>G.end;
       if(G.phase==='show'){if(late)startRound()}
+      else if(G.phase==='shuffle'){if(now>G.at)openBets()}
       else if(G.phase==='deal'){if(now>G.at)drawRound()}
       else if(G.phase==='bet')for(const i of taken()){const s=G.seats[i];
         if(!s.in||s.done||i===G.dealer||!(late||s.bot&&now>s.at))continue;
-        act(i,'bet',s.bot?BETS[Math.floor(Math.random()*3)]:BETS[0]);if(G.phase!=='bet')break}
+        const can=BETS.filter(b=>b<=s.coins);act(i,'bet',s.bot?can[Math.floor(Math.random()*can.length)]:BETS[0]);if(G.phase!=='bet')break}
+      else if(G.phase==='cut'){const s=G.seats[G.turn];
+        if(s&&s.act){if(now>G.at)deal()}
+        else if(s&&(late||s.bot))act(G.turn,'cutat',1+below(51))}
       else if(G.phase!=='wait'){const s=G.seats[G.turn];
         if(s&&s.act){if(now>G.at)answer()}
         else if(s&&(late||s.bot&&now>s.at))act(G.turn,s.bot&&botDraws(s)?'draw':'stand')}}
     const t=el&&el.querySelector('.pd-time');if(t&&view)t.textContent=view.end?' · เหลือ '+Math.max(0,Math.ceil((view.end-Date.now())/1000))+' วิ':''}
   /* what one seat may see: their own cards, and everything once the round is settled */
-  function viewFor(k){return{phase:G.phase,dealer:G.dealer,round:G.round,turn:G.turn,left:G.end?Math.ceil((G.end-Date.now())/1000):0,
-    seats:G.seats.map((s,i)=>s&&{bot:s.bot,coins:s.coins,bet:s.bet,act:s.act,done:s.done,in:s.in,delta:s.delta,topped:s.topped,cards:s.hand.map(c=>i===k||G.phase==='show'?c:-1)})}}
+  function viewFor(k){return{phase:G.phase,dealer:G.dealer,round:G.round,turn:G.turn,cutter:G.cutter,fx:G.fx,left:G.end?Math.ceil((G.end-Date.now())/1000):0,
+    seats:G.seats.map((s,i)=>s&&{bot:s.bot,coins:s.coins,bet:s.bet,act:s.act,done:s.done,in:s.in,delta:s.delta,mixed:s.mixed,cards:s.hand.map(c=>i===k||G.phase==='show'?c:-1)})}}
   function change(){
     if(net&&net.host)for(const[k,c]of net.conns)if(c.open)c.send({t:'view',v:viewFor(k)});
     show(viewFor(me))}
@@ -133,7 +167,23 @@ function pokDengGame(){
     mk(new THREE.TorusGeometry(1.72,.045,8,60),M.gold,[0,.63,0],null,[Math.PI/2,0,0],oval);
     mk(sph(.17,32,24),toonMat('#BFE8FF'),[0,.86,.3],null,null,sc);mk(new THREE.CylinderGeometry(.11,.16,.09,6),M.gold,[0,.69,.3],null,null,sc);
     const back=new THREE.TextureLoader().load('cards/back.webp');back.colorSpace=THREE.SRGBColorSpace;
-    const backMat=new THREE.MeshBasicMaterial({map:back}),cardGeo=new THREE.PlaneGeometry(.38,.665);
+    /* ไพ่มุมมน มีขอบเข้ม */
+    const rounded=(w,h,r)=>{const o=new THREE.Shape(),x=-w/2,y=-h/2;o.moveTo(x+r,y);o.lineTo(-x-r,y);o.quadraticCurveTo(-x,y,-x,y+r);o.lineTo(-x,-y-r);o.quadraticCurveTo(-x,-y,-x-r,-y);o.lineTo(x+r,-y);o.quadraticCurveTo(x,-y,x,-y-r);o.lineTo(x,y+r);o.quadraticCurveTo(x,y,x+r,y);
+      const g=new THREE.ShapeGeometry(o,5),at=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<at.count;i++)uv.setXY(i,at.getX(i)/w+.5,at.getY(i)/h+.5);return g};
+    const backMat=new THREE.MeshBasicMaterial({map:back}),cardGeo=rounded(.38,.665,.036),edgeGeo=rounded(.4,.685,.044),edgeMat=new THREE.MeshBasicMaterial({color:'#1A1033',side:THREE.DoubleSide});
+    /* แขนสองท่อนมีข้อศอกของผู้เล่น ปลายมือเลื่อนไปจับพัดไพ่ได้ · geometry ใช้ร่วมกันทุกที่นั่ง */
+    const seg=new THREE.CylinderGeometry(1,1,1,10),knob=sph(1,14,10),UP=new THREE.Vector3(0,1,0),SH=new THREE.Vector3(),EL=new THREE.Vector3(),DIR=new THREE.Vector3();
+    function limb(parent,sd,cuff){
+      const ball=(mat,r,to)=>mk(knob,mat,null,r,null,to),upper=mk(seg,M.yel,null,null,null,parent),fore=mk(seg,M.yel,null,null,null,parent),elbow=ball(M.yel,[.074,.074,.074],parent),wrist=ball(cuff,[.079,.079,.079],parent),hand=new THREE.Group();parent.add(hand);
+      ball(M.yel,[.085,.092,.055],hand);
+      for(let n=0;n<3;n++)ball(M.yel,[.05,.023,.026],hand).position.set(-sd*.052,.046-n*.046,.088);
+      return{sd,upper,fore,elbow,wrist,hand,at:new THREE.Vector3(sd*.22,.78,.5)}}
+    function bone(m,a,b,r){DIR.subVectors(b,a);const len=DIR.length()||.001;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(r,len,r);m.quaternion.setFromUnitVectors(UP,DIR.divideScalar(len))}
+    function reach(l,to,q,j){l.at.lerp(to,j);SH.set(l.sd*.36,.72,0);EL.addVectors(SH,l.at).multiplyScalar(.5);EL.x+=l.sd*.13;EL.y-=.1;
+      bone(l.upper,SH,EL,.076);bone(l.fore,EL,l.at,.062);l.elbow.position.copy(EL);l.wrist.position.lerpVectors(EL,l.at,.8);l.hand.position.copy(l.at);l.hand.quaternion.slerp(q,j)}
+    /* เงานุ่มๆ ใต้มือที่ถือไพ่ */
+    const blur=document.createElement('canvas');blur.width=blur.height=64;{const g=blur.getContext('2d'),f=g.createRadialGradient(32,32,4,32,32,32);f.addColorStop(0,'rgba(10,0,30,.55)');f.addColorStop(1,'rgba(10,0,30,0)');g.fillStyle=f;g.fillRect(0,0,64,64)}
+    const shadeGeo=new THREE.PlaneGeometry(.8,.46),shadeMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(blur),transparent:true,depthWrite:false});
     /* แม่หมอ: taller seat, hat with a gem, robe */
     const q=beeMascot(sc,[0,.34,-2.2],0,1.12,1,h=>{
       mk(new THREE.SphereGeometry(.455,28,12,0,TAU,0,Math.PI*.42),M.scarf,null,null,[-.35,0,0],h);
@@ -142,30 +192,41 @@ function pokDengGame(){
     mk(new THREE.CylinderGeometry(.34,.6,.75,24),M.robe,[0,.36,0],null,null,q.sq);
     mk(new THREE.TorusGeometry(.33,.055,8,24),M.gold,[0,.76,0],null,[Math.PI/2,0,0],q.sq);
     const deckPos=new THREE.Vector3(0,.8,-1.15);
-    mk(new THREE.BoxGeometry(.38,.13,.62),M.gold,[0,.71,-1.15],null,null,sc);mk(cardGeo,backMat,[0,.78,-1.15],[1,.93,1],[-Math.PI/2,0,0],sc);
+    mk(new THREE.BoxGeometry(.38,.13,.62),M.gold,[0,.71,-1.15],null,null,sc);const deckTop=mk(cardGeo,backMat,[0,.78,-1.15],[1,.93,1],[-Math.PI/2,0,0],sc);
     const qTag=document.createElement('div');qTag.className='pd-tag';qTag.innerHTML='<b class="nm">🔮 แม่หมอ</b>';box.appendChild(qTag);
     const arms=b=>b.sq.children.filter(o=>o.userData.s&&o.position.y<.8);
-    for(const a of arms(q))a.rotation.set(-1.25,0,a.userData.s*.12);
-    const seats=[],flying=[],tmp=new THREE.Vector3(),right=new THREE.Vector3(),near=new THREE.Vector3();
+    for(const a of arms(q))a.visible=false;
+    const qLimbs=[-1,1].map(sd=>limb(q.sq,sd,M.gold));
+    let shuf=null;const HOLD=new THREE.Vector3(0,1.08,-1.45),CYC=1.05;
+    const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+    const seats=[],flying=[],tricks=[],tmp=new THREE.Vector3(),right=new THREE.Vector3(),near=new THREE.Vector3();
     let raf=0,last=0,w=0,h=0,now=0,round=-1;
     /* must stay in view: แม่หมอ's hat, the side and back seats, the front of the table */
     const KEEP=[[0,2.45,-2.2],[-2.55,.3,0],[2.55,.3,0],[-2.35,1.8,.3],[2.35,1.8,.3],[-1.5,1.8,-1.8],[1.5,1.8,-1.8],[0,.35,1.75]];
-    const card=()=>{const grp=new THREE.Group(),front=new THREE.Mesh(cardGeo,backMat.clone()),rear=new THREE.Mesh(cardGeo,backMat);
-      rear.rotation.y=Math.PI;rear.position.z=-.004;grp.add(front,rear);grp.position.copy(deckPos);grp.rotation.x=-Math.PI/2;sc.add(grp);return{grp,front,c:-1,wait:0}};
+    const card=()=>{const grp=new THREE.Group(),front=new THREE.Mesh(cardGeo,backMat.clone()),rear=new THREE.Mesh(cardGeo,backMat),edge=new THREE.Mesh(edgeGeo,edgeMat);
+      rear.rotation.y=Math.PI;rear.position.z=-.005;edge.position.z=-.0025;grp.add(front,edge,rear);grp.position.copy(deckPos);grp.rotation.x=-Math.PI/2;sc.add(grp);return{grp,front,c:-1,wait:0}};
     const drop=k=>{sc.remove(k.grp);k.front.material.dispose()};
-    function unseat(i){const e=seats[i];if(!e)return;e.cards.forEach(drop);sc.remove(e.bee.root);e.tag.remove();seats[i]=null}
-    function reset(){for(let i=0;i<SEATS;i++)unseat(i);flying.splice(0).forEach(drop);round=-1}
+    function unseat(i){const e=seats[i];if(!e)return;e.cards.forEach(drop);sc.remove(e.bee.root,e.shade);e.tag.remove();seats[i]=null}
+    /* สับให้เห็น: แม่หมอยกกองขึ้น แบ่งสองมือ ปล่อยไพ่สลับกันลงกอง แล้ววางคืน */
+    function endShuffle(){if(!shuf)return;shuf.cards.forEach(drop);shuf=null;deckTop.visible=true}
+    function riffle(cycles){endShuffle();if(RM)return;const cards=[];for(let n=0;n<18;n++)cards.push(card());shuf={t:0,cycles,end:.7+cycles*CYC,cards};deckTop.visible=false}
+    function reset(){endShuffle();sync.shuf=-1;for(let i=0;i<SEATS;i++)unseat(i);flying.splice(0).forEach(drop);tricks.splice(0).forEach(drop);round=-1;sync.fx=0}
+      /* ตัด: ยกครึ่งบนไปข้างๆ แล้วสอดไว้ข้างล่าง */
+      function trick(k){if(k==='mix')return riffle(1);if(RM)return;for(let n=0;n<9;n++){const d=card();Object.assign(d,{n,t:0,dur:1.2});tricks.push(d)}}
     function seatUp(i){
       const bee=beeMascot(sc,[0,0,0],0,.9,1,hd=>{const m=toonMat(COL[i]);
         mk(new THREE.SphereGeometry(.44,24,10,0,TAU,0,Math.PI*.34),m,null,null,[-.2,0,0],hd);mk(sph(.085,12,10),m,[0,.47,-.08],null,null,hd)});
       mk(new THREE.TorusGeometry(.32,.075,8,28),toonMat(COL[i]),[0,.86,0],null,[Math.PI/2,0,0],bee.sq);
       mk(new THREE.CylinderGeometry(.36,.3,.12,20),M.wood,[0,.06,0],null,null,bee.root);
-      for(const a of arms(bee))a.rotation.set(-1.35,0,a.userData.s*.1);
+      for(const a of arms(bee))a.visible=false;
+      const cuff=toonMat(COL[i]),limbs=[-1,1].map(sd=>limb(bee.sq,sd,cuff)),shade=mk(shadeGeo,shadeMat,null,null,null,sc);shade.visible=false;
       const tag=document.createElement('div');tag.className='pd-tag';tag.style.setProperty('--c',COL[i]);box.appendChild(tag);
-      return seats[i]={bee,tag,hands:arms(bee),cards:[],deg:0,open:false,ask:false,no:false,phase:i*1.7}}
+      return seats[i]={bee,tag,limbs,shade,blink:now+1+Math.random()*3,cards:[],deg:0,open:false,ask:false,no:false,phase:i*1.7}}
     /* draw the table as seat i of view v sees it; info(i) is the text of a seat's tag */
     function sync(v,info){
       if(v.round!==round){for(const e of seats)if(e){e.cards.splice(0).forEach(drop)}flying.splice(0).forEach(drop);round=v.round}
+      if(v.fx&&v.fx.n!==sync.fx){sync.fx=v.fx.n;trick(v.fx.k)}
+      if(v.phase==='shuffle'&&sync.shuf!==v.round){sync.shuf=v.round;riffle(2)}
       const others=[];for(let k=1;k<SEATS;k++){const i=(me+k)%SEATS;if(v.seats[i])others.push(i)}
       for(let i=0;i<SEATS;i++)if(!others.includes(i))unseat(i);
       const order=j=>((j-v.dealer+SEATS-1)%SEATS)*.14;
@@ -193,7 +254,7 @@ function pokDengGame(){
         let x=0,y0=9,y1=-9;for(const p of KEEP){tmp.set(p[0]*sx,p[1],p[2]).project(cm);x=Math.max(x,Math.abs(tmp.x));y0=Math.min(y0,tmp.y);y1=Math.max(y1,tmp.y)}
         if(x<=.97&&y1-y0<=1.8){hi=d;mid=(y0+y1)/2}else lo=d}
       cm.position.set(0,.75+hi*.6,-.25+hi*.8);cm.lookAt(0,.75,-.25);cm.setViewOffset(w,h,0,-mid*h/2,w,h);cm.updateProjectionMatrix();cm.updateMatrixWorld()}
-    const goal=new THREE.Vector3(),turn=new THREE.Quaternion(),roll=new THREE.Quaternion(),Z=new THREE.Vector3(0,0,1),top=new THREE.Vector3();
+    const fan=new THREE.Quaternion(),inv=new THREE.Quaternion(),palm=new THREE.Quaternion(),eul=new THREE.Euler(),P=new THREE.Vector3(),to=new THREE.Vector3(),goal=new THREE.Vector3(),turn=new THREE.Quaternion(),roll=new THREE.Quaternion(),Z=new THREE.Vector3(0,0,1),top=new THREE.Vector3();
     function move(d,dt){const k=1-Math.exp(-dt*11);d.grp.position.lerp(goal,k);d.grp.quaternion.slerp(turn,k)}
     function frame(ms){
       if(!box.isConnected||!box.offsetParent){raf=0;return}
@@ -201,20 +262,52 @@ function pokDengGame(){
       right.setFromMatrixColumn(cm.matrixWorld,0);near.setFromMatrixColumn(cm.matrixWorld,2);
       const flap=b=>{for(const wg of b.wings)wg.rotation.y=wg.userData.s*(RM?.3:.3+Math.sin(now*9)*.18)};
       flap(q);if(!RM)q.bob.position.x=Math.sin(now*1.1)*.03;
-      for(const e of seats)if(e){flap(e.bee);if(!RM)e.bee.sq.rotation.z=Math.sin(now*1.6+e.phase)*.035;
-        e.bee.root.updateMatrixWorld();const n=e.cards.length;
-        /* the arm on the camera's side goes up and waves */
-        for(const a of e.hands){const up=e.ask&&a.userData.s===(e.deg<0?-1:1),j=1-Math.exp(-dt*14);
-          a.rotation.x+=((up?0:-1.35)-a.rotation.x)*j;a.rotation.z+=(a.userData.s*(up?2.55+(RM?0:Math.sin(now*14)*.22):.1)-a.rotation.z)*j}
-        e.bee.head.rotation.y=e.no&&!RM?Math.sin(now*11)*.35:0;
+      {let lift=0,sep=0;
+        if(shuf){shuf.t+=dt;if(shuf.t>=shuf.end)endShuffle()}
+        if(shuf){const t=shuf.t,c=Math.floor((t-.35)/CYC),u=c>=0&&c<shuf.cycles?t-.35-c*CYC:-1;
+          lift=ease(t/.35)*(1-ease((t-shuf.end+.35)/.35));sep=u<0?0:ease(u/.22)*(1-ease((u-.78)/.22));
+          fan.setFromEuler(eul.set(-Math.PI/2+.85*lift,0,0));near.set(0,0,1).applyQuaternion(fan);P.copy(deckPos).lerp(HOLD,lift);
+          shuf.cards.forEach((d,n)=>{const side=n%2?1:-1,w=u<0?0:ease((u-.3-n*.03)/.17),a=u<0?0:ease(u/.22)*(1-w);
+            d.grp.position.copy(P).addScaledVector(near,(n+((n>>1)*1.7-n)*a)*.0055);d.grp.position.x+=side*.36*a;d.grp.position.y+=Math.sin(Math.PI*w)*.07;
+            d.grp.quaternion.copy(fan).multiply(roll.setFromAxisAngle(Z,side*.3*a));d.grp.scale.setScalar(1+.2*lift)})}
+        near.setFromMatrixColumn(cm.matrixWorld,2);
+        q.head.rotation.x=.18*lift;q.sq.updateWorldMatrix(true,false);q.sq.getWorldQuaternion(inv).invert();
+        for(const l of qLimbs){to.set(l.sd*.3,.58,.5);palm.setFromEuler(eul.set(-1.25,0,0));
+          if(shuf){q.sq.worldToLocal(goal.set(l.sd*(.29+.33*sep),-.2,.045).applyQuaternion(fan).add(P));to.lerp(goal,lift);turn.copy(inv).multiply(fan);palm.slerp(turn,lift)}
+          reach(l,to,palm,1-Math.exp(-dt*18))}}
+      for(const e of seats)if(e){flap(e.bee);const sq=e.bee.sq,head=e.bee.head,n=e.cards.length,held=!e.open&&e.cards.some(d=>d.wait<=0),j=1-Math.exp(-dt*12);
+        /* ก้มดูไพ่ โน้มตัวเข้าโต๊ะ แอบแง้มดูเป็นพักๆ และกะพริบตา */
+        const peek=held&&!RM?Math.pow(Math.max(0,Math.sin(now*.8+e.phase*2)),10):0;
+        if(!RM)sq.rotation.z=Math.sin(now*1.6+e.phase)*.028;
+        sq.rotation.x+=((held?.07:0)-sq.rotation.x)*j;
+        head.rotation.x+=((held?.13+peek*.16:0)-head.rotation.x)*j;
+        head.rotation.y=e.no&&!RM?Math.sin(now*11)*.35:0;
+        if(!e.open&&!RM&&now>e.blink){const end=now>e.blink+.13;e.bee.eyesSet(end?'open':'closed');if(end)e.blink=now+2.5+Math.random()*3}
+        e.bee.root.updateMatrixWorld();
+        /* พัดไพ่หันตามตัวผึ้ง แต่บิดเข้าหากล้องพอให้เห็นว่าถือไพ่อยู่ */
+        sq.localToWorld(P.set(0,.85+peek*.05,.74));
+        const face=e.bee.root.rotation.y,aim=Math.atan2(cm.position.x-P.x,cm.position.z-P.z)-face,d=Math.atan2(Math.sin(aim),Math.cos(aim)),side=Math.abs(d);
+        /* องศาไพ่ตามที่นั่ง บิดแค่พอไม่ให้เห็นเป็นสันไพ่ (เกิน 65 องศา) */
+        let yaw=face;if(side>1.13&&side<=Math.PI/2)yaw+=Math.sign(d)*(side-1.13);else if(side>Math.PI/2&&side<Math.PI-1.13)yaw-=Math.sign(d)*(Math.PI-1.13-side);
+        fan.setFromEuler(eul.set(-.4*Math.cos(d)+peek*.22,yaw,0,'YXZ'));
+        sq.getWorldQuaternion(inv).invert();
+        for(const l of e.limbs){const up=e.ask&&l.sd===(e.deg<0?-1:1);
+          if(up){to.set(l.sd*.72,1.3,.14);if(!RM)to.x+=Math.sin(now*14)*.09;palm.identity()}
+          else if(held){sq.worldToLocal(to.set(l.sd*.19,.09,-.048).applyQuaternion(fan).add(P));palm.copy(inv).multiply(fan)}
+          else{to.set(l.sd*(e.open?.36:.22),.78,e.open?.44:.5);palm.setFromEuler(eul.set(-1.25,0,0))}
+          reach(l,to,palm,j)}
+        e.shade.visible=held;if(held){e.shade.position.set(P.x,.662,P.z);e.shade.rotation.set(-Math.PI/2,0,yaw)}
         e.cards.forEach((d,k)=>{const off=k-(n-1)/2;d.grp.visible=d.wait<=0;if(d.wait>0){d.wait-=dt;return}
           if(e.open){const back=Math.cos(e.deg)<-.25;e.bee.root.localToWorld(goal.set(0,back?1.34:1.02,back?.85:1.2));goal.addScaledVector(right,off*.43).addScaledVector(near,.1+k*.014);turn.copy(cm.quaternion);d.grp.scale.setScalar(1.22)}
-          else{e.bee.root.localToWorld(goal.set(0,1,.74));goal.addScaledVector(right,off*.23).addScaledVector(near,k*.014);goal.y-=Math.abs(off)*.03;
-            turn.copy(cm.quaternion).multiply(roll.setFromAxisAngle(Z,-off*.22));d.grp.scale.setScalar(1.14)}
+          else{const lean=off*.46;goal.set(Math.sin(lean)*.31+off*.06,Math.cos(lean)*.31,k*.014).applyQuaternion(fan).add(P);
+            turn.copy(fan).multiply(roll.setFromAxisAngle(Z,-lean));d.grp.scale.setScalar(.96)}
           move(d,dt)});
         place(e.tag,top.copy(e.bee.root.position).setY(1.72))}
       for(let k=flying.length-1;k>=0;k--){const d=flying[k];d.grp.visible=d.wait<=0;if(d.wait>0)d.wait-=dt;else{goal.set(0,1,2.6);turn.copy(cm.quaternion);move(d,dt)}
         d.life-=dt;if(d.life<=0){drop(d);flying.splice(k,1)}}
+      for(let k=tricks.length-1;k>=0;k--){const d=tricks[k];d.t+=dt;d.grp.visible=d.t>=0;if(d.t<0)continue;const u=d.t/d.dur;
+        if(u>=1){drop(d);tricks.splice(k,1);continue}const a=Math.sin(Math.PI*u);
+        d.grp.position.set(deckPos.x+a*.62,deckPos.y+(d.n*.012+.1)*(1-u)+a*.3,deckPos.z)}
       place(qTag,top.set(0,2.3,-2.2));R.render(sc,cm)}
     return{box,sync,reset(){reset();sync.mine=0}}}
 
@@ -222,8 +315,9 @@ function pokDengGame(){
   const num=(x,d=0)=>Number.isFinite(x)?Math.round(x):d;
   /* peer data is untrusted: only numbers and flags are read, names come from the seat */
   function clean(v){if(!v||!PHASES.includes(v.phase)||!Array.isArray(v.seats))return null;
-    return{phase:v.phase,dealer:num(v.dealer,-1),round:num(v.round),turn:num(v.turn,-1),left:num(v.left),
-      seats:Array.from({length:SEATS},(_,i)=>{const s=v.seats[i];return s?{bot:!!s.bot,coins:num(s.coins),bet:num(s.bet),act:s.act==='draw'||s.act==='stand'?s.act:'',done:!!s.done,in:!!s.in,delta:s.delta===null?null:num(s.delta),topped:!!s.topped,
+    return{phase:v.phase,dealer:num(v.dealer,-1),round:num(v.round),turn:num(v.turn,-1),cutter:num(v.cutter,-1),left:num(v.left),
+      fx:v.fx&&(v.fx.k==='mix'||v.fx.k==='cut')?{k:v.fx.k,by:num(v.fx.by,-1),n:num(v.fx.n)}:null,
+      seats:Array.from({length:SEATS},(_,i)=>{const s=v.seats[i];return s?{bot:!!s.bot,coins:num(s.coins),bet:num(s.bet),act:['draw','stand','cut'].includes(s.act)?s.act:'',done:!!s.done,in:!!s.in,delta:s.delta===null?null:num(s.delta),mixed:!!s.mixed,
         cards:Array.isArray(s.cards)?s.cards.slice(0,3).map(c=>Number.isInteger(c)&&c>=0&&c<52?c:-1):[]}:null})}}
   const sfx=(n,...a)=>{try{SFX[n](...a)}catch(e){}};
   const icon=(s,x,y,w)=>`<path transform="translate(${x} ${y}) scale(${w/24})" fill="${SUIT_COL[s]}" fill-rule="evenodd" d="${SUIT_D[s]}"/>`;
@@ -242,7 +336,7 @@ function pokDengGame(){
     else{big+=r?PIPS[r].map(([col,h])=>icon(s,12+col*4.75,9.5+h*44,6.5)).join(''):icon(s,10,25,20);mini=txt(20,31,r===9?25:29,s,t)+icon(s,9,37,22)}
     return`<svg viewBox="0 0 40 70" role="img" aria-label="${t} ${SUIT_TH[s]}"><rect x="1.2" y="1.2" width="37.6" height="67.6" rx="3" fill="none" stroke="#c9962f" stroke-width=".8"/><g class="big">${big}</g><g class="mini">${mini}</g></svg>`}
   function table(){
-    els=[];peeked=new Set();seenRound=-1;actsKey='';soundKey='';
+    els=[];peeked=new Set();seenRound=-1;actsKey='';soundKey='';fxSeen=0;
     el.innerHTML=`<div class="pd-bar"><span class="pd-room"></span><button data-p="rules">กติกา</button><button data-p="menu">ออกจากโต๊ะ</button></div>
       <div class="pd-others"></div><div class="pd-mid" aria-live="polite"><span class="pd-msg"></span><span class="pd-time"></span></div><div class="pd-me"></div><div class="pd-acts"></div>`;
     const t=stage();el.classList.toggle('pd-3d',!!t);document.body.classList.toggle('pd-table',!!t);
@@ -257,14 +351,16 @@ function pokDengGame(){
     else if((v.phase==='draw'||v.phase==='dealer')&&s.done&&!boss&&s.in&&i!==me)txt='อยู่';
     if(s.in&&!boss&&s.bet&&!(v.phase==='show'&&i!==me))txt+=`<span class="bet">เดิมพัน ${s.bet}</span>`;
     if(v.phase==='show'&&s.delta!==null&&s.in)txt+=`<span class="${s.delta>0?'win':s.delta<0?'lose':'draw'}">${s.delta>0?'ได้ +'+s.delta:s.delta<0?'เสีย '+(-s.delta):'เสมอ'}</span>`;
-    if(!s.in&&v.phase!=='wait')txt='รอตาหน้า';
+    if(!s.in&&v.phase!=='wait')txt=alive(s)?'รอตาหน้า':'เหรียญหมด';
     return txt}
   const drawing=v=>v.phase==='draw'||v.phase==='dealer';
-  const acting=(i,v)=>{const s=v.seats[i];return s.in&&!s.done&&(v.phase==='bet'&&i!==v.dealer||drawing(v)&&v.turn===i)};
-  const saying=(i,v)=>drawing(v)&&v.turn===i?v.seats[i].act:'';
+  const acting=(i,v)=>{const s=v.seats[i];return s.in&&(v.phase==='cut'&&v.turn===i||!s.done&&(v.phase==='bet'&&i!==v.dealer||drawing(v)&&v.turn===i))};
+  const saying=(i,v)=>drawing(v)?v.turn===i?v.seats[i].act:'':v.phase==='cut'?v.turn===i?'cut':'':
+    v.phase!=='bet'?'':v.cutter===i?'cut':v.fx&&v.fx.k==='mix'&&v.fx.by===i?'mix':'';
+  const SAYS={draw:'✋ ขอจั่ว!',stand:'อยู่จ้า',cut:'✂️ ตัดไพ่',mix:'🔀 สับใหม่'};
   const tag=(i,v)=>{const s=v.seats[i],boss=i===v.dealer&&v.phase!=='wait';
     const say=saying(i,v);
-    return{boss,act:acting(i,v),say,html:`${say?`<strong class="pd-say ${say}">${say==='draw'?'✋ ขอจั่ว!':'อยู่จ้า'}</strong>`:''}<b class="nm">${boss?'👑 ':''}${NAME[i]} · 🪙${s.coins}</b><div class="pd-res">${result(i,v)}</div>`}};
+    return{boss,act:acting(i,v),say,html:`${say?`<strong class="pd-say ${say}">${SAYS[say]}</strong>`:''}<b class="nm">${boss?'👑 ':''}${NAME[i]} · 🪙${s.coins}</b><div class="pd-res">${result(i,v)}</div>`}};
   function seat(i,v){
     const s=v.seats[i];let e=els[i];
     if(!s){if(e){e.box.remove();els[i]=null}return}
@@ -273,7 +369,7 @@ function pokDengGame(){
       box.innerHTML=`<div class="pd-who"></div><div class="pd-cards"></div><div class="pd-res"></div>`;e=els[i]={box,cards:[]};home.appendChild(box)}
     const boss=i===v.dealer&&v.phase!=='wait';e.box.classList.toggle('dealer',boss);
     e.box.classList.toggle('act',acting(i,v));
-    e.box.querySelector('.pd-who').innerHTML=`<i></i><b>${i===me?'คุณ':NAME[i]}</b>${boss?'<em>👑 เจ้ามือ</em>':''}<span>🪙 ${s.coins}${s.topped&&v.phase==='bet'?' (เติมฟรี)':''}</span>`;
+    e.box.querySelector('.pd-who').innerHTML=`<i></i><b>${i===me?'คุณ':NAME[i]}</b>${boss?'<em>👑 เจ้ามือ</em>':''}<span>🪙 ${s.coins}</span>`;
     const wrap=e.box.querySelector('.pd-cards');
     while(e.cards.length>s.cards.length)e.cards.pop().remove();
     s.cards.forEach((c,k)=>{let d=e.cards[k];
@@ -294,18 +390,31 @@ function pokDengGame(){
     el.querySelector('.pd-room').innerHTML=net?`ห้อง <b>${net.code}</b> · ${count}/${SEATS} คน`:'เล่นกับคอม';
     const all=s.cards.every((c,k)=>opened(me,k,v)),mine=s.in&&!s.done&&!s.act&&drawing(v)&&v.turn===me;
     let msg='',acts='';
+    const rich=v.seats.map((x,i)=>x&&alive(x)?i:-1).filter(i=>i>=0),done=v.phase==='show'&&count>1&&(rich.length<2||!net&&!rich.includes(me));
+    const who=i=>i===me?'คุณ':NAME[i]||'',next='<button class="btn" data-p="next">ตาต่อไป</button>';
+    if(v.fx&&v.fx.n!==fxSeen){fxSeen=v.fx.n;sfx('tick')}
+    if(v.phase==='shuffle'&&soundKey!=='s'+v.round){soundKey='s'+v.round;for(let k=0;k<14;k++)setTimeout(()=>sfx('tick'),(k<7?700:1750)+k%7*80)}
     if(v.phase==='wait'){msg=owner?(count<2?'บอกรหัสห้องให้เพื่อน แล้วรอเข้ามา':'ครบแล้วกดเริ่มได้เลย'):'รอเจ้าของห้องกดเริ่ม';
       if(owner&&net)acts=`<button class="btn" data-p="start"${count<2?' disabled':''}>เริ่มเกม (${count} คน)</button>`}
-    else if(!s.in){msg='เข้าห้องแล้ว รอเริ่มตาหน้า'}
-    else if(v.phase==='bet'){if(boss)msg='คุณเป็นเจ้ามือ รอทุกคนวางเดิมพัน';else if(s.done)msg='วางแล้ว รอคนอื่น';
-      else{msg='วางเดิมพันเท่าไร';acts=BETS.map(b=>`<button class="btn" data-p="bet" data-v="${b}">🪙 ${b}</button>`).join('')}}
+    else if(done){msg=!net&&!rich.includes(me)?'เหรียญหมดแล้ว คุณแพ้ 💸':who(rich[0])+' ชนะทั้งโต๊ะ 🏆'+(owner?'':' · รอเจ้าของห้องเริ่มใหม่');
+      if(owner)acts='<button class="btn" data-p="restart">เริ่มเกมใหม่</button>'}
+    else if(!s.in){msg=alive(s)?'เข้าห้องแล้ว รอเริ่มตาหน้า':'เหรียญหมดแล้ว ตกรอบ นั่งดูได้จนจบเกม';if(owner&&v.phase==='show')acts=next}
+    else if(v.phase==='shuffle')msg='แม่หมอกำลังสับไพ่ 🔀';
+    else if(v.phase==='bet'){const note=v.cutter>=0?who(v.cutter)+' ขอตัดไพ่ ✂️':v.fx&&v.fx.k==='mix'?who(v.fx.by)+' สับใหม่แล้ว 🔀':'';
+      acts=`<button class="btn ghost tool" data-p="cut" aria-label="ขอตัดไพ่"${v.cutter>=0?' disabled':''}>✂️ ตัด</button><button class="btn ghost tool" data-p="mix" aria-label="ขอสับไพ่ใหม่"${s.mixed?' disabled':''}>🔀 สับ</button>`;
+      if(boss)msg='คุณเป็นเจ้ามือ รอทุกคนวางเดิมพัน';else if(s.done)msg='วางแล้ว รอคนอื่น';
+      else{msg='วางเดิมพันเท่าไร';acts+=BETS.map(b=>`<button class="btn" data-p="bet" data-v="${b}"${b>s.coins?' disabled':''}>🪙 ${b}</button>`).join('')}
+      if(note)msg=note+' · '+msg}
+    else if(v.phase==='cut'){const t=v.seats[v.turn],cut=t&&t.act==='cut';
+      if(v.turn===me&&!cut){msg='แตะกองไพ่ตรงจุดที่จะตัด';acts='<button class="pd-deck" data-p="cutat" aria-label="ตัดกองไพ่"></button>'}
+      else msg=who(v.turn)+(cut?' ตัดไพ่แล้ว ✂️':' กำลังตัดไพ่ ✂️')}
     else if(v.phase==='deal'){msg='รอบแจกไพ่ · '+(all?'เดี๋ยวเริ่มรอบจั่ว':'แตะไพ่เพื่อเปิดดู');
       if(!all)acts='<button class="btn" data-p="open">เปิดไพ่</button>'}
-    else if(drawing(v)){const t=v.seats[v.turn],who=v.turn===me?'คุณ':NAME[v.turn]||'',say=t?saying(v.turn,v):'';
-      msg='รอบจั่ว · '+(say?who+(say==='draw'?' ขอจั่ว ✋':' ไม่จั่ว ขออยู่'):mine?(all?'ตาคุณ จั่วเพิ่มไหม':'ตาคุณ แตะไพ่ดูก่อน'):'ตาของ'+who);
+    else if(drawing(v)){const t=v.seats[v.turn],say=t?saying(v.turn,v):'';
+      msg='รอบจั่ว · '+(say?who(v.turn)+(say==='draw'?' ขอจั่ว ✋':' ไม่จั่ว ขออยู่'):mine?(all?'ตาคุณ จั่วเพิ่มไหม':'ตาคุณ แตะไพ่ดูก่อน'):'ตาของ'+who(v.turn));
       if(!all)acts='<button class="btn" data-p="open">เปิดไพ่</button>';
       else if(mine)acts='<button class="btn ghost" data-p="stand">อยู่</button><button class="btn" data-p="draw">ขอจั่ว</button>'}
-    else{const d=s.delta;msg=d>0?`คุณได้ +${d} 🎉`:d<0?`คุณเสีย ${-d}`:'ตานี้เสมอตัว';acts=owner?'<button class="btn" data-p="next">ตาต่อไป</button>':'';
+    else{const d=s.delta;msg=d>0?`คุณได้ +${d} 🎉`:d<0?`คุณเสีย ${-d}`:'ตานี้เสมอตัว';acts=owner?next:'';if(!alive(s))msg+=' · เหรียญหมด ตกรอบ';
       const key=v.round+':'+d;if(key!==soundKey){soundKey=key;if(d>0)sfx('chord',523);else if(d<0)sfx('tone',220,.4,'triangle',.18,110)}}
     el.querySelector('.pd-msg').textContent=msg;
     if(acts!==actsKey){actsKey=acts;el.querySelector('.pd-acts').innerHTML=acts}
@@ -318,6 +427,7 @@ function pokDengGame(){
     <p><b>เด้ง</b> (คูณเงิน) ดอกเดียวกันหรือคู่ 2 ใบ = 2 · สามใบดอกเดียวกัน = 3 · เรียง = 3 · สามเหลือง = 3 · สเตรทฟลัช = 5 · ตอง = 5</p>
     <p><b>2 รอบ</b> รอบแจกได้คนละ 2 ใบ · รอบจั่วถามทีละคน ขอได้อีก 1 ใบ เจ้ามือเป็นคนสุดท้าย</p>
     <p>ได้ป๊อกไม่ต้องจั่ว · ทุกคนหงายไพ่พร้อมกันตอนจบตา · เจ้ามือป๊อกคิดเงินทันที · แต้มเท่ากันเสมอ · เจ้ามือเปลี่ยนคนทุกตา</p>
+    <p><b>ก่อนแจก</b> กด ✂️ ขอตัดไพ่ (ตาละ 1 คน) หรือ 🔀 ขอสับใหม่ (คนละครั้ง) · <b>เหรียญหมดคือตกรอบ</b> ไม่มีการเติม จ่ายได้ไม่เกินที่มี เหลือคนเดียวชนะ</p>
     <p>ดอกไพ่ ${[0,1,2,3].map(i=>sym(i)+' '+SUIT_TH[i]).join(' ')} · ใช้เหรียญในเกมเท่านั้น ไม่มีเงินจริง</p>`;
   function menu(msg){
     leave();G=null;view=null;document.body.classList.remove('pd-table');el.classList.remove('pd-3d','pd-crowd');fit();
@@ -334,7 +444,7 @@ function pokDengGame(){
     const off=()=>{try{n.peer&&n.peer.destroy()}catch(e){}};if(n.ready)setTimeout(off,250);else off()}/* the short wait lets the goodbye go out */
   function peerFor(n,id){const p=id?new Peer(id):new Peer();n.peer=p;p.on('disconnected',()=>{if(net===n&&!p.destroyed)try{p.reconnect()}catch(e){}});return p}
   function drop(n,k){const c=n.conns.get(k);if(net!==n||!c)return;n.conns.delete(k);try{c.close()}catch(e){}
-    const wasDealer=k===G.dealer;G.seats[k]=null;toast(NAME[k]+' ออกจากห้อง');
+    const wasDealer=k===G.dealer,gone=G.seats[k];if(gone&&gone.cid)G.ledger.set(gone.cid,gone.coins);G.seats[k]=null;toast(NAME[k]+' ออกจากห้อง');
     if(G.phase==='wait'||G.phase==='show')return change();
     /* no coins move before the round is settled, so a round without its dealer is simply dealt again */
     if(wasDealer)return startRound();
@@ -352,19 +462,24 @@ function pokDengGame(){
             const bye=t=>{c.send({t});setTimeout(()=>c.close(),500)};
             if(m.b!==BUILD)return bye('old');
             k=G.seats.findIndex((s,i)=>i>0&&!s);if(k<0)return bye('full');
-            G.seats[k]=newSeat();n.conns.set(k,c);c.send({t:'welcome',you:k});sfx('pop');return change()}
+            /* leaving and coming back keeps the same coins, so a new join is not a top-up */
+            const x=G.seats[k]=newSeat(),id=typeof m.id==='string'?m.id.slice(0,40):'';
+            if(id&&!G.seats.some(o=>o&&o.cid===id)){x.cid=id;if(G.ledger.has(id))x.coins=G.ledger.get(id)}
+            n.conns.set(k,c);c.send({t:'welcome',you:k});sfx('pop');return change()}
           if(k<0||n.conns.get(k)!==c)return;
-          if(m.t==='bye')drop(n,k);else if(m.t==='bet')act(k,'bet',m.v);else if(m.t==='draw'||m.t==='stand')act(k,m.t)});
+          if(m.t==='bye')drop(n,k);else if(m.t==='bet')act(k,'bet',m.v);else if(['draw','stand','cut','mix'].includes(m.t))act(k,m.t);else if(m.t==='cutat')act(k,m.t,m.v)});
         c.on('close',()=>{if(net===n&&k>=0&&n.conns.get(k)===c)drop(n,k)})});
       p.on('error',e=>{if(net!==n||n.ready)return;if(e.type==='unavailable-id'&&tries<4)host(tries+1);else menu('สร้างห้องไม่สำเร็จ ลองใหม่อีกครั้ง')});
       n.to=setTimeout(()=>{if(net===n&&!n.ready)menu('ต่อเน็ตไม่สำเร็จ ลองใหม่อีกครั้ง')},15000)
     }).catch(()=>{if(net===n)menu('โหลดระบบห้องไม่สำเร็จ เช็กอินเทอร์เน็ต')})}
+  function deviceId(){const make=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),x=>x.toString(36)).join('');
+    try{let v=localStorage.getItem('buzz-pd-id');if(!v)localStorage.setItem('buzz-pd-id',v=make());return v}catch(e){return deviceId.v||(deviceId.v=make())}}
   function join(code){
     if(!/^\d{4}$/.test(code))return menu('ใส่รหัสให้ครบ 4 ตัว');
     leave();const n=net={host:false,code};waiting('กำลังเข้าห้อง '+code+'…');
     loadPeer().then(()=>{if(net!==n)return;const p=peerFor(n);
       p.on('open',()=>{if(net!==n||n.conn)return;const c=n.conn=p.connect(PID+code,{reliable:true,serialization:'json'});
-        c.on('open',()=>{if(net!==n)return;c.seen=Date.now();c.send({t:'hello',b:BUILD});beat(n)});
+        c.on('open',()=>{if(net!==n)return;c.seen=Date.now();c.send({t:'hello',b:BUILD,id:deviceId()});beat(n)});
         c.on('data',m=>{if(net!==n||!m)return;c.seen=Date.now();
           if(m.t==='welcome'){n.ready=true;clearTimeout(n.to);me=Number.isInteger(m.you)&&m.you>0&&m.you<SEATS?m.you:1;table()}
           else if(m.t==='view'){if(n.ready)show(clean(m.v))}
@@ -384,7 +499,9 @@ function pokDengGame(){
     if(!b||!b.dataset.p)return;e.stopPropagation();SFX.init();sfx('pop');const a=b.dataset.p;
     if(a==='solo')solo();else if(a==='host')host();else if(a==='join')join(el.querySelector('input').value.trim());else if(a==='menu')menu();
     else if(a==='rules'){const o=el.querySelector('.pd-rules');if(o)o.remove();else el.insertAdjacentHTML('beforeend',`<div class="pd-rules"><h3>กติกา</h3>${RULES}<button class="btn" data-p="rules">ปิด</button></div>`)}
-    else if(a==='start'){if(G&&G.phase==='wait')startRound(0)}else if(a==='next'){if(G&&G.phase==='show')startRound()}
+    else if(a==='start'){if(G&&G.phase==='wait')startRound(0)}else if(a==='next'){if(G&&G.phase==='show')startRound()}else if(a==='restart'){if(G&&G.phase==='show'&&over())restart()}
+    else if(a==='cut'||a==='mix')send(a);
+    else if(a==='cutat'){const r=b.getBoundingClientRect();send(a,e.clientX?Math.max(1,Math.min(51,Math.round((e.clientX-r.left)/r.width*52))):1+below(51))}
     else if(a==='open'){if(view){view.seats[me].cards.forEach((_,k)=>peeked.add(k));show({...view,left:view.end?Math.max(1,Math.ceil((view.end-Date.now())/1000)):0})}}
     else if(a==='bet')send('bet',+b.dataset.v);else if(a==='draw'||a==='stand')send(a)}
 
@@ -410,7 +527,10 @@ function pokDengGame(){
   .pd-res span{border-radius:8px;padding:0 6px;background:rgba(0,0,0,.4)}.pd-res .win{background:#2FBF4A;color:var(--ink);font-weight:700}.pd-res .lose{background:#D23B3B;font-weight:700}
   .pd-mid{margin:auto 0;min-height:22px;font-weight:600;font-size:15px}
   .pd-me{display:flex;justify-content:center;--cw:clamp(58px,11vh,88px)}.pd-me .pd-seat{width:100%}.pd-me .pd-who span{width:auto}.pd-me .pd-res{font-size:15px}.pd-me .pc{cursor:pointer}
-  .pd-acts{display:flex;gap:8px;min-height:50px;flex:none;position:sticky;bottom:0;z-index:1}.pd-acts .btn{flex:1}
+  .pd-acts{display:flex;flex-wrap:wrap;gap:8px;min-height:50px;flex:none;position:sticky;bottom:0;z-index:1}.pd-acts .btn{flex:1}
+  #pd .pd-acts .btn.tool{font-size:14px;padding:0 8px;flex:1 0 calc(50% - 4px);width:auto;min-width:0}
+  .pd-deck{flex:1;min-height:50px;border-radius:12px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation;
+    background:repeating-linear-gradient(90deg,#3b2758 0 5px,#c9962f 5px 6px,#FFF4D6 6px 8px)}
   #pd.pd-crowd{gap:3px}.pd-crowd .pd-others{--cw:clamp(24px,3.6vh,32px);gap:3px}.pd-crowd .pd-me{--cw:clamp(46px,7.6vh,72px)}.pd-crowd .pd-seat{gap:1px;padding:1px 2px}.pd-crowd .pd-who{line-height:1.15}
   body.pd-table #titleWrap{display:none}body.pd-table #gpick{visibility:hidden}
   /* at the table the game takes the whole screen, under the page's own corner buttons */
