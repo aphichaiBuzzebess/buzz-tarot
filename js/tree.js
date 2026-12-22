@@ -1,5 +1,5 @@
 /* Buzz Tarot · tree.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='3e704c72bc'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='35998397b1'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== ถูต้นไม้ขอเลข: rub the powder off a sacred tree to reveal three digits. Digits are random, for fun, never lottery tips ===== */
 const TREE_MSG=['ต้นไม้บอกให้ใจเย็น ๆ ค่อยเป็นค่อยไป','ทำทีละเรื่อง แล้วทุกอย่างจะลงตัว','มีเรื่องดีเล็ก ๆ รออยู่ข้างหน้า','คนรอบตัวพร้อมช่วยเหลือ ลองขอดูนะ','สิ่งเล็ก ๆ ที่ทำวันนี้จะช่วยวันพรุ่งนี้','สิ่งที่ตั้งใจไว้ มีแรงหนุนเข้ามาแล้ว'];
 const TV=2;   // no luck tiers in this booth: one fixed LUCK entry only styles the shared burst / slip / panel effects

@@ -1,6 +1,6 @@
 /* Buzz Tarot · games.js — ซุ้มเกม (booth, loaded on first entry by loadBooth()): farm mini-games on a 2D canvas.
    The objects are the site's 3D toon models baked into sprites (gsBake), so the games look like the booths. Three timed games: catcher, shooter, pest smasher. */
-if(typeof BUILD==='undefined'||BUILD!=='3e704c72bc'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='35998397b1'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 // a limb: thin cylinder from a to b with a round joint at b
 function gsLimb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);mk(sph(r,8,6),mat,b,null,null,parent);return m}
@@ -1036,8 +1036,12 @@ function ktLobes(x,L,c0,c1,hx,hy,hr){x.lineWidth=6;x.strokeStyle=INK;x.lineJoin=
 /* ---- รถ 3 มิติ: a code-built model, baked once per race colour at many headings; the race only picks the right picture ----
    Units: 2 across the wheels, ground at y=-.55, nose towards -z (away from the camera). */
 const KT_CAR_E=2.8,KT_CAR_TILT=.4,KT_CAR_PX=240,KT_CAR_U=.47;// one model unit = dw*KT_CAR_U on screen
-// wheel positions per tread gap, and how far the kart rolls between two of them
-const KT_WPH=3,KT_WSTEP=300;
+// wheel positions per tread gap
+const KT_WPH=3;
+/* Turn the wheels by one drawn frame: the step is the share of top speed, so at full speed they move one position every frame
+   (the fastest that still reads as rolling forward) and half speed is visibly half as fast, on any frame rate. */
+let ktMyWheel={wh:0};
+function ktWheelTurn(k,sp){if(S==='gmPlay'&&!ktPaused)k.wh=((k.wh||0)+Math.max(0,Math.min(1,sp/KT_MAX)))%KT_WPH;return k.wh||0}
 // headings in degrees (+ = nose to the right): fine steps for steering, coarse ones for spinning
 const KT_ANG=[-45,-37.5,-30,-22.5,-15,-7.5,0,7.5,15,22.5,30,37.5,45,60,90,120,150,180,-150,-120,-90,-60];
 function ktKartModel(g,col){const[c0,c1,c2]=KT_COL[col];
@@ -1089,9 +1093,9 @@ function ktKartSprites(col){
 const KT_CAR_GY=-.55*Math.cos(KT_CAR_TILT)-.55*Math.sin(KT_CAR_TILT);
 function ktPt3(x,y,z,h){const t=-h,X=x*Math.cos(t)+z*Math.sin(t),Z=-x*Math.sin(t)+z*Math.cos(t);return[X,-(y*Math.cos(KT_CAR_TILT)-Z*Math.sin(KT_CAR_TILT)-KT_CAR_GY)]}
 // draw kart `col` heading `h` (radians), dw wide, back wheels touching y=gy
-function ktCar(c,col,h,x,gy,dw,roll,dist){const set=gmSp['ktK'+col];if(!set)return;const d=Math.atan2(Math.sin(h),Math.cos(h))*180/Math.PI;let best=0,bd=999;
+function ktCar(c,col,h,x,gy,dw,roll,turn){const set=gmSp['ktK'+col];if(!set)return;const d=Math.atan2(Math.sin(h),Math.cos(h))*180/Math.PI;let best=0,bd=999;
   for(let i=0;i<KT_ANG.length;i++){let q=Math.abs(d-KT_ANG[i]);if(q>180)q=360-q;if(q<bd){bd=q;best=i}}
-  const u=dw*KT_CAR_U,side=KT_CAR_E*u,mid=gy+KT_CAR_GY*u;c.save();c.translate(x,mid);if(roll)c.rotate(roll);const f=set[best];c.drawImage(f[Math.floor(Math.max(0,dist)/KT_WSTEP)%f.length],-side/2,-side/2,side,side);c.restore()}
+  const u=dw*KT_CAR_U,side=KT_CAR_E*u,mid=gy+KT_CAR_GY*u;c.save();c.translate(x,mid);if(roll)c.rotate(roll);const f=set[best];c.drawImage(f[Math.floor(turn)%f.length],-side/2,-side/2,side,side);c.restore()}
 function ktFlames(c,x,gy,dw,h,fs){if(Math.cos(h)<0)return;// facing us: the exhausts are hidden behind the kart
   const im=gmCache('ktFl',64,64,ktFlameSp);for(const sd of[-1,1]){const[px,py]=ktPt3(sd*.27,-.24,1.2,h);c.drawImage(im,x+px*dw*KT_CAR_U-fs/2,gy+py*dw*KT_CAR_U-fs/2,fs,fs)}}
 function ktBoxSp(x){x.lineJoin='round';const hex=(r,cx,cy)=>{x.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath()};
@@ -1263,7 +1267,7 @@ function ktDraw(c){ktFrame++;const W=ktVW,H=ktVH,HY=ktHY,L=ktL,SEG=KT_SEG,N=ktSe
       const hd=Math.atan2(Math.sin(road),Math.cos(road))-Math.atan((X-hw)/fx)+Math.max(-.35,Math.min(.35,(r.tx-r.x)*.7))+(r.spin>0?(1-r.spin/.9)*TAU*1.5:0);
       gmShadow(c,X-dw*.1,Y-dw*.06,dw*1.2,dw*.36,.45);
       const up=r.fly>0?dh*.5*Math.max(0,Math.min(1,r.fly*3,(3-r.fly)*4)):0;if(r.fly>0)ktWings(c,X,Y-up,dw,dh);
-      ktCar(c,r.col,hd,X,Y-up,dw,(r.tx-r.x)*.05,r.d);
+      ktCar(c,r.col,hd,X,Y-up,dw,(r.tx-r.x)*.05,ktWheelTurn(r,r.sp));
       if(r.boost>0)ktFlames(c,X,Y-up,dw,hd,dw*.28*(1+.25*Math.sin(ktT*50)));
       if(r.wet>0){const cw=dw*.62;c.drawImage(gmSp.kt_storm,X-cw/2,Y-dh-cw*.8,cw,cw)}
       if(r.shield>0)ktBubble(c,X,Y-dh*.5,dw*.64);
@@ -1283,7 +1287,7 @@ function ktDraw(c){ktFrame++;const W=ktVW,H=ktVH,HY=ktHY,L=ktL,SEG=KT_SEG,N=ktSe
     const hd=ktSv*.3+ktDrD*.36+(ktSpin>0?(1-ktSpin/.9)*TAU*2:0);
     gmShadow(c,cx-14,ky-dw*.07,dw*(1.22-lift/260),dw*.38*(1-lift/220),.5);
     if(ktFly>0)ktWings(c,cx,py,dw,dh);
-    if(!(ktInv>0&&ktSpin<=0&&Math.floor(ktInv*14)%2)){ktCar(c,ktMe,hd,cx,py,dw,ktSv*.03+ktDrD*.05,ktD)}
+    if(!(ktInv>0&&ktSpin<=0&&Math.floor(ktInv*14)%2)){ktCar(c,ktMe,hd,cx,py,dw,ktSv*.03+ktDrD*.05,ktWheelTurn(ktMyWheel,ktSp))}
     /* ประกายที่ล้อหลังตอนดริฟต์ */
     if(ktDrD&&ktDrT>.3&&ktHop<=0){const col=ktDrT>=1.7?'#FF8A1F':ktDrT>=.9?'#FFE45C':'#7FD4FF',n=ktDrT>=.9?6:4;c.lineCap='round';
       for(const w of[-1,1]){const[wx,wy]=ktPt3(w*.8,-.5,.75,hd),x0=cx+wx*dw*KT_CAR_U,y0=ky+wy*dw*KT_CAR_U;for(let i=0;i<n;i++){const a=(i*.7+ktT*23+w)%2.2,len=10+((i*13+ktT*170)%22),ux=-ktDrD*(.5+a*.45),uy=-.55+a*.25;c.strokeStyle=i&1?'#FFFFFF':col;c.lineWidth=3.5;c.beginPath();c.moveTo(x0+ux*6,y0+uy*6);c.lineTo(x0+ux*(6+len),y0+uy*(6+len));c.stroke()}}}
