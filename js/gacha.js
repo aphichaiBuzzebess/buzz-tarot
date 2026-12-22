@@ -1,5 +1,5 @@
 /* Buzz Tarot · gacha.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='d71069b3fe'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='fe22121bb3'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== ตู้กาชา (demo): rarity table + prizes. Demo points live in this browser only; a real build must roll on the server and log every spin ===== */
 const GR=[ // w = odds in %, tier = LUCK row used for effects
  {k:'c',en:'COMMON',th:'ธรรมดา',cap:'#F4F1EA',w:70,tier:1},
