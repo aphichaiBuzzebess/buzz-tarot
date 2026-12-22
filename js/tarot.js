@@ -1,5 +1,5 @@
 /* Buzz Tarot · tarot.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='7037808d6a'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='d48121581e'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== Tarot data (78 cards) ===== */
 const MAJ=[
  ['0','THE FOOL','คนเขลา','g','การเริ่มต้นใหม่ · อิสระ · ความกล้า|เปิดใจรับประสบการณ์ใหม่ ก้าวแรกแม้ยังไม่พร้อมก็พาไปได้ไกล','ประมาท · ลังเล · เสี่ยงเกินตัว|ระวังการตัดสินใจหุนหันพลันแล่น เช็กรายละเอียดก่อนกระโดด',['#C6F5A6','#3FAF5A'],'dots'],

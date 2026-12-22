@@ -1,5 +1,5 @@
 /* Buzz Tarot · shrine.js — booth, loaded on first entry by loadBooth() */
-if(typeof BUILD==='undefined'||BUILD!=='7037808d6a'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='d48121581e'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 /* ===== เซียมซี 28 ใบ (original verses). t = luck tier 0..4, fixed per slip; the draw itself is pure random ===== */
 const SIAM=[
  [2,'น้ำผึ้งหยดแรก',['ดอกไม้เริ่มบานรับแสงเช้า','ผึ้งน้อยบินเข้ามาเยือนถึงรัง'],'งานใหม่เริ่มต้นได้ดี ค่อย ๆ สร้างผลงาน','มีรายรับเข้ามาเรื่อย ๆ อย่าเพิ่งใช้เกินตัว','มีคนเริ่มให้ความสนใจ เปิดใจคุยกันดู','สุขภาพแจ่มใส ออกกำลังเบา ๆ ยามเช้า'],

@@ -3,7 +3,7 @@
    Faces are drawn here as SVG; J, Q, K borrow the art of The Fool, The Empress, The Emperor. In-game coins only.
    One side is the authority (solo: this phone; room: the owner's phone). It deals and settles, and sends every player a view
    with the other hands hidden. Friends connect through the same PeerJS rooms as the kart race. */
-if(typeof BUILD==='undefined'||BUILD!=='7037808d6a'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='d48121581e'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 function pokDengGame(){
   const SUIT_COL=['#C2410C','#1D4ED8','#6D28D9','#A66F00'],SUIT_TH=['ไม้เท้า','ถ้วย','ดาบ','เหรียญ'];
   /* wand with a honey gem, goblet, sword, star coin — each in a 24x24 box */
@@ -14,8 +14,10 @@ function pokDengGame(){
   const ART=['00-the-fool','03-the-empress','04-the-emperor'];
   const RANK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
   const NAME=['ผึ้งเหลือง','ผึ้งชมพู','ผึ้งฟ้า','ผึ้งเขียว','ผึ้งม่วง','ผึ้งส้ม'],COL=['#FFC21A','#FF7EB6','#5EC8FF','#6FD66A','#B794FF','#FF9A4D'];
-  const SEATS=6,BETS=[10,50,100],START=1000,PID='buzz-pd-',WAIT={bet:20,draw:25,dealer:20,show:12};
-  const PHASES=['wait','bet','draw','dealer','show'];
+  const SEATS=6,BETS=[10,50,100],START=1000,PID='buzz-pd-',WAIT={bet:20,draw:15,dealer:15,show:12};
+  /* how long the deal round is on show, a bee's hand stays up before the card comes, and the card is looked at */
+  const DEAL=4500,SAY=1100,GOT=900;
+  const PHASES=['wait','bet','deal','draw','dealer','show'];
 
   /* ---- rules ---- */
   const pip=c=>{const r=c%13;return r<9?r+1:0};
@@ -33,55 +35,70 @@ function pokDengGame(){
 
   /* ---- the authority ---- */
   let G=null,net=null,view=null,me=0,root=null,el=null,loadPeer=null,timer=0,els=[],peeked=new Set(),seenRound=-1,actsKey='',soundKey='';
-  const newSeat=bot=>({bot:!!bot,coins:START,hand:[],bet:0,done:false,in:false,delta:null,at:0,topped:false});
-  const newGame=()=>({phase:'wait',seats:Array(SEATS).fill(null),dealer:-1,round:0,deck:[],end:0});
+  const newSeat=bot=>({bot:!!bot,coins:START,hand:[],bet:0,act:'',done:false,in:false,delta:null,at:0,topped:false});
+  const newGame=()=>({phase:'wait',seats:Array(SEATS).fill(null),dealer:-1,round:0,turn:-1,at:0,deck:[],end:0});
   const taken=()=>G.seats.map((s,i)=>s?i:-1).filter(i=>i>=0);
   const players=()=>taken().filter(i=>i!==G.dealer&&G.seats[i].in);
   const isPok=s=>s.hand.length===2&&rate(s.hand).cls===6;
   const think=()=>Date.now()+500+Math.random()*1100;
-  function setPhase(p){G.phase=p;G.end=net&&WAIT[p]?Date.now()+WAIT[p]*1000:0;for(const s of G.seats)if(s)s.at=think()}
+  function setPhase(p){G.phase=p;G.turn=-1;G.end=net&&WAIT[p]?Date.now()+WAIT[p]*1000:0;for(const s of G.seats)if(s)s.at=think()}
   function startRound(first){
     const t=taken();if(t.length<2){setPhase('wait');return change()}
     G.dealer=first!==undefined&&G.seats[first]?first:t.find(i=>i>G.dealer)??t[0];G.round++;
-    for(const i of t){const s=G.seats[i];s.topped=s.coins<BETS[0];if(s.topped)s.coins=500;Object.assign(s,{hand:[],bet:0,done:i===G.dealer,in:true,delta:null})}
+    for(const i of t){const s=G.seats[i];s.topped=s.coins<BETS[0];if(s.topped)s.coins=500;Object.assign(s,{hand:[],bet:0,act:'',done:i===G.dealer,in:true,delta:null})}
     setPhase('bet');change()}
+  const inOrder=()=>taken().filter(i=>G.seats[i].in).sort((a,b)=>((a-G.dealer+SEATS-1)%SEATS)-((b-G.dealer+SEATS-1)%SEATS));
+  /* round 1: two cards each, time to look */
   function deal(){
-    G.deck=shuffled();const order=taken().filter(i=>G.seats[i].in).sort((a,b)=>((a-G.dealer+SEATS-1)%SEATS)-((b-G.dealer+SEATS-1)%SEATS));
-    for(let k=0;k<2;k++)for(const i of order)G.seats[i].hand.push(G.deck.pop());
+    G.deck=shuffled();for(let k=0;k<2;k++)for(const i of inOrder())G.seats[i].hand.push(G.deck.pop());
+    setPhase('deal');G.at=Date.now()+DEAL;change()}
+  /* round 2: each seat in turn asks for a card or stays, the dealer last */
+  function drawRound(){
     if(isPok(G.seats[G.dealer]))return settle();
     for(const i of players())G.seats[i].done=isPok(G.seats[i]);
-    G.seats[G.dealer].done=false;setPhase('draw');advance()}
+    G.seats[G.dealer].done=false;nextTurn()}
+  function nextTurn(){
+    const p=players();if(!p.length){setPhase('wait');return change()}
+    let i=inOrder().find(i=>i!==G.dealer&&!G.seats[i].done);
+    if(i===undefined){if(p.every(i=>isPok(G.seats[i])))return settle();i=G.dealer}
+    setPhase(i===G.dealer?'dealer':'draw');G.turn=i;change()}
   function settle(){
     const d=G.seats[G.dealer],dr=rate(d.hand);d.delta=0;
     for(const i of players()){const s=G.seats[i],r=rate(s.hand),c=cmp(r,dr);s.delta=c>0?s.bet*r.mult:c<0?-s.bet*dr.mult:0;s.coins+=s.delta;d.coins-=s.delta;d.delta-=s.delta}
     setPhase('show');change()}
   /* move on as soon as nobody is still deciding */
   function advance(){
-    if(G.phase==='bet'||G.phase==='draw'){const p=players();if(!p.length){setPhase('wait');return change()}
-      if(p.every(i=>G.seats[i].done)){
-        if(G.phase==='bet')return deal();
-        if(p.every(i=>isPok(G.seats[i])))return settle();
-        setPhase('dealer')}}
+    if(G.phase==='bet'){const p=players();if(!p.length){setPhase('wait');return change()}
+      if(p.every(i=>G.seats[i].done))return deal()}
+    else if(G.phase==='deal'||G.phase==='draw'||G.phase==='dealer'){
+      if(!players().length){setPhase('wait');return change()}
+      if(G.phase!=='deal'&&!G.seats[G.turn])return nextTurn()}
     change()}
   function act(i,a,v){
     const s=G.seats[i];if(!s||!s.in||s.done)return;
     if(a==='bet'){if(G.phase!=='bet'||i===G.dealer||!BETS.includes(v))return;s.bet=v;s.done=true;return advance()}
-    if(a!=='draw'&&a!=='stand')return;
-    const turn=G.phase==='draw'&&i!==G.dealer||G.phase==='dealer'&&i===G.dealer;if(!turn)return;
-    if(a==='draw'&&s.hand.length===2)s.hand.push(G.deck.pop());s.done=true;
-    if(G.phase==='dealer')return settle();advance()}
+    if(a!=='draw'&&a!=='stand'||G.turn!==i||s.act)return;
+    /* say it first, so the table sees who is asking; the card follows in step() */
+    s.act=a;G.end=0;G.at=Date.now()+SAY;change()}
+  function answer(){
+    const s=G.seats[G.turn];
+    if(s.act==='draw'&&s.hand.length===2){s.hand.push(G.deck.pop());G.at=Date.now()+GOT;return change()}
+    s.done=true;s.act='';if(G.turn===G.dealer)return settle();nextTurn()}
   const botDraws=s=>{const p=rate(s.hand).key;return p<=4||p===5&&Math.random()<.5};
   function step(){
     if(G&&(!net||net.host)){const now=Date.now(),late=G.end&&now>G.end;
       if(G.phase==='show'){if(late)startRound()}
-      else if(G.phase!=='wait')for(const i of taken()){const s=G.seats[i],ph=G.phase;
-        const turn=s.in&&!s.done&&(ph==='dealer'?i===G.dealer:i!==G.dealer);if(!turn||!(late||s.bot&&now>s.at))continue;
-        if(ph==='bet')act(i,'bet',s.bot?BETS[Math.floor(Math.random()*3)]:BETS[0]);else act(i,s.bot&&botDraws(s)?'draw':'stand');
-        if(G.phase!==ph)break}}
+      else if(G.phase==='deal'){if(now>G.at)drawRound()}
+      else if(G.phase==='bet')for(const i of taken()){const s=G.seats[i];
+        if(!s.in||s.done||i===G.dealer||!(late||s.bot&&now>s.at))continue;
+        act(i,'bet',s.bot?BETS[Math.floor(Math.random()*3)]:BETS[0]);if(G.phase!=='bet')break}
+      else if(G.phase!=='wait'){const s=G.seats[G.turn];
+        if(s&&s.act){if(now>G.at)answer()}
+        else if(s&&(late||s.bot&&now>s.at))act(G.turn,s.bot&&botDraws(s)?'draw':'stand')}}
     const t=el&&el.querySelector('.pd-time');if(t&&view)t.textContent=view.end?' · เหลือ '+Math.max(0,Math.ceil((view.end-Date.now())/1000))+' วิ':''}
   /* what one seat may see: their own cards, and everything once the round is settled */
-  function viewFor(k){return{phase:G.phase,dealer:G.dealer,round:G.round,left:G.end?Math.ceil((G.end-Date.now())/1000):0,
-    seats:G.seats.map((s,i)=>s&&{bot:s.bot,coins:s.coins,bet:s.bet,done:s.done,in:s.in,delta:s.delta,topped:s.topped,cards:s.hand.map(c=>i===k||G.phase==='show'?c:-1)})}}
+  function viewFor(k){return{phase:G.phase,dealer:G.dealer,round:G.round,turn:G.turn,left:G.end?Math.ceil((G.end-Date.now())/1000):0,
+    seats:G.seats.map((s,i)=>s&&{bot:s.bot,coins:s.coins,bet:s.bet,act:s.act,done:s.done,in:s.in,delta:s.delta,topped:s.topped,cards:s.hand.map(c=>i===k||G.phase==='show'?c:-1)})}}
   function change(){
     if(net&&net.host)for(const[k,c]of net.conns)if(c.open)c.send({t:'view',v:viewFor(k)});
     show(viewFor(me))}
@@ -145,7 +162,7 @@ function pokDengGame(){
       mk(new THREE.CylinderGeometry(.36,.3,.12,20),M.wood,[0,.06,0],null,null,bee.root);
       for(const a of arms(bee))a.rotation.set(-1.35,0,a.userData.s*.1);
       const tag=document.createElement('div');tag.className='pd-tag';tag.style.setProperty('--c',COL[i]);box.appendChild(tag);
-      return seats[i]={bee,tag,cards:[],deg:0,open:false,phase:i*1.7}}
+      return seats[i]={bee,tag,hands:arms(bee),cards:[],deg:0,open:false,ask:false,no:false,phase:i*1.7}}
     /* draw the table as seat i of view v sees it; info(i) is the text of a seat's tag */
     function sync(v,info){
       if(v.round!==round){for(const e of seats)if(e){e.cards.splice(0).forEach(drop)}flying.splice(0).forEach(drop);round=v.round}
@@ -159,7 +176,8 @@ function pokDengGame(){
           if(c!==d.c){d.c=c;d.front.material.map=c<0?back:faceTex(c);d.front.material.needsUpdate=true}});
         const open=s.cards.length>0&&s.cards.every(c=>c>=0);if(open&&!e.open){e.bee.hop();e.bee.eyesSet(s.delta>=0?'happy':'wide')}
         if(!open&&e.open)e.bee.eyesSet('open');e.open=open;
-        const t=info(i);e.tag.classList.toggle('dealer',t.boss);e.tag.classList.toggle('act',t.act);
+        const t=info(i);if(t.say==='draw'&&!e.ask&&!RM)e.bee.hop();e.ask=t.say==='draw'&&s.cards.length===2;e.no=t.say==='stand';
+        e.tag.classList.toggle('dealer',t.boss);e.tag.classList.toggle('act',t.act);
         if(e.html!==t.html){e.html=t.html;e.tag.innerHTML=t.html}});
       const mine=v.seats[me],n=mine?mine.cards.length:0;
       if(n>(sync.mine||0)&&!RM)for(let k=sync.mine||0;k<n;k++){const d=card();d.wait=k<2?k*.6+order(me):0;d.life=d.wait+.55;flying.push(d)}
@@ -185,6 +203,10 @@ function pokDengGame(){
       flap(q);if(!RM)q.bob.position.x=Math.sin(now*1.1)*.03;
       for(const e of seats)if(e){flap(e.bee);if(!RM)e.bee.sq.rotation.z=Math.sin(now*1.6+e.phase)*.035;
         e.bee.root.updateMatrixWorld();const n=e.cards.length;
+        /* the arm on the camera's side goes up and waves */
+        for(const a of e.hands){const up=e.ask&&a.userData.s===(e.deg<0?-1:1),j=1-Math.exp(-dt*14);
+          a.rotation.x+=((up?0:-1.35)-a.rotation.x)*j;a.rotation.z+=(a.userData.s*(up?2.55+(RM?0:Math.sin(now*14)*.22):.1)-a.rotation.z)*j}
+        e.bee.head.rotation.y=e.no&&!RM?Math.sin(now*11)*.35:0;
         e.cards.forEach((d,k)=>{const off=k-(n-1)/2;d.grp.visible=d.wait<=0;if(d.wait>0){d.wait-=dt;return}
           if(e.open){const back=Math.cos(e.deg)<-.25;e.bee.root.localToWorld(goal.set(0,back?1.34:1.02,back?.85:1.2));goal.addScaledVector(right,off*.43).addScaledVector(near,.1+k*.014);turn.copy(cm.quaternion);d.grp.scale.setScalar(1.22)}
           else{e.bee.root.localToWorld(goal.set(0,1,.74));goal.addScaledVector(right,off*.23).addScaledVector(near,k*.014);goal.y-=Math.abs(off)*.03;
@@ -200,8 +222,8 @@ function pokDengGame(){
   const num=(x,d=0)=>Number.isFinite(x)?Math.round(x):d;
   /* peer data is untrusted: only numbers and flags are read, names come from the seat */
   function clean(v){if(!v||!PHASES.includes(v.phase)||!Array.isArray(v.seats))return null;
-    return{phase:v.phase,dealer:num(v.dealer,-1),round:num(v.round),left:num(v.left),
-      seats:Array.from({length:SEATS},(_,i)=>{const s=v.seats[i];return s?{bot:!!s.bot,coins:num(s.coins),bet:num(s.bet),done:!!s.done,in:!!s.in,delta:s.delta===null?null:num(s.delta),topped:!!s.topped,
+    return{phase:v.phase,dealer:num(v.dealer,-1),round:num(v.round),turn:num(v.turn,-1),left:num(v.left),
+      seats:Array.from({length:SEATS},(_,i)=>{const s=v.seats[i];return s?{bot:!!s.bot,coins:num(s.coins),bet:num(s.bet),act:s.act==='draw'||s.act==='stand'?s.act:'',done:!!s.done,in:!!s.in,delta:s.delta===null?null:num(s.delta),topped:!!s.topped,
         cards:Array.isArray(s.cards)?s.cards.slice(0,3).map(c=>Number.isInteger(c)&&c>=0&&c<52?c:-1):[]}:null})}}
   const sfx=(n,...a)=>{try{SFX[n](...a)}catch(e){}};
   const icon=(s,x,y,w)=>`<path transform="translate(${x} ${y}) scale(${w/24})" fill="${SUIT_COL[s]}" fill-rule="evenodd" d="${SUIT_D[s]}"/>`;
@@ -231,15 +253,18 @@ function pokDengGame(){
     const known=s.cards.length&&s.cards.every((c,k)=>opened(i,k,v)),r=known?rate(s.cards):null;
     let txt='';
     if(r)txt=`<b class="${r.cls>1?'sp':''}">${r.name}</b>${r.mult>1?`<em>${r.mult} เด้ง</em>`:''}`;
-    else if(v.phase==='draw'&&s.cards.length===3)txt='จั่วแล้ว';
+    else if((v.phase==='draw'||v.phase==='dealer')&&s.cards.length===3)txt='จั่วแล้ว';
     else if((v.phase==='draw'||v.phase==='dealer')&&s.done&&!boss&&s.in&&i!==me)txt='อยู่';
     if(s.in&&!boss&&s.bet&&!(v.phase==='show'&&i!==me))txt+=`<span class="bet">เดิมพัน ${s.bet}</span>`;
     if(v.phase==='show'&&s.delta!==null&&s.in)txt+=`<span class="${s.delta>0?'win':s.delta<0?'lose':'draw'}">${s.delta>0?'ได้ +'+s.delta:s.delta<0?'เสีย '+(-s.delta):'เสมอ'}</span>`;
     if(!s.in&&v.phase!=='wait')txt='รอตาหน้า';
     return txt}
-  const acting=(i,v)=>{const s=v.seats[i],boss=i===v.dealer;return s.in&&!s.done&&(v.phase==='bet'&&!boss||v.phase==='draw'&&!boss||v.phase==='dealer'&&boss)};
+  const drawing=v=>v.phase==='draw'||v.phase==='dealer';
+  const acting=(i,v)=>{const s=v.seats[i];return s.in&&!s.done&&(v.phase==='bet'&&i!==v.dealer||drawing(v)&&v.turn===i)};
+  const saying=(i,v)=>drawing(v)&&v.turn===i?v.seats[i].act:'';
   const tag=(i,v)=>{const s=v.seats[i],boss=i===v.dealer&&v.phase!=='wait';
-    return{boss,act:acting(i,v),html:`<b class="nm">${boss?'👑 ':''}${NAME[i]} · 🪙${s.coins}</b><div class="pd-res">${result(i,v)}</div>`}};
+    const say=saying(i,v);
+    return{boss,act:acting(i,v),say,html:`${say?`<strong class="pd-say ${say}">${say==='draw'?'✋ ขอจั่ว!':'อยู่จ้า'}</strong>`:''}<b class="nm">${boss?'👑 ':''}${NAME[i]} · 🪙${s.coins}</b><div class="pd-res">${result(i,v)}</div>`}};
   function seat(i,v){
     const s=v.seats[i];let e=els[i];
     if(!s){if(e){e.box.remove();els[i]=null}return}
@@ -267,17 +292,19 @@ function pokDengGame(){
     const count=v.seats.filter(Boolean).length,boss=me===v.dealer,owner=!net||net.host;
     el.classList.toggle('pd-crowd',count>4);
     el.querySelector('.pd-room').innerHTML=net?`ห้อง <b>${net.code}</b> · ${count}/${SEATS} คน`:'เล่นกับคอม';
-    const all=s.cards.every((c,k)=>opened(me,k,v)),mine=s.in&&!s.done&&(v.phase==='draw'&&!boss||v.phase==='dealer'&&boss);
+    const all=s.cards.every((c,k)=>opened(me,k,v)),mine=s.in&&!s.done&&!s.act&&drawing(v)&&v.turn===me;
     let msg='',acts='';
     if(v.phase==='wait'){msg=owner?(count<2?'บอกรหัสห้องให้เพื่อน แล้วรอเข้ามา':'ครบแล้วกดเริ่มได้เลย'):'รอเจ้าของห้องกดเริ่ม';
       if(owner&&net)acts=`<button class="btn" data-p="start"${count<2?' disabled':''}>เริ่มเกม (${count} คน)</button>`}
     else if(!s.in){msg='เข้าห้องแล้ว รอเริ่มตาหน้า'}
     else if(v.phase==='bet'){if(boss)msg='คุณเป็นเจ้ามือ รอทุกคนวางเดิมพัน';else if(s.done)msg='วางแล้ว รอคนอื่น';
       else{msg='วางเดิมพันเท่าไร';acts=BETS.map(b=>`<button class="btn" data-p="bet" data-v="${b}">🪙 ${b}</button>`).join('')}}
-    else if(v.phase==='draw'||v.phase==='dealer'){
-      if(!all){msg='แตะไพ่เพื่อเปิดดู';acts='<button class="btn" data-p="open">เปิดไพ่</button>'}
-      else if(mine){msg=boss?'ตาเจ้ามือ: จั่วเพิ่มไหม':'จั่วเพิ่มอีกใบไหม';acts='<button class="btn ghost" data-p="stand">อยู่</button><button class="btn" data-p="draw">จั่ว</button>'}
-      else msg=v.phase==='draw'?(boss?'รอลูกมือจั่ว แล้วจะถึงตาคุณ':'รอคนอื่นจั่ว'):'รอเจ้ามือตัดสินใจ'}
+    else if(v.phase==='deal'){msg='รอบแจกไพ่ · '+(all?'เดี๋ยวเริ่มรอบจั่ว':'แตะไพ่เพื่อเปิดดู');
+      if(!all)acts='<button class="btn" data-p="open">เปิดไพ่</button>'}
+    else if(drawing(v)){const t=v.seats[v.turn],who=v.turn===me?'คุณ':NAME[v.turn]||'',say=t?saying(v.turn,v):'';
+      msg='รอบจั่ว · '+(say?who+(say==='draw'?' ขอจั่ว ✋':' ไม่จั่ว ขออยู่'):mine?(all?'ตาคุณ จั่วเพิ่มไหม':'ตาคุณ แตะไพ่ดูก่อน'):'ตาของ'+who);
+      if(!all)acts='<button class="btn" data-p="open">เปิดไพ่</button>';
+      else if(mine)acts='<button class="btn ghost" data-p="stand">อยู่</button><button class="btn" data-p="draw">ขอจั่ว</button>'}
     else{const d=s.delta;msg=d>0?`คุณได้ +${d} 🎉`:d<0?`คุณเสีย ${-d}`:'ตานี้เสมอตัว';acts=owner?'<button class="btn" data-p="next">ตาต่อไป</button>':'';
       const key=v.round+':'+d;if(key!==soundKey){soundKey=key;if(d>0)sfx('chord',523);else if(d<0)sfx('tone',220,.4,'triangle',.18,110)}}
     el.querySelector('.pd-msg').textContent=msg;
@@ -289,11 +316,12 @@ function pokDengGame(){
   const RULES=`<p>แต้ม = เอาเลขรวมกันแล้วดูหลักหน่วย · A = 1 · 10, J, Q, K = 0 · รูป J = The Fool, Q = The Empress, K = The Emperor</p>
     <p><b>ลำดับมือ</b> ป๊อก 9 › ป๊อก 8 › ตอง › สเตรทฟลัช › เรียง › สามเหลือง (J Q K คละกัน) › แต้ม 9 ถึง 0</p>
     <p><b>เด้ง</b> (คูณเงิน) ดอกเดียวกันหรือคู่ 2 ใบ = 2 · สามใบดอกเดียวกัน = 3 · เรียง = 3 · สามเหลือง = 3 · สเตรทฟลัช = 5 · ตอง = 5</p>
+    <p><b>2 รอบ</b> รอบแจกได้คนละ 2 ใบ · รอบจั่วถามทีละคน ขอได้อีก 1 ใบ เจ้ามือเป็นคนสุดท้าย</p>
     <p>ได้ป๊อกไม่ต้องจั่ว · ทุกคนหงายไพ่พร้อมกันตอนจบตา · เจ้ามือป๊อกคิดเงินทันที · แต้มเท่ากันเสมอ · เจ้ามือเปลี่ยนคนทุกตา</p>
     <p>ดอกไพ่ ${[0,1,2,3].map(i=>sym(i)+' '+SUIT_TH[i]).join(' ')} · ใช้เหรียญในเกมเท่านั้น ไม่มีเงินจริง</p>`;
   function menu(msg){
     leave();G=null;view=null;document.body.classList.remove('pd-table');el.classList.remove('pd-3d','pd-crowd');fit();
-    el.innerHTML=`<div class="pd-menu"><h3>ป๊อกเด้งไพ่ทาโรต์</h3><p>ได้ไพ่ 2 ใบ จั่วเพิ่มได้ 1 ใบ แต้มใกล้ 9 กว่าเจ้ามือคือชนะ</p>${msg?`<p class="err">${msg}</p>`:''}
+    el.innerHTML=`<div class="pd-menu"><h3>ป๊อกเด้งไพ่ทาโรต์</h3><p>รอบแจกได้ 2 ใบ รอบจั่วขอเพิ่มได้ 1 ใบ แต้มใกล้ 9 กว่าเจ้ามือคือชนะ</p>${msg?`<p class="err">${msg}</p>`:''}
       <button class="btn" data-p="solo">เล่นกับคอม</button><button class="btn" data-p="host">สร้างห้องเล่นกับเพื่อน (2-6 คน)</button>
       <div class="pd-join"><input inputmode="numeric" maxlength="4" placeholder="รหัส" aria-label="รหัสห้อง"><button class="btn ghost" data-p="join">เข้าห้อง</button></div>
       <details><summary>กติกา</summary>${RULES}</details></div>`}
@@ -384,13 +412,27 @@ function pokDengGame(){
   .pd-me{display:flex;justify-content:center;--cw:clamp(58px,11vh,88px)}.pd-me .pd-seat{width:100%}.pd-me .pd-who span{width:auto}.pd-me .pd-res{font-size:15px}.pd-me .pc{cursor:pointer}
   .pd-acts{display:flex;gap:8px;min-height:50px;flex:none;position:sticky;bottom:0;z-index:1}.pd-acts .btn{flex:1}
   #pd.pd-crowd{gap:3px}.pd-crowd .pd-others{--cw:clamp(24px,3.6vh,32px);gap:3px}.pd-crowd .pd-me{--cw:clamp(46px,7.6vh,72px)}.pd-crowd .pd-seat{gap:1px;padding:1px 2px}.pd-crowd .pd-who{line-height:1.15}
-  body.pd-table #titleWrap{display:none}
-  #pd.pd-3d{width:min(760px,96vw);gap:4px}.pd-3d .pd-others{display:none}.pd-3d .pd-mid{margin:0}
+  body.pd-table #titleWrap{display:none}body.pd-table #gpick{visibility:hidden}
+  /* at the table the game takes the whole screen, under the page's own corner buttons */
+  #pd.pd-3d{position:fixed;inset:0;width:auto;gap:4px;border:0;border-radius:0;background:none;box-shadow:none;padding:calc(max(10px,env(safe-area-inset-top)) + 50px) 8px max(8px,env(safe-area-inset-bottom))}
+  #pd.pd-3d>.pd-bar,#pd.pd-3d>.pd-me,#pd.pd-3d>.pd-acts{width:100%;max-width:520px;align-self:center}
+  .pd-3d .pd-rules{padding-top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
+  @media (orientation:landscape) and (max-height:560px){
+    #pd.pd-3d{display:grid!important;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:8px;padding-top:max(8px,env(safe-area-inset-top))}
+    #pd.pd-3d>.pd-bar{grid-column:1/-1;justify-self:center;width:auto;min-height:42px;max-width:calc(100% - 210px);gap:8px}
+    #pd.pd-3d>.pd-stage{grid-column:1;grid-row:2/5;min-height:0;margin:0}
+    #pd.pd-3d>.pd-mid{grid-column:2;grid-row:2;align-self:end}
+    #pd.pd-3d>.pd-me{grid-column:2;grid-row:3;--cw:clamp(40px,13vh,60px)}
+    #pd.pd-3d>.pd-acts{grid-column:2;grid-row:4;position:static}
+    #pd.pd-3d .pd-acts .btn{font-size:14px;padding:0 4px}
+    .pd-3d .pd-rules{padding-top:58px}}
+  .pd-3d .pd-others{display:none}.pd-3d .pd-mid{margin:0}
   #pd.pd-3d .pd-me{--cw:clamp(44px,7.4vh,72px)}.pd-3d .pd-me .pd-seat{gap:1px;padding:2px}
-  .pd-stage{position:relative;flex:1;min-height:236px;margin:0 -5px}.pd-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+  .pd-stage{position:relative;flex:1;min-height:236px;margin:0 -8px}.pd-stage canvas{position:absolute;inset:0;width:100%;height:100%}
   .pd-tag{position:absolute;left:-99px;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;line-height:1.3;white-space:nowrap;pointer-events:none}
   .pd-tag .nm{background:rgba(16,8,36,.75);border-radius:9px;padding:0 6px;border:2px solid var(--c,#C9A0FF)}.pd-tag.dealer .nm{border-color:#FFD23A;box-shadow:0 0 0 2px #FFD23A}
   .pd-tag.act .nm{animation:pdGlow .7s infinite alternate}.pd-tag .pd-res{flex-wrap:nowrap;gap:2px;font-size:11px;min-height:0}.pd-tag .pd-res .bet{display:none}.pd-tag .pd-res{text-shadow:0 1px 3px #000}.pd-tag .pd-res .win{text-shadow:none}
+  .pd-say{font-size:15px;line-height:1.5;padding:0 10px;margin-bottom:3px;border-radius:12px;background:#fff;color:var(--ink);border:3px solid var(--ink);animation:pdPop .3s}.pd-say.draw{background:#FFE45C}
   @keyframes pdGlow{to{background:#6B3BD1}}
   .pc{width:var(--cw);aspect-ratio:4/7;perspective:600px;flex:none}.pc.in{animation:pdIn .35s both}
   .pcin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}.pc.up .pcin{transform:rotateY(180deg)}
@@ -401,7 +443,7 @@ function pokDengGame(){
   .pd-rules{position:absolute;inset:0;z-index:2;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:14px;background:rgba(10,36,22,.97);text-align:left}.pd-rules h3{text-align:center}.pd-rules .btn{flex:none;margin-top:auto}
   @keyframes pdIn{from{opacity:0;transform:translateY(-50px) rotate(-18deg) scale(.6)}}@keyframes pdBlink{to{transform:scale(1.5);background:#fff}}@keyframes pdPop{from{transform:scale(1.8)}}`;
 
-  function fit(){if(!el||el.style.display==='none')return;el.style.height=Math.max(360,Math.round(innerHeight-el.getBoundingClientRect().top-12))+'px'}
+  function fit(){if(!el||el.style.display==='none')return;if(el.classList.contains('pd-3d')){el.style.height='';return}el.style.height=Math.max(360,Math.round(innerHeight-el.getBoundingClientRect().top-12))+'px'}
   function open(parent,peerLoader){
     root=parent;loadPeer=peerLoader;
     if(!el){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);

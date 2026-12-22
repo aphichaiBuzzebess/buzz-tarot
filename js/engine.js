@@ -1,5 +1,5 @@
 /* Buzz Tarot · engine.js — three.js renderer, outlines, shared 3D pieces; loaded with the first booth (or when the hub is idle) */
-if(typeof BUILD==='undefined'||BUILD!=='7037808d6a'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='d48121581e'){window.__stale=1;throw new Error('engine file is from a newer deploy; reloading')}
 const renderer=new THREE.WebGLRenderer({canvas:glC,antialias:false,alpha:true,powerPreference:'high-performance'});
 renderer.useLegacyLights=true;renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,100),CY=.45;
