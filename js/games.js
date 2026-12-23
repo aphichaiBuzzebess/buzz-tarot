@@ -1,6 +1,6 @@
 /* Buzz Tarot · games.js — ซุ้มเกม (booth, loaded on first entry by loadBooth()): farm mini-games on a 2D canvas.
    The objects are the site's 3D toon models baked into sprites (gsBake), so the games look like the booths. Three timed games: catcher, shooter, pest smasher. */
-if(typeof BUILD==='undefined'||BUILD!=='c2528b1de5'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
+if(typeof BUILD==='undefined'||BUILD!=='0d324cfd55'){window.__stale=1;throw new Error('booth file is from a newer deploy; reloading')}
 // a limb: thin cylinder from a to b with a round joint at b
 function gsLimb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),mat);
   m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);mk(sph(r,8,6),mat,b,null,null,parent);return m}
@@ -173,7 +173,7 @@ function gmShadow(c,x,y,w,h,a){if(!gmBlobC){const b=gmBlobC=document.createEleme
 function gmVigBake(x){const g=x.createRadialGradient(GM_W*.64,GM_H*.28,GM_H*.22,GM_W/2,GM_H/2,GM_H*.8);g.addColorStop(0,'rgba(255,236,170,.12)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,10,50,.34)');x.fillStyle=g;x.fillRect(0,0,GM_W,GM_H)}
 const GM_W=480,GM_H=640,GM_FY=GM_H-78,GM_FS=170;
 const GM_GOOD=['tomato','corn'],GM_BAD=['grasshopper','snail','fish'];
-const GM_GAMES=[{k:'catch',th:'ชาวไร่รับผลผลิต',en:'HARVEST CATCH',ok:true},{k:'shoot',th:'ยิงผลิตผล',en:'FRUIT SHOOTER',ok:true},{k:'smash',th:'บี้ศัตรูพืช',en:'PEST SMASH',ok:true},{k:'match',th:'จับคู่ผลผลิต',en:'HARVEST MATCH',ok:true},{k:'run',th:'รันนี่',en:'RANNEE',ok:true},{k:'fly',th:'ผึ้งบินเก็บน้ำหวาน',en:'HONEY FLIGHT',ok:true},{k:'kart',th:'ผึ้งซิ่ง',en:'HONEY KART',ok:true},{k:'pok',th:'ป๊อกเด้งไพ่ทาโรต์',en:'TAROT POK DENG',ok:true}];
+const GM_GAMES=[{k:'catch',th:'ชาวไร่รับผลผลิต',en:'HARVEST CATCH',ok:true},{k:'shoot',th:'ยิงผลิตผล',en:'FRUIT SHOOTER',ok:true},{k:'smash',th:'บี้ศัตรูพืช',en:'PEST SMASH',ok:true},{k:'match',th:'จับคู่ผลผลิต',en:'HARVEST MATCH',ok:true},{k:'run',th:'รันนี่',en:'RANNEE',ok:true},{k:'fly',th:'ผึ้งบินเก็บน้ำหวาน',en:'HONEY FLIGHT',ok:true},{k:'kart',th:'ผึ้งซิ่ง',en:'HONEY KART',ok:true},{k:'pok',th:'โต๊ะไพ่ทาโรต์',en:'TAROT CARD TABLE',ok:true}];
 const GM_TIME={catch:60,shoot:90,smash:45,match:60,run:120,fly:60,kart:170};
 const GM_RANK={kart:[[600,'มือใหม่หัดซิ่ง'],[1200,'นักซิ่งฝีมือดี'],[1700,'เซียนสนามแข่ง'],[1e9,'ราชาผึ้งซิ่ง']],fly:[[300,'ผึ้งหัดบิน'],[700,'ผึ้งนักเก็บน้ำหวาน'],[1300,'ผึ้งนักบินฝีมือดี'],[1e9,'ราชินีน้ำหวาน']],catch:[[10,'ชาวไร่มือใหม่'],[25,'ชาวไร่ฝีมือดี'],[45,'ชาวไร่เทพ'],[1e9,'ราชาแห่งไร่']],shoot:[[300,'มือใหม่หัดยิง'],[800,'นักยิงผลผลิต'],[1600,'เซียนสวนผลไม้'],[1e9,'ราชาแห่งสวน']],smash:[[100,'มือใหม่หัดบี้'],[200,'นักกำจัดศัตรูพืช'],[300,'เซียนบี้'],[1e9,'ผู้พิทักษ์แปลงนา']],match:[[500,'มือใหม่หัดเก็บ'],[1200,'คนสวนฝีมือดี'],[2200,'เซียนเก็บเกี่ยว'],[1e9,'ราชาแห่งผลผลิต']],run:[[400,'นักวิ่งหน้าใหม่'],[900,'นักวิ่งคล่องแคล่ว'],[1600,'เซียนวิ่งหนี'],[1e9,'ราชาแห่งแปลงผัก']]};
 let gmEl=null,gmCv=null,gmG=null,gmK=1,gmSp=null,gmBg=null,gmBgDirty=true,gmIcons={};
@@ -190,12 +190,12 @@ const GM_BK={tomato:['tomato',160,2.4],corn:['corn',160,2.4],apple:['apple',160,
   farmer:['farmer',300,2.7],catch:['farmerCatch',300,2.7],oops:['farmerOops',300,2.7],rbIdle:['farmerBackIdle',300,2.7],rbCatch:['farmerBackCatch',300,2.7],rbOops:['farmerBackOops',300,2.7]};
 const GM_SET={catch:['farmer','catch','oops','tomato','corn','grasshopper','snail','fish'],shoot:['farmer','catch','oops','tomato','corn','apple','eggplant','carrot'],smash:['mallet','snail','grasshopper','fish','snailS','grasshopperS','fishS','tomato','corn','carrot'],
   match:['tomato','corn','apple','eggplant','carrot'],run:['rbIdle','rbCatch','rbOops','tomato','corn','carrot','grasshopper','snail','fish'],fly:['honey','bfUp','bfDn','bfYum','bfOops'],kart:['honey','snail']};
-const GM_CARD={pok:['🃏','จั่วไพ่ทาโรต์ลุ้นป๊อกกับเพื่อน'],catch:['🧺','รับผลผลิตใส่กระบุง หลบศัตรูพืช'],shoot:['🎯','ยิงผลผลิตให้ติดกัน 3 ลูก'],smash:['🔨','ตีศัตรูพืชที่โผล่จากหลุม'],match:['🧩','สลับผลไม้ เรียง 3 ชิ้นขึ้นไป'],run:['🏃','วิ่งขึ้นเนิน เก็บผลผลิต กระโดดข้ามสิ่งกีดขวาง'],fly:['🐝','แตะให้ผึ้งบิน เก็บน้ำหวาน หลบกิ่งไม้'],kart:['🏎️','ซิ่งรถแข่งผึ้ง 3 รอบ ชิงอันดับ 1']};
+const GM_CARD={pok:['🃏','ป๊อกเด้ง เก้าเก แบล็กแจ็ก โป๊กเกอร์ อีแก่'],catch:['🧺','รับผลผลิตใส่กระบุง หลบศัตรูพืช'],shoot:['🎯','ยิงผลผลิตให้ติดกัน 3 ลูก'],smash:['🔨','ตีศัตรูพืชที่โผล่จากหลุม'],match:['🧩','สลับผลไม้ เรียง 3 ชิ้นขึ้นไป'],run:['🏃','วิ่งขึ้นเนิน เก็บผลผลิต กระโดดข้ามสิ่งกีดขวาง'],fly:['🐝','แตะให้ผึ้งบิน เก็บน้ำหวาน หลบกิ่งไม้'],kart:['🏎️','ซิ่งรถแข่งผึ้ง 3 รอบ ชิงอันดับ 1']};
 let gmView='lobby';
 function gmBake(g){if(!gmSp)gmSp={};for(const k of GM_SET[g]||[]){if(!gmSp[k]){const[n,sz,ex]=GM_BK[k];gmSp[k]=gsBake(n,{size:sz,extent:ex})[0]}}
   if(g==='kart')KT_COL.forEach((_,i)=>{if(!gmSp['ktK'+i])gmSp['ktK'+i]=ktKartSprites(i)})}
 function gmFree(){gmSp={};gmIcons={};for(const k in gmLay)delete gmLay[k];gmGen++;gmBg=null;gmBgDirty=true;gmParts=[];gmFloats=[];gmItems=[]}
-/* ป๊อกเด้งซ่อนจากเมนูจนกว่าจะใส่รหัสถูก (ตั้งรหัสที่ /admin) เครื่องที่ผ่านแล้วเก็บตั๋วไว้ใช้จนกว่ารหัสจะเปลี่ยน */
+/* โต๊ะไพ่ซ่อนจากเมนูจนกว่าจะใส่รหัสถูก (ตั้งรหัสที่ /admin) เครื่องที่ผ่านแล้วเก็บตั๋วไว้ใช้จนกว่ารหัสจะเปลี่ยน */
 const GM_PASS='buzz-pd-pass';let gmPok=false,gmPassSeq=0;
 const gmCardHtml=g=>{const c=GM_CARD[g.k],b=gmBests[g.k];return`<button class="gcard" data-g="${g.k}"><i>${c[0]}</i><b>${g.th}</b><span>${c[1]}</span><small>${g.k==='pok'?'คนเดียว หรือ 2-6 คน':b?'สถิติ '+b:'ยังไม่เคยเล่น'}</small></button>`};
 function gmTicket(v){try{if(v===undefined)return localStorage.getItem(GM_PASS);localStorage.setItem(GM_PASS,v)}catch(e){return null}}
@@ -208,7 +208,7 @@ async function gmPassCheck(body){
   const n=++gmPassSeq,typed=body.code!==undefined;let r=null,j={};
   try{r=await fetch('/api/pdcode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json()}catch(e){}
   if(n!==gmPassSeq)return;
-  if(r&&r.ok&&j.token){const fresh=!gmPok;gmPok=true;gmTicket(j.token);gmPassShow();if(typed&&fresh){toast('เปิดเกมป๊อกเด้งแล้ว');$('#globby [data-g="pok"]').scrollIntoView({block:'nearest'})}return}
+  if(r&&r.ok&&j.token){const fresh=!gmPok;gmPok=true;gmTicket(j.token);gmPassShow();if(typed&&fresh){toast('เปิดโต๊ะไพ่แล้ว');$('#globby [data-g="pok"]').scrollIntoView({block:'nearest'})}return}
   /* ตรวจตั๋วเก่าไม่ได้เพราะเน็ต ให้คงหน้าเดิมไว้ */
   if(!typed&&j.error!=='changed'&&j.error!=='not_set')return;
   gmPok=false;
@@ -219,7 +219,7 @@ function gmLobby(){if(!gmEl)return;gmPdClose();ktLeave();ktFsEnd();S='gmLobby';g
   $('#globby').style.display='grid';$('#gpick').style.display='none';$('#gbox').style.display='none';$('#gover').style.display='none';smash('FARM GAMES','เลือกเกมที่อยากเล่น');gmFit()}
 function gmPdOpen(){S='gmPd';$('#gbox').style.display='none';gmTitle();gmFit();
   const still=()=>gmCur==='pok'&&gmView==='game'&&mode==='games';
-  loadScript('js/pokdeng.js',()=>!!window.PD).then(()=>{if(still())window.PD.open(gmEl,ktLoadPeer)},()=>{if(still()){toast('เปิดเกมไม่สำเร็จ ลองใหม่อีกครั้ง');gmLobby()}})}
+  loadScript('js/cardgames.js',()=>!!window.CG).then(()=>loadScript('js/cardtable.js',()=>!!window.PD)).then(()=>{if(still())window.PD.open(gmEl,ktLoadPeer)},()=>{if(still()){toast('เปิดเกมไม่สำเร็จ ลองใหม่อีกครั้ง');gmLobby()}})}
 const gmPdClose=()=>{if(window.PD)window.PD.close()};
 function gmOpen(k){gmCur=k;gmView='game';$('#globby').style.display='none';$('#gpick').style.display='flex';$('#gbox').style.display='block';if(k==='pok')return gmPdOpen();gmBake(k);gmTitle();gmFit();gmReady()}
 function gmIcon(k){return gmIcons[k]||(gmIcons[k]=gmSp[k].toDataURL())}
@@ -968,25 +968,40 @@ const KT_PEERJS='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.
 let ktNet=null,ktPeerLoad=null;
 const ktLive=()=>!!(ktNet&&ktNet.racing);
 const ktNum=(v,a,b)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):0;
-function ktLoadPeer(){return ktPeerLoad||(ktPeerLoad=new Promise((ok,no)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src=KT_PEERJS;s.integrity=KT_PEERSRI;s.crossOrigin='anonymous';s.onload=()=>ok();s.onerror=()=>{ktPeerLoad=null;s.remove();no()};document.head.appendChild(s)}))}
+/* Room connections. STUN finds a phone's public address; a relay (TURN) from /api/ice carries the game when two
+   phones cannot reach each other directly. PeerJS's own free relays no longer exist, so they are not used. */
+const KT_STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+let ktIceList=null,ktIceAt=0;
+function ktIce(){if(ktIceList&&Date.now()-ktIceAt<3600000)return Promise.resolve(ktIceList);
+  const c=new AbortController(),to=setTimeout(()=>c.abort(),4000);
+  return fetch('/api/ice',{signal:c.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.iceServers)&&d.iceServers.length){ktIceAt=Date.now();return ktIceList=d.iceServers}return KT_STUN}).catch(()=>KT_STUN).finally(()=>clearTimeout(to))}
+/* resolves with the options every new Peer takes */
+function ktPeerScript(){return ktPeerLoad||(ktPeerLoad=new Promise((ok,no)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src=KT_PEERJS;s.integrity=KT_PEERSRI;s.crossOrigin='anonymous';s.onload=()=>ok();s.onerror=()=>{ktPeerLoad=null;s.remove();no()};document.head.appendChild(s)}))}
+function ktLoadPeer(){return Promise.all([ktPeerScript(),ktIce()]).then(([,iceServers])=>({config:{iceServers,sdpSemantics:'unified-plan'}}))}
 function ktNetPanel(html){S='gmRoom';if(ktFull)gmFit();gmPanel(html);const p=$('#gover');if(p.scrollHeight>p.clientHeight)p.classList.add('tight')}
 function ktNetMenu(msg){ktNetPanel(`<b>เล่นกับเพื่อน</b><div>แข่งพร้อมกันได้ 2-4 คน ช่องที่ว่างมีผึ้งคอมพิวเตอร์ลงแข่งแทน</div>${msg?`<div class="rank">${msg}</div>`:''}<div class="btns one"><button class="btn" data-a="nhost">สร้างห้อง</button></div><div>หรือใส่รหัสห้องของเพื่อน</div><input id="ktcode" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-label="รหัสห้อง 4 ตัว"><div class="btns"><button class="btn ghost" data-a="nback">กลับ</button><button class="btn" data-a="njoin">เข้าห้อง</button></div>`)}
 function ktNetWait(t){ktNetPanel(`<b>${t}</b><div class="btns one"><button class="btn ghost" data-a="nleave">ยกเลิก</button></div>`)}
 function ktRoom(){const n=ktNet;if(!n)return;const rows=n.cols.map(k=>`<div><i style="background:${KT_COL[k][0]}"></i>${KT_NM[k]}${k===n.col?' (คุณ)':''}${k===0?' · เจ้าของห้อง':''}</div>`).join('');
-  ktNetPanel(`<b>ห้อง ${n.code}</b><div>บอกรหัสนี้ให้เพื่อน แล้วให้กด เล่นกับเพื่อน › เข้าห้อง</div><div class="kplayers">${rows}</div>${n.host?ktPicker(n.map):`<div>สนาม: ${KT_MAPS[n.map].th}</div>`}${n.host?`<div>${n.cols.length<2?'รอเพื่อนเข้าห้อง…':'พร้อมแล้ว '+n.cols.length+' คน'}</div>`:'<div>รอเจ้าของห้องกดเริ่ม…</div>'}<div class="btns${n.host?'':' one'}"><button class="btn ghost" data-a="nleave">ออกจากห้อง</button>${n.host?`<button class="btn" data-a="nstart"${n.cols.length<2?' disabled':''}>เริ่มแข่ง</button>`:''}</div>`)}
+  ktNetPanel(`<b>ห้อง ${n.code}</b><div>บอกรหัสนี้ให้เพื่อน แล้วให้กด เล่นกับเพื่อน › เข้าห้อง</div>${n.host?'<div>เปิดหน้านี้ค้างไว้จนเพื่อนเข้าครบ</div>':''}<div class="kplayers">${rows}</div>${n.host?ktPicker(n.map):`<div>สนาม: ${KT_MAPS[n.map].th}</div>`}${n.host?`<div>${n.cols.length<2?'รอเพื่อนเข้าห้อง…':'พร้อมแล้ว '+n.cols.length+' คน'}</div>`:'<div>รอเจ้าของห้องกดเริ่ม…</div>'}<div class="btns${n.host?'':' one'}"><button class="btn ghost" data-a="nleave">ออกจากห้อง</button>${n.host?`<button class="btn" data-a="nstart"${n.cols.length<2?' disabled':''}>เริ่มแข่ง</button>`:''}</div>`)}
 function ktLeave(){const n=ktNet;if(!n)return;ktSend({t:n.host?'end':'bye'});ktNet=null;ktMe=0;clearInterval(n.hb);clearTimeout(n.to);
   const off=()=>{try{n.peer&&n.peer.destroy()}catch(e){}};if(n.ready)setTimeout(off,250);else off()}/* the short wait lets the goodbye go out */
 function ktFail(msg){ktLeave();ktSetup();ktNetMenu(msg)}
 /* one heartbeat for both sides: say hello every 2 s, drop whoever has been silent for 20 s */
-function ktBeat(n){n.hb=setInterval(()=>{if(ktNet!==n)return;const now=Date.now();for(const c of n.host?[...n.conns.values()]:[n.conn]){if(!c)continue;if(now-c.seen>20000)ktDropConn(n,c);else if(c.open)c.send({t:'hb'})}},2000)}
+/* one heartbeat for both sides: say hello every 2 s, drop whoever has been silent for 20 s.
+   A phone that slept (switched to a chat app) gets a fresh 20 s, and its room number is put back online. */
+function ktBeat(n){n.tick=Date.now();n.hb=setInterval(()=>{if(ktNet!==n)return;const now=Date.now();if(now-n.tick>8000)ktWake(n);n.tick=now;ktRelink(n);
+  for(const c of n.host?[...n.conns.values()]:[n.conn]){if(!c)continue;if(now-c.seen>20000)ktDropConn(n,c);else if(c.open)c.send({t:'hb'})}},2000)}
+function ktWake(n){for(const c of n.host?n.conns.values():[n.conn])if(c)c.seen=Date.now()}
+function ktRelink(n){const p=n.peer;if(p&&p.disconnected&&!p.destroyed)try{p.reconnect()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ktNet)ktRelink(ktNet)});
 function ktDropConn(n,c){if(ktNet!==n)return;
   if(!n.host){if(c===n.conn)ktFail('เจ้าของห้องออกแล้ว');return}
   if(n.conns.get(c.col)!==c)return;n.conns.delete(c.col);n.cols=n.cols.filter(k=>k!==c.col);try{c.close()}catch(e){}
   ktSend({t:'left',p:c.col});ktGone(c.col);ktSend({t:'room',cols:n.cols,map:n.map});if(S==='gmRoom')ktRoom()}
 function ktGone(col){const i=ktRv.findIndex(r=>r.col===col&&r.human);if(i>=0){ktRv.splice(i,1);if(S==='gmPlay')ktSay(KT_NM[col]+' ออกแล้ว',1.4,'#FFFFFF')}}
-function ktNewPeer(n,id){const p=id?new Peer(id):new Peer();n.peer=p;p.on('disconnected',()=>{if(ktNet===n&&!p.destroyed)try{p.reconnect()}catch(e){}});return p}
+function ktNewPeer(n,id,opts){const p=new Peer(id,opts);n.peer=p;p.on('disconnected',()=>setTimeout(()=>{if(ktNet===n)ktRelink(n)},1000));return p}
 function ktHost(tries=0){ktLeave();const n=ktNet={host:true,col:0,cols:[0],conns:new Map(),code:String(irnd(1000,9999)),map:ktPickId,racing:false,seq:0,meT:0,botT:0};ktNetWait('กำลังสร้างห้อง…');
-  ktLoadPeer().then(()=>{if(ktNet!==n)return;const p=ktNewPeer(n,KT_PID+n.code);
+  ktLoadPeer().then(o=>{if(ktNet!==n)return;const p=ktNewPeer(n,KT_PID+n.code,o);
     p.on('open',()=>{if(ktNet!==n||n.ready)return;n.ready=true;clearTimeout(n.to);ktBeat(n);ktRoom()});
     p.on('connection',c=>{c.on('open',()=>{if(ktNet!==n)return;const col=[1,2,3].find(k=>!n.conns.has(k));if(col===undefined){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
         c.col=col;c.seen=Date.now();n.conns.set(col,c);n.cols=[0,...n.conns.keys()].sort();
@@ -998,14 +1013,16 @@ function ktHost(tries=0){ktLeave();const n=ktNet={host:true,col:0,cols:[0],conns
     p.on('error',e=>{if(ktNet!==n||n.ready)return;if(e.type==='unavailable-id'&&tries<4)ktHost(tries+1);else ktFail('สร้างห้องไม่สำเร็จ ลองใหม่อีกครั้ง')});
     n.to=setTimeout(()=>{if(ktNet===n&&!n.ready)ktFail('ต่อเน็ตไม่สำเร็จ ลองใหม่อีกครั้ง')},15000)
   }).catch(()=>{if(ktNet===n)ktFail('โหลดระบบห้องไม่สำเร็จ เช็กอินเทอร์เน็ต')})}
-function ktJoin(code){if(!/^\d{4}$/.test(code))return ktNetMenu('ใส่รหัสให้ครบ 4 ตัว');ktLeave();const n=ktNet={host:false,col:1,cols:[],code,map:0,racing:false,seq:0,meT:0,botT:0};ktNetWait('กำลังเข้าห้อง '+code+'…');
-  ktLoadPeer().then(()=>{if(ktNet!==n)return;const p=ktNewPeer(n);
+function ktJoin(code,tries=0){if(!/^\d{4}$/.test(code))return ktNetMenu('ใส่รหัสให้ครบ 4 ตัว');ktLeave();const n=ktNet={host:false,col:1,cols:[],code,map:0,racing:false,seq:0,meT:0,botT:0};ktNetWait(tries?'ยังต่อไม่ติด กำลังลองใหม่ (ครั้งที่ '+(tries+1)+')…':'กำลังเข้าห้อง '+code+'…');
+  /* the owner may be away sending the code for a moment, so try again before giving up */
+  const retry=(max,msg)=>{if(ktNet!==n||n.ready)return;clearTimeout(n.to);if(tries+1<max)n.to=setTimeout(()=>{if(ktNet===n)ktJoin(code,tries+1)},4000);else ktFail(msg)};
+  ktLoadPeer().then(o=>{if(ktNet!==n)return;const p=ktNewPeer(n,undefined,o);
     p.on('open',()=>{if(ktNet!==n||n.conn)return;const c=n.conn=p.connect(KT_PID+code,{reliable:true,serialization:'json'});
       c.on('open',()=>{if(ktNet!==n)return;c.seen=Date.now();c.send({t:'hello',b:BUILD});ktBeat(n)});
       c.on('data',m=>{if(ktNet!==n||!m)return;c.seen=Date.now();ktGuestMsg(n,m)});
       c.on('close',()=>ktDropConn(n,c))});
-    p.on('error',e=>{if(ktNet!==n||n.ready)return;ktFail(e.type==='peer-unavailable'?'ไม่พบห้อง '+code:'เข้าห้องไม่สำเร็จ ลองใหม่อีกครั้ง')});
-    n.to=setTimeout(()=>{if(ktNet===n&&!n.ready)ktFail('เชื่อมกับห้องไม่ได้ ลองเปลี่ยนเน็ตแล้วเข้าใหม่')},20000)
+    p.on('error',e=>{if(ktNet!==n||n.ready)return;if(e.type==='peer-unavailable')retry(4,'ไม่พบห้อง '+code+' · เช็กรหัส และให้เจ้าของห้องเปิดหน้าเกมค้างไว้');else retry(2,'เข้าห้องไม่สำเร็จ ลองใหม่อีกครั้ง')});
+    n.to=setTimeout(()=>retry(2,'ต่อกับห้องไม่ติด · ให้เจ้าของห้องเปิดหน้าเกมค้างไว้ หรือลองใช้ Wi-Fi เดียวกัน'),12000)
   }).catch(()=>{if(ktNet===n)ktFail('โหลดระบบห้องไม่สำเร็จ เช็กอินเทอร์เน็ต')})}
 const ktCols=a=>Array.isArray(a)?[0,1,2,3].filter(k=>a.includes(k)):[];
 function ktGuestMsg(n,m){
